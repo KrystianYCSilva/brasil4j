@@ -5,6 +5,38 @@
 - **Escopo:** análise pré-código (estilo `speckit-analyze`, somente leitura) entre `spec.md`, `plan.md`, `tasks.md`, `contracts/api.md`, `research.md` e a constituição v0.6.0. Nenhum código de produção foi escrito.
 - **Origem:** rascunho da sessão Antigravity `9afeb0a6`, verificado de forma independente.
 
+## 0. Análise v2, depois da revisão do plano (2026-11-28, `d764ebc`)
+
+A revisão de plano do Codex deu **REPROVA**. Todos os pontos foram recalculados de forma independente e aceitos. As decisões do mantenedor também foram aplicadas, e a revisão está no commit `d764ebc`. As seções 1 a 4 abaixo registram a análise v1 e valem como histórico. Onde houver conflito, esta seção prevalece.
+
+**Veredito v2:** não restam achados CRÍTICOS, ALTOS nem MÉDIOS, nem perguntas abertas para o mantenedor.
+
+| Situação | Achados | Resolução |
+| --- | --- | --- |
+| Resolvido | A3, A14 (Price degenerado) | Rejeitado por padrão com IAE estática (`SistemaAmortizacao.PRIMEIRA_PARCELA_AMORTIZA`). A regra é substituível por `SistemaAmortizacao.price(regra)`. |
+| Resolvido | A6 (correção numérica, era crítico) | Arredondamento correto e único em todos os modos, com envoltórias de arredondamento dirigido. Newton serve só para o candidato, e a decisão final vem da comparação exata (research D3). |
+| Resolvido | A7 (prestação Price) | Calculada como racional exato e arredondada uma única vez (`dividirExato`). |
+| Resolvido | A8 (fator simples) | `round_ctx(1 + i·p)`. A regra padrão é fator > 0, substituível por `comRegraFatorSimples`. |
+| Resolvido | A9 (reconciliação) | Moeda validada primeiro com mensagem própria, limites de 38 dígitos conferidos nas fábricas e juros zero sobre saldo zero. |
+| Resolvido | A11 (nulos) | `NullPointerException` com mensagem estática, conforme JA-5. Os demais argumentos inválidos lançam IAE. |
+| Resolvido | A15 (extensibilidade) | `RegraDominio<T>` público em `financas`, sem depender de `identidade` (AR-5). Todo limite e toda rejeição é um padrão substituível. |
+| Resolvido | A17, A18, A19 | `ValidacaoContexto` compartilhado com `CalculadoraFinanceira` (mensagens preservadas). `emPeriodos` foi removido. O Kotlin ganhou sobrecargas. |
+| Resolvido | A1, A2, A4, A5, A12, A13 | Vetores, ordem das tarefas e RED/GREEN separados por comportamento (T001–T062). |
+| Mitigado | A10 (dependência das Specs 012 e 015) | A implementação só começa depois do merge da 012 (já feito, `6dd2aef`) e da 015, com os gates T005 e T007. |
+| Mitigado | A16 (localizador B3 §3.3.1.1) | Conferir na T056 ou omitir. Nunca será citado como "oficial". |
+| Pré-existente | P1 (Spec 008, V.4) | `Dinheiro.exigirMesmaMoeda` repete os códigos de moeda na mensagem. Fica para a Spec 015. A 013 não toca nisso. |
+
+**Decisões de escopo do mantenedor:**
+- O `Prazo` padrão aceita numerador até 36.600 e denominador até 1.000. O teto estrutural é 10^6/10^5, e o custo de ampliar a regra está documentado.
+- Os juros usam a taxa publicada em `Percentual`.
+- O fator simples ≤ 0 é rejeitado por padrão.
+- A política de nulos é NPE.
+- Todos os limites são padrões que o consumidor pode estender.
+
+**Cobertura:** todos os requisitos FR-001 a FR-010 e critérios SC-001 a SC-004 têm ao menos uma tarefa. Toda tarefa de código tem antes um teste RED.
+
+**Evidência dos vetores:** protótipo e saídas idênticas em JDK 1.8.0_512 e 21.0.13.1, guardados no scratchpad da sessão (`v013/`). Os vetores serão congelados nos testes na T007.
+
 ## 1. Verificação independente dos vetores
 
 Programa descartável (`BigDecimal` de `100` dígitos, `HALF_EVEN`, raiz por Newton-Raphson com estimativa `StrictMath`) executado no JDK 21.0.13.1 e no JDK 1.8.0_512; **saída idêntica nas duas JVMs**. Resultado completo em `research.md` D12.
