@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+- Formatação monetária determinística e valor por extenso (Spec 012):
+  - contratos públicos injetáveis `ApresentacaoMonetaria` e `LeitorMonetario`;
+  - `FormatadorMonetario` determinístico entre JDK 8 e JDK 21 (sem `NBSP` do CLDR) com perfis `PT_BR`, `CONTABIL_PT_BR`, `NUMERO_PT_BR`, `SPED`, `DECIMAL_PONTO`, `Builder` e leitura estrita por moldura exata até 38 dígitos significativos;
+  - `FormatadorPosicionalMonetario` (`deLargura(1..64)`) sobre `BigInteger` para campos inteiros sem sinal em unidades mínimas (CNAB);
+  - `ExtensoMonetario` em português brasileiro de `0` a `999 quadrilhões` com `VocabularioMoedaExtenso` indexado por `(codigo, casasDecimais)` e concordância `MASCULINO`/`FEMININO`;
+  - Kotlin: `formatar`, `formatarPtBr`, `formatarContabilPtBr`, `formatarSped`, `formatarPosicional`, `porExtenso`, `lerReais/lerDolares/lerEuros/lerMoeda`, `lerReaisSped` e `ler*Posicional`.
+
 - Calculadora financeira funcional, percentuais com *gross-up* e tabela progressiva (Spec 011):
   - `CalculoFinanceiro` e `CalculadoraFinanceira` para expressões compostas em `MathContext.DECIMAL128` (ou precisão `1..90`) com arredondamento monetário final único para `Real`, `Dolar`, `Euro` ou `Moeda`;
   - `Percentual` imutável (`de`, `deFator`, `dePontosBase`), incidência genérica preservando o subtipo monetário (`aplicarSobre`, `acrescentarEm`, `descontarDe`) e cálculo por dentro (`calcularBasePorDentro`) com reversibilidade exata nos sete modos padrão;
