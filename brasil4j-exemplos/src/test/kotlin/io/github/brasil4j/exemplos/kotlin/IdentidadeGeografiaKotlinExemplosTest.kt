@@ -2,10 +2,13 @@ package io.github.brasil4j.exemplos.kotlin
 
 import io.github.brasil4j.geografia.Uf
 import io.github.brasil4j.identidade.cnpj.CnpjType
+import io.github.brasil4j.identidade.cnpj.Cnpj as CnpjNativo
 import io.github.brasil4j.identidade.cnpj.CnpjValidationMode
-import io.github.brasil4j.identidade.composicao.DocumentCheck
-import io.github.brasil4j.identidade.composicao.DocumentCheckResult
+import io.github.brasil4j.identidade.RejectionReason
+import io.github.brasil4j.identidade.ValidationResult
+import io.github.brasil4j.identidade.cpf.Cpf as CpfNativo
 import io.github.brasil4j.identidade.cpf.CpfValidationMode
+import io.github.brasil4j.identidade.nis.Nis as NisNativo
 import io.github.brasil4j.kotlin.geografia.CodigoMunicipio
 import io.github.brasil4j.kotlin.geografia.toCodigoMunicipio
 import io.github.brasil4j.kotlin.identidade.Cnpj
@@ -139,23 +142,22 @@ class IdentidadeGeografiaKotlinExemplosTest {
     }
 
     @Test
-    @DisplayName("DocumentCheck em Kotlin: fila heterogênea de documentos com conversão SAM e saída opcional")
-    fun exemploDocumentCheckFilaHeterogeneaEmKotlin() {
-        val fila: List<DocumentCheck<*>> = listOf(
-            DocumentCheck.cpf("28001238938", CpfValidationMode.NUMERIC).withFormatter { it.applyMask() },
-            DocumentCheck.nis("00000000280").withPolicy { it.canonicalValue.startsWith("000") },
-            DocumentCheck.cnpj("12ABC34501DE99", CnpjValidationMode.ALPHANUMERIC)
+    @DisplayName("Parsers em Kotlin (Spec 010): fila heterogênea com conversão SAM e ValidationResult.fold")
+    fun exemploParsersFilaHeterogeneaEmKotlin() {
+        val fila: List<ValidationResult<*>> = listOf(
+            CpfNativo.parser(CpfValidationMode.NUMERIC).parse("28001238938"),
+            NisNativo.parser().withPolicy { it.canonicalValue.startsWith("000") }.parse("00000000280"),
+            CnpjNativo.parser(CnpjValidationMode.ALPHANUMERIC).parse("12ABC34501DE99")
         )
 
-        val decisoes = fila.map { it.evaluate() }
+        val motivos: List<RejectionReason?> = fila.map { resultado ->
+            resultado.rejection.map { it.reason }.orElse(null)
+        }
+        assertEquals(listOf(null, null, RejectionReason.INVALID_CHECK_DIGITS), motivos)
         assertEquals(
-            listOf(
-                DocumentCheckResult.Status.ACCEPTED,
-                DocumentCheckResult.Status.ACCEPTED,
-                DocumentCheckResult.Status.REJECTED_BY_VALIDATION
-            ),
-            decisoes.map { it.status }
+            "280.012.389-38",
+            CpfNativo.parser(CpfValidationMode.NUMERIC).parse("28001238938")
+                .fold({ it.applyMask() }, { "rejeitado" })
         )
-        assertEquals("280.012.389-38", decisoes[0].formattedValue.orElse(null))
     }
 }

@@ -13,8 +13,6 @@ import io.github.brasil4j.identidade.SecurityMaskedDocument;
 import io.github.brasil4j.identidade.ValidationResult;
 import io.github.brasil4j.identidade.cnpj.Cnpj;
 import io.github.brasil4j.identidade.cnpj.CnpjValidationMode;
-import io.github.brasil4j.identidade.composicao.DocumentCheck;
-import io.github.brasil4j.identidade.composicao.DocumentCheckResult;
 import io.github.brasil4j.identidade.cpf.Cpf;
 import io.github.brasil4j.identidade.cpf.CpfValidationMode;
 import io.github.brasil4j.identidade.nis.Nis;
@@ -143,22 +141,22 @@ class ContratosExemplosTest {
         assertEquals(Optional.of(Rejection.of(RejectionReason.INVALID_CHECK_DIGITS)),
                 MatriculaFuncional.PARSER.parse("123.456-780").getRejection());
 
-        // Uma única lista heterogênea, sem casts, e o motivo de cada decisão.
-        Map<String, DocumentCheck<?>> campos = new LinkedHashMap<>();
-        campos.put("matricula", DocumentCheck.of("123.456-789", MatriculaFuncional.PARSER));
-        campos.put("cpf", DocumentCheck.cpf("280.012.389-39", CpfValidationMode.NUMERIC));
-        campos.put("cnpj", DocumentCheck.cnpj("12ABC34501DE35", CnpjValidationMode.ALPHANUMERIC));
-        campos.put("nis", DocumentCheck.nis("01234567898"));
+        // Uma única coleção heterogênea de resultados, sem casts, e o motivo de cada decisão.
+        Map<String, ValidationResult<? extends Document>> campos = new LinkedHashMap<>();
+        campos.put("matricula", MatriculaFuncional.PARSER.parse("123.456-789"));
+        campos.put("cpf", Cpf.parser(CpfValidationMode.NUMERIC).parse("280.012.389-39"));
+        campos.put("cnpj", Cnpj.parser(CnpjValidationMode.ALPHANUMERIC).parse("12ABC34501DE35"));
+        campos.put("nis", Nis.parser().parse("01234567898"));
 
         List<String> relatorio = new ArrayList<>();
-        for (Map.Entry<String, DocumentCheck<?>> campo : campos.entrySet()) {
-            DocumentCheckResult resultado = campo.getValue().evaluate();
-            relatorio.add(campo.getKey() + "=" + resultado.getStatus()
-                    + resultado.getRejection().map(r -> "(" + r.getReason() + ")").orElse(""));
+        for (Map.Entry<String, ValidationResult<? extends Document>> campo : campos.entrySet()) {
+            relatorio.add(campo.getKey() + "=" + campo.getValue().fold(
+                    documento -> "ACCEPTED",
+                    rejeicao -> "REJECTED(" + rejeicao.getReason() + ")"));
         }
         assertEquals(Arrays.asList(
                 "matricula=ACCEPTED",
-                "cpf=REJECTED_BY_VALIDATION(INVALID_CHECK_DIGITS)",
+                "cpf=REJECTED(INVALID_CHECK_DIGITS)",
                 "cnpj=ACCEPTED",
                 "nis=ACCEPTED"), relatorio);
     }
@@ -184,8 +182,8 @@ class ContratosExemplosTest {
         // As mesmas apresentações como estratégias reutilizáveis (java.util.function.Function).
         assertEquals("***.345.678-**", DocumentFormatter.<Cpf>secure().apply(cpf));
         assertEquals("**********DE35", DocumentFormatter.<Cnpj>redacted(0, 4, '*').apply(cnpj));
-        assertEquals("012.345.678-90", DocumentCheck.cpf("01234567890", CpfValidationMode.FORMAT_ONLY)
-                .withFormatter(DocumentFormatter.masked()).evaluate().getFormattedValue().get());
+        assertEquals("012.345.678-90", Cpf.parser(CpfValidationMode.FORMAT_ONLY).parse("01234567890")
+                .map(DocumentFormatter.<Cpf>masked()).getDocument().get());
 
         // O toString continua ocultando CPF e NIS em logs.
         assertEquals("***.***.***-**", cpf.toString());
