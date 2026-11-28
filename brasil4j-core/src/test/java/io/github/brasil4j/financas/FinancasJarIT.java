@@ -54,6 +54,14 @@ class FinancasJarIT {
                 .faixaAte("1000.00", Percentual.ZERO)
                 .faixaAcima(Percentual.de(10L));
         assertEquals(Real.de("50.00"), tab.apurar(Real.de("1500.00")).getValorTotal());
+
+        // Spec 012 pelo JAR empacotado: FormatadorMonetario, FormatadorPosicionalMonetario e ExtensoMonetario
+        assertEquals("R$ 1.234,56", FormatadorMonetario.PT_BR.formatar(Real.de("1234.56")));
+        assertEquals(Real.de("1234.56"), FormatadorMonetario.SPED.lerReais("1234,56"));
+        FormatadorPosicionalMonetario cnab15 = FormatadorPosicionalMonetario.deLargura(15);
+        assertEquals("000000000123456", cnab15.formatar(Real.de("1234.56")));
+        assertEquals(Real.de("1234.56"), cnab15.lerReais("000000000123456"));
+        assertEquals("um milhão de reais", ExtensoMonetario.porExtenso(Real.de("1000000.00")));
     }
 
     @Test

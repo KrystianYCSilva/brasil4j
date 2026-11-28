@@ -23,6 +23,7 @@ Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O buil
 - **Spec 009** · [Módulo vitrine de exemplos de utilização](specs/009-exemplos-utilizacao/spec.md)
 - **Spec 010** · [Contratos, polimorfismo e composição para documentos](specs/010-contratos-documentos/spec.md)
 - **Spec 011** · [Calculadora financeira funcional, percentuais com gross-up e tabela progressiva](specs/011-calculadora-percentual-faixas/spec.md)
+- **Spec 012** · [Formatação monetária determinística (pt-BR, SPED, CNAB) e valor por extenso](specs/012-formatacao-extenso-monetario/spec.md)
 - **Spec 014** · [Conferência histórica de CTPS](specs/014-ctps-historica/spec.md)
 
 [Contexto de engenharia](.context/README.md) · [Requisitos](docs/requisitos.md) · [Arquitetura](docs/arquitetura.md) · [Constituição](.specify/memory/constitution.md) · [Fontes](docs/fontes.md) · [Descoberta do C1](docs/descoberta/c1/README.md)
@@ -38,6 +39,7 @@ Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O buil
 - [Dinheiro, Moedas, Rateio e Câmbio em Java e Kotlin](specs/008-nucleo-monetario/quickstart.md). Use `Real`, `Dolar`, `Euro` ou `Dinheiro` com política explícita (`ABNT_NBR_5891`, `FINANCEIRO`, `TRUNCAMENTO`), `ratear`/`alocar` sem perda de centavos e `TaxaCambio` reversível.
 - [Exemplos executáveis (módulo `brasil4j-exemplos`)](brasil4j-exemplos/README.md). Suítes comentadas em Java e Kotlin para todos os domínios, executadas em `verify` e não publicadas.
 - [Calculadora Financeira, Percentuais e Tabela Progressiva em Java e Kotlin](specs/011-calculadora-percentual-faixas/quickstart.md). Use `CalculadoraFinanceira` para fórmulas intermediárias em `DECIMAL128`, `Percentual` para descontos/acréscimos conciliáveis e *gross-up* (`calcularBasePorDentro`) e `TabelaProgressiva` para apuração marginal parametrizada.
+- [Formatação Monetária (pt-BR, SPED, CNAB) e Valor por Extenso em Java e Kotlin](specs/012-formatacao-extenso-monetario/quickstart.md). Use `FormatadorMonetario` (`PT_BR`, `CONTABIL_PT_BR`, `SPED`), `FormatadorPosicionalMonetario` (`deLargura(15)`) e `ExtensoMonetario` sob os contratos injetáveis `ApresentacaoMonetaria` e `LeitorMonetario`.
 
 ## Criando seu próprio documento
 

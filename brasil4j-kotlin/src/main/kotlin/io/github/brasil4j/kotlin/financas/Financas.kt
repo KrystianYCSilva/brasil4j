@@ -1,9 +1,14 @@
 package io.github.brasil4j.kotlin.financas
 
+import io.github.brasil4j.financas.ApresentacaoMonetaria
 import io.github.brasil4j.financas.CalculadoraFinanceira
 import io.github.brasil4j.financas.Dinheiro
 import io.github.brasil4j.financas.Dolar
 import io.github.brasil4j.financas.Euro
+import io.github.brasil4j.financas.ExtensoMonetario
+import io.github.brasil4j.financas.FormatadorMonetario
+import io.github.brasil4j.financas.FormatadorPosicionalMonetario
+import io.github.brasil4j.financas.LeitorMonetario
 import io.github.brasil4j.financas.MetodoArredondamento
 import io.github.brasil4j.financas.Moeda
 import io.github.brasil4j.financas.Percentual
@@ -432,4 +437,134 @@ public fun tabelaProgressivaEmMoeda(
     bloco: EscopoTabelaProgressiva<Dinheiro>.() -> Unit
 ): TabelaProgressiva<Dinheiro> =
     EscopoTabelaProgressiva(TabelaProgressiva.paraMoeda(moeda)).apply(bloco).construir()
+
+/** Formata este [Dinheiro] com a estratégia [apresentacao] informada (padrão [FormatadorMonetario.PT_BR]). */
+public fun Dinheiro.formatar(apresentacao: ApresentacaoMonetaria = FormatadorMonetario.PT_BR): String =
+    apresentacao.formatar(this)
+
+/** Formata este [Dinheiro] no perfil comercial brasileiro [FormatadorMonetario.PT_BR] (`"R$ 1.234,56"`). */
+public fun Dinheiro.formatarPtBr(): String = FormatadorMonetario.PT_BR.formatar(this)
+
+/** Formata este [Dinheiro] no perfil contábil brasileiro [FormatadorMonetario.CONTABIL_PT_BR] (`"(R$ 1.234,56)"`). */
+public fun Dinheiro.formatarContabilPtBr(): String = FormatadorMonetario.CONTABIL_PT_BR.formatar(this)
+
+/**
+ * Formata este [Dinheiro] no perfil fiscal [FormatadorMonetario.SPED] (`"1234,56"`), que não admite sinal.
+ *
+ * @throws IllegalArgumentException se este valor for negativo (use `abs()` com campo de sinal próprio ou outro perfil)
+ */
+public fun Dinheiro.formatarSped(): String = FormatadorMonetario.SPED.formatar(this)
+
+/**
+ * Formata este [Dinheiro] não negativo em campo posicional inteiro de [largura] dígitos (`1..64`, CNAB).
+ *
+ * A largura e a escala são responsabilidade do chamador: o campo não carrega ponto decimal e a escala vem
+ * das casas decimais da moeda deste valor. Uma quantia com 3 casas cabe na mesma largura e seria lida 10
+ * vezes maior com 2 casas; confira ambas contra o leiaute (por exemplo, campo 20.3A do CNAB 240: 15
+ * posições, 2 casas).
+ *
+ * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, se este valor for negativo ou se exceder [largura]
+ */
+public fun Dinheiro.formatarPosicional(largura: Int): String =
+    FormatadorPosicionalMonetario.deLargura(largura).formatar(this)
+
+/**
+ * Escreve este [Dinheiro] por extenso em português usando [apresentacao] (padrão [ExtensoMonetario.PADRAO]).
+ *
+ * @throws IllegalArgumentException se a estratégia rejeitar negativos (como [ExtensoMonetario.PADRAO]), se não houver vocabulário registrado para `(codigo, casasDecimais)` ou se a parte inteira exceder 999 quadrilhões
+ */
+public fun Dinheiro.porExtenso(apresentacao: ApresentacaoMonetaria = ExtensoMonetario.PADRAO): String =
+    apresentacao.formatar(this)
+
+/**
+ * Interpreta estritamente esta string como [Real] usando [leitor] e retendo [arredondamento].
+ *
+ * @throws IllegalArgumentException se a string não obedecer exatamente ao formato esperado por [leitor]
+ */
+public fun String.lerReais(
+    leitor: LeitorMonetario = FormatadorMonetario.PT_BR,
+    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
+): Real = leitor.lerReais(this, arredondamento)
+
+/**
+ * Interpreta estritamente esta string como [Dolar] usando [leitor] e retendo [arredondamento].
+ *
+ * @throws IllegalArgumentException se a string não obedecer exatamente ao formato esperado por [leitor]
+ */
+public fun String.lerDolares(
+    leitor: LeitorMonetario = FormatadorMonetario.PT_BR,
+    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
+): Dolar = leitor.lerDolares(this, arredondamento)
+
+/**
+ * Interpreta estritamente esta string como [Euro] usando [leitor] e retendo [arredondamento].
+ *
+ * @throws IllegalArgumentException se a string não obedecer exatamente ao formato esperado por [leitor]
+ */
+public fun String.lerEuros(
+    leitor: LeitorMonetario = FormatadorMonetario.PT_BR,
+    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
+): Euro = leitor.lerEuros(this, arredondamento)
+
+/**
+ * Interpreta estritamente esta string em [moeda] usando [leitor] e retendo [arredondamento].
+ *
+ * @throws IllegalArgumentException se a string ou [moeda] forem inválidas
+ */
+public fun String.lerMoeda(
+    moeda: Moeda,
+    leitor: LeitorMonetario = FormatadorMonetario.PT_BR,
+    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
+): Dinheiro = leitor.lerMoeda(this, moeda, arredondamento)
+
+/**
+ * Interpreta estritamente esta string no perfil fiscal [FormatadorMonetario.SPED] como [Real].
+ *
+ * @throws IllegalArgumentException se a string violar o formato SPED (`1234,56`) ou trouxer sinal (`-` ou `+`)
+ */
+public fun String.lerReaisSped(
+    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
+): Real = FormatadorMonetario.SPED.lerReais(this, arredondamento)
+
+/**
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`, CNAB) como [Real] (2 casas).
+ * A largura e a escala são responsabilidade do chamador: o campo não carrega ponto decimal.
+ *
+ * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ */
+public fun String.lerReaisPosicional(
+    largura: Int,
+    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
+): Real = FormatadorPosicionalMonetario.deLargura(largura).lerReais(this, arredondamento)
+
+/**
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) como [Dolar].
+ *
+ * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ */
+public fun String.lerDolaresPosicional(
+    largura: Int,
+    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
+): Dolar = FormatadorPosicionalMonetario.deLargura(largura).lerDolares(this, arredondamento)
+
+/**
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) como [Euro].
+ *
+ * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ */
+public fun String.lerEurosPosicional(
+    largura: Int,
+    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
+): Euro = FormatadorPosicionalMonetario.deLargura(largura).lerEuros(this, arredondamento)
+
+/**
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) na [moeda] informada.
+ *
+ * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, [moeda] for inválida, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ */
+public fun String.lerMoedaPosicional(
+    largura: Int,
+    moeda: Moeda,
+    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
+): Dinheiro = FormatadorPosicionalMonetario.deLargura(largura).lerMoeda(this, moeda, arredondamento)
 

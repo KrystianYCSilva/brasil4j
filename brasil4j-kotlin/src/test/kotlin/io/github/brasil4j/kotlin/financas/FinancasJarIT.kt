@@ -39,5 +39,10 @@ class FinancasJarIT {
             faixaAcima(10.porCento())
         }
         assertEquals("50.00".reais(), tab.apurar("1500.00".reais()).valorTotal)
+
+        // Spec 012 pelos JARs empacotados:
+        assertEquals("R$ 1.234,56", "1234.56".reais().formatarPtBr())
+        assertEquals("1234.56".reais(), "000000000123456".lerReaisPosicional(15))
+        assertEquals("um milhão de reais", "1000000.00".reais().porExtenso())
     }
 }

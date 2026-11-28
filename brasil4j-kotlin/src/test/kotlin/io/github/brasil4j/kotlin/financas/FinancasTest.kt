@@ -1,6 +1,8 @@
 package io.github.brasil4j.kotlin.financas
 
 import io.github.brasil4j.financas.Dinheiro
+import io.github.brasil4j.financas.ExtensoMonetario
+import io.github.brasil4j.financas.FormatadorMonetario
 import io.github.brasil4j.financas.MetodoArredondamento
 import io.github.brasil4j.financas.ModoApuracaoProgressiva
 import io.github.brasil4j.financas.Moeda
@@ -189,6 +191,52 @@ class FinancasTest {
                 faixaAcima(10.porCento())
                 faixaAte("2000.00", 20.porCento())
             }
+        }
+    }
+
+    @Test
+    fun `perfil SPED nao admite sinal na formatacao nem na leitura`() {
+        assertThrows(IllegalArgumentException::class.java) { "-1234.56".reais().formatarSped() }
+        assertThrows(IllegalArgumentException::class.java) { "-1234,56".lerReaisSped() }
+        assertEquals("-1234.56", "-1234.56".reais().formatar(FormatadorMonetario.DECIMAL_PONTO))
+    }
+
+    @Test
+    fun `formata le estritamente e escreve por extenso em Kotlin com largura posicional obrigatoria`() {
+        val valor = "1234.56".reais()
+        val negativo = "-1234.56".reais()
+
+        assertEquals("R$ 1.234,56", valor.formatar())
+        assertEquals("R$ 1.234,56", valor.formatarPtBr())
+        assertEquals("(R$ 1.234,56)", negativo.formatarContabilPtBr())
+        assertEquals("1234,56", valor.formatarSped())
+        assertEquals("1234.56", valor.formatar(FormatadorMonetario.DECIMAL_PONTO))
+        assertEquals("000000000123456", valor.formatarPosicional(15))
+        assertEquals(
+            "mil duzentos e trinta e quatro reais e cinquenta e seis centavos",
+            valor.porExtenso()
+        )
+        assertEquals(
+            "menos mil duzentos e trinta e quatro reais e cinquenta e seis centavos",
+            negativo.porExtenso(ExtensoMonetario.COM_SINAL_MENOS)
+        )
+
+        assertEquals(valor, "R$ 1.234,56".lerReais())
+        assertEquals(negativo, "(R$ 1.234,56)".lerReais(FormatadorMonetario.CONTABIL_PT_BR))
+        assertEquals("50.00".dolares(), "US$ 50,00".lerDolares())
+        assertEquals("80.00".euros(), "€ 80,00".lerEuros())
+        val jpy = Moeda.iso("JPY", 0)
+        assertEquals("1250".emMoeda(jpy), "JPY 1.250".lerMoeda(jpy))
+        assertEquals(valor, "1234,56".lerReaisSped())
+
+        assertEquals(valor, "000000000123456".lerReaisPosicional(15))
+        assertEquals("50.00".dolares(), "0000005000".lerDolaresPosicional(10))
+        assertEquals("80.00".euros(), "0000008000".lerEurosPosicional(10))
+        assertEquals("1250".emMoeda(jpy), "01250".lerMoedaPosicional(5, jpy))
+
+        // Largura incorreta no posicional DEVE falhar (M8)
+        assertThrows(IllegalArgumentException::class.java) {
+            "00000000012345".lerReaisPosicional(15)
         }
     }
 }

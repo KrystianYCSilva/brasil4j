@@ -45,6 +45,15 @@
 - `TabelaProgressiva<T>` parametrizada pelo consumidor com modos `NO_TOTAL` (reconciliado por maiores restos sobre partes fracionárias) e `POR_FAIXA`, memória auditável (`FaixaProgressiva`, `FaixaApurada`, `ApuracaoProgressiva`), parcela a deduzir exata e alíquota efetiva.
 - Kotlin: `.porCento()`, `.pontosBase()`, operadores `+`/`-` entre percentuais, `aplicar`, `acrescentar`, `descontar`, `basePorDentro`, `calcularReais` e DSL `tabelaProgressivaReais`.
 
+### Formatação monetária e valor por extenso (Spec 012)
+
+- Contratos públicos injetáveis `ApresentacaoMonetaria` e `LeitorMonetario`.
+- `FormatadorMonetario` determinístico entre JDK 8 e JDK 21 (sem `NBSP` do CLDR) com perfis `PT_BR`, `CONTABIL_PT_BR`, `NUMERO_PT_BR`, `SPED`, `DECIMAL_PONTO`, `Builder` e leitura estrita por moldura exata até 38 dígitos significativos.
+- `FormatadorPosicionalMonetario` (`deLargura(1..64)`) sobre `BigInteger` para campos inteiros sem sinal em unidades mínimas (CNAB).
+- `ExtensoMonetario` em português brasileiro de `0` a `999 quadrilhões` com `VocabularioMoedaExtenso` indexado por `(codigo, casasDecimais)` e concordância `MASCULINO`/`FEMININO`.
+- Kotlin: `formatar`, `formatarPtBr`, `formatarContabilPtBr`, `formatarSped`, `formatarPosicional`, `porExtenso`, `lerReais/lerDolares/lerEuros/lerMoeda`, `lerReaisSped` e `ler*Posicional`.
+- Fontes registradas em `docs/fontes.md` como F-22 (formatação e leitura) e F-23 (valor por extenso).
+
 ### CTPS histórica (Spec 014)
 
 - Perfil de CTPS histórica do S-2200 v2.5 (`trabalhista.ctps`, `CtpsProfile.ESOCIAL_S2200_V2_5`) em Java e Kotlin (`checkCtps`), com validação estrutural, proveniência declarada e diagnósticos que ocultam número, série e UF.
