@@ -56,3 +56,14 @@
 - **Compatibilidade de API (`IV.4`)**: Mudança 100% aditiva contra `v0.2.0` (nenhum tipo ou membro existente removido ou alterado).
 - **Mutação PIT (`IV.5`, `-Pmutation`)**: `BUILD SUCCESS` — cobertura de linhas `98%`, score de mutação **`90%`** (`1400/1548` eliminadas, *test strength* `92%`, acima do limiar `89%`).
 
+
+## 4. Integração com a develop e gates finais
+
+Merge de `origin/develop` (Specs 010, 011 e 014, remoção de `DocumentCheck`, revisão de documentação) em `feature/012-formatacao-extenso-monetario`, em 2026-11-28.
+
+- **Fontes**: `F-19` e `F-20` (CTPS, Spec 014) e `F-21` (Spec 011) pertencem à develop. As fontes da Spec 012 foram renumeradas para `F-22` (formatação, leitura e campo posicional) e `F-23` (valor por extenso). Referências atualizadas em `spec.md`, `plan.md`, `research.md`, `tasks.md` e neste arquivo. Cada `F-NN` mapeia para exatamente uma linha de `docs/fontes.md`.
+- **Remoções da develop**: nenhuma classe, teste ou documento da Spec 012 referencia `identidade.composicao` ou `DocumentCheck`.
+- **JDK 21 `clean verify`**: `BUILD SUCCESS`. Core 20758 testes unitários e 101 JarITs; Kotlin 58 testes e 99 JarITs; exemplos 55 testes; sem falhas. Bytecode Java 8 verificado.
+- **JDK 8 `clean verify`**: `BUILD SUCCESS` com as mesmas contagens. Bytecode Java 8 verificado.
+- **PIT (`-Pmutation`)**: `BUILD SUCCESS`, 1453/1630 mutantes mortos (89%), cobertura de linhas 98%, *test strength* 90%, no limiar de 89%.
+- **japicmp contra `v0.2.0`** (`scripts/check-api-compatibility.py`): aprovado. As modificações listadas vêm da Spec 010 da develop; a Spec 012 só acrescenta API.
