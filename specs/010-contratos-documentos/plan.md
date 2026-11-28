@@ -46,14 +46,14 @@ Nenhuma exceção à constituição.
 | Contratos de Identidade | `brasil4j-core/src/main/java/io/github/brasil4j/identidade/`: `Document`, `MaskedDocument`, `CheckDigitDocument`, `AbstractDocument`, `DocumentParser`, `DocumentParsers`, `ValidationResult`, `ValidationRule`, `Rejection`, `RejectionReason`, `DocumentFormatter` |
 | Verificação | `brasil4j-core/src/main/java/io/github/brasil4j/verificacao/`: `CheckDigitAlgorithm`, `Modulus11` |
 | Máscara | `brasil4j-core/src/main/java/io/github/brasil4j/mascara/`: `DocumentMask` |
-| Documentos | `identidade/cpf`, `identidade/cnpj`, `identidade/nis` (inclui `NisValidationMode` e `NisRules`), `identidade/composicao` |
+| Documentos | `identidade/cpf`, `identidade/cnpj`, `identidade/nis` (inclui `NisValidationMode` e `NisRules`) |
 | Kotlin | `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/identidade/`: `Cpf.kt`, `Cnpj.kt`, `Nis.kt` e `DocumentParsers.kt` (extensões genéricas) |
 | Testes | Pacotes espelhados nos dois módulos: `DocumentParserContractTest`, `Modulus11EquivalenceTest`, `Modulus11PisTest`, `DocumentMaskTest`, `CustomDocumentExampleTest` e JarIT |
 | Removidos | `cpf/CpfCheckDigits`, `cnpj/CnpjCheckDigits` (package-private), depois da equivalência |
 
 ## Phase 0 · Outline & Research
 
-As [decisões D1–D8](research.md) cobrem os contratos e os padrões, o resultado sem exceção, a compatibilidade de exceções e assinaturas, a equivalência dos cálculos, a máscara, o NIS e sua proveniência, o `DocumentCheck` e o Kotlin.
+As [decisões D1–D8](research.md) cobrem os contratos e os padrões, o resultado sem exceção, a compatibilidade de exceções e assinaturas, a equivalência dos cálculos, a máscara, o NIS e sua proveniência, o `DocumentCheck` (removido antes da v0.3.0) e o Kotlin.
 
 ## Phase 1 · Design & Contracts
 
@@ -71,7 +71,7 @@ Cada etapa segue TDD (vermelho, verde, refatoração) e tem um commit próprio. 
 6. `DocumentParser`, o builder, `parser(mode)` e os modos reimplementados.
 7. NIS: `Modulus11.pisCaixaFgtsV016()`, `pisLegacyMod11()`, `NisRules.repeatedDigits()`, `NisValidationMode` e `docs/fontes.md`.
 8. `DocumentFormatter`.
-9. `DocumentCheck.of` e `getRejection`.
+9. `DocumentCheck.of` e `getRejection` (etapa removida antes da v0.3.0; ver a nota de remoção em [analysis.md](analysis.md#remoção-da-composição-da-spec-007-antes-da-v030)).
 10. Kotlin: migrar `Nis.kt`, criar as extensões e `Cnpj.hasValidCheckDigits`.
 11. `@Deprecated` nas fachadas, com `@deprecated` no JavaDoc.
 12. README, `arquitetura.md` com diagrama Mermaid, CHANGELOG e revisão final com `agy`.
@@ -81,7 +81,7 @@ Cada etapa segue TDD (vermelho, verde, refatoração) e tem um commit próprio. 
 | Camada | Estratégia | Rastreabilidade |
 | --- | --- | --- |
 | Contrato | `DocumentParserContractTest<D>` abstrato: nulo, vazio, espaços e lixo viram rejeição sem exceção. O `toString` de resultado e rejeição não contém a entrada. `parseOrThrow` lança IAE exata. | US1/US2 · FR-003/004 · SC-002 |
-| Extensão | `CustomDocumentExampleTest`: documento sintético montado só com blocos públicos, os quatro desfechos e uso numa lista com `DocumentCheck`. | US1 · FR-001/002/006/011 · SC-001 |
+| Extensão | `CustomDocumentExampleTest`: documento sintético montado só com blocos públicos, os quatro desfechos e uso numa lista heterogênea de `ValidationResult<? extends Document>` (antes, `DocumentCheck`, removido antes da v0.3.0). | US1 · FR-001/002/006/011 · SC-001 |
 | Cálculos | Equivalência de CPF e CNPJ em vetores atuais mais 10 000 bases geradas com semente fixa e congeladas. 14 zeros. Domínio inválido. | FR-007/008 · SC-003 |
 | NIS | Vetores C1 07, 09, 15–21 no modo padrão, na Caixa FGTS v016 com e sem `repeatedDigits` e no legado. Regra do consumidor com código. | US3 · FR-005/009 · SC-004 |
 | Regressão | Suítes existentes sem alteração de asserções. JarIT Java e Kotlin. | US4 · FR-013 · SC-005 |
@@ -94,9 +94,15 @@ Cada etapa segue TDD (vermelho, verde, refatoração) e tem um commit próprio. 
 | --- | --- | --- |
 | `v0.2.0` | `8e94704` | API publicada de CPF, CNPJ e geografia |
 | Spec 006 | `5fd9dae` | API de NIS e assinaturas Kotlin |
-| Spec 007 | `18bfe9c` | `DocumentCheck`, para confirmar que a 010 só adiciona |
+| Spec 007 | `18bfe9c` | `DocumentCheck`, usado como baseline histórica; a composição foi removida antes da v0.3.0 e a baseline de referência é a `v0.2.0` |
 
 A comparação reconstrói as baselines em diretórios separados e roda `scripts/check-api-compatibility.py` com JDK 21. Se a migração de `getCanonicalValue`, `equals` e `hashCode` para a superclasse gerar alerta, `Cpf` e `Cnpj` mantêm overrides finos que delegam.
+
+### Correção de compatibilidade para a v0.3.0
+
+Seguir a convenção Java: `IllegalArgumentException` para argumento inadequado, que `ValidationRule.checkDigits` converte em `INVALID_FORMAT`, e `IllegalStateException` para objeto em estado inadequado, que se propaga. O `Modulus11` confere o mapeamento do resto no `build()` para os restos de 0 a 10, de modo que o erro de configuração aparece cedo e para qualquer entrada. Com vários DVs, o alfabeto precisa conter todo dígito que o mapeamento produz. Caracterizar os casos em Java, rodar o reator em JDK 8 e 21 e comparar os JARs com a `v0.2.0` e com a base da correção.
+
+Pela convenção, qualquer `IllegalArgumentException` lançada pelo algoritmo, inclusive subclasses, se torna `INVALID_FORMAT`. Algoritmos do consumidor devem usar `IllegalStateException` para distinguir defeitos de configuração.
 
 ### Coordenação com 008 e 009
 

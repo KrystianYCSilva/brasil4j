@@ -8,7 +8,9 @@ import java.util.function.IntUnaryOperator;
 
 /**
  * Módulo 11 configurável pelo valor de cada caractere, pela sequência de pesos e pelo mapeamento do resto.
- * Cada dígito calculado entra na base do dígito seguinte. As instâncias são imutáveis.
+ * Cada dígito intermediário entra na base do dígito seguinte. Por isso, com vários DVs, o alfabeto precisa
+ * conter todo dígito que o mapeamento do resto pode produzir, o que o {@link Builder#build()} confere.
+ * As instâncias são imutáveis.
  *
  * <p>Os presets citam a fonte e o alcance de cada regra. Um documento do consumidor pode montar o
  * próprio cálculo com {@link #builder()}.
@@ -64,9 +66,10 @@ public final class Modulus11 implements CheckDigitAlgorithm {
     }
 
     /**
-     * Cálculo dos dois DVs do CNPJ numérico e alfanumérico, conforme o Anexo XV da IN RFB 2.119/2022:
-     * valor ASCII menos 48, pesos de 2 a 9 da direita para a esquerda, com recomeço, e mapeamento padrão
-     * do resto. O bloqueio de quatorze zeros é uma regra do documento, não deste algoritmo.
+     * Cálculo dos dois DVs do CNPJ numérico e alfanumérico, conforme o Anexo XV da IN RFB 2.119/2022,
+     * que cobre somente o cálculo: valor ASCII menos 48, pesos de 2 a 9 da direita para a esquerda, com
+     * recomeço, e mapeamento padrão do resto. O bloqueio de quatorze zeros não vem do Anexo XV: é a
+     * política de entrada F-05 de {@code docs/fontes.md}, aplicada pelo documento e não por este algoritmo.
      *
      * @return algoritmo do CNPJ
      */
@@ -110,7 +113,7 @@ public final class Modulus11 implements CheckDigitAlgorithm {
     public Optional<String> compute(String base) {
         Objects.requireNonNull(base, "Base obrigatória.");
         if (base.isEmpty()) {
-            throw new IllegalArgumentException("Base vazia.");
+            throw new InvalidBaseException("Base vazia.");
         }
         StringBuilder value = new StringBuilder(base);
         StringBuilder computed = new StringBuilder(digits);
@@ -128,7 +131,7 @@ public final class Modulus11 implements CheckDigitAlgorithm {
 
     private OptionalInt next(CharSequence value) {
         if (leftWeights != null && value.length() > leftWeights.length) {
-            throw new IllegalArgumentException("Base maior que a sequência de pesos.");
+            throw new InvalidBaseException("Base maior que a sequência de pesos.");
         }
         // Cada parcela é reduzida módulo 11 antes da soma, o que evita transbordamento para qualquer peso aceito.
         int sum = 0;
@@ -140,22 +143,15 @@ public final class Modulus11 implements CheckDigitAlgorithm {
                     : leftWeights[value.length() - 1 - offset];
             sum = (int) ((sum + (valueOf(character) % 11) * (weight % 11)) % 11);
         }
-        OptionalInt digit = Objects.requireNonNull(remainder.apply(sum), "Mapeamento do resto produziu nulo.");
-        if (digit.isPresent() && (digit.getAsInt() < 0 || digit.getAsInt() > 9)) {
-            throw new IllegalStateException("Mapeamento do resto produziu DV fora de 0 a 9.");
-        }
-        return digit;
+        // O build já conferiu o mapeamento para os restos de 0 a 10, os únicos possíveis aqui.
+        return remainder.apply(sum);
     }
 
     private int valueOf(char character) {
         if (alphabet.indexOf(character) < 0) {
-            throw new IllegalArgumentException("Caractere fora do domínio do algoritmo.");
+            throw new InvalidBaseException("Caractere fora do domínio do algoritmo.");
         }
-        int value = charValue.applyAsInt(character);
-        if (value < 0) {
-            throw new IllegalArgumentException("Valor de caractere negativo.");
-        }
-        return value;
+        return charValue.applyAsInt(character);
     }
 
     /** Construtor mutável de {@link Modulus11}. Cada chamada substitui a configuração anterior da mesma etapa. */
@@ -233,7 +229,10 @@ public final class Modulus11 implements CheckDigitAlgorithm {
         }
 
         /**
-         * Define como o resto da divisão por 11 vira dígito.
+         * Define como o resto da divisão por 11 vira dígito. A função precisa ser pura e determinística: o
+         * {@link #build()} a avalia uma vez para cada resto de 0 a 10 e o cálculo confia nesse resultado.
+         * Com vários DVs, todo dígito que ela pode produzir precisa pertencer ao alfabeto, porque os DVs
+         * anteriores ao último voltam à base e o mesmo mapeamento gera todos eles.
          *
          * @param mapping função do resto para um dígito de 0 a 9, ou vazio quando a base não admite DV
          * @return este construtor
@@ -260,12 +259,45 @@ public final class Modulus11 implements CheckDigitAlgorithm {
         }
 
         /**
-         * Cria o algoritmo imutável com a configuração atual.
+         * Cria o algoritmo imutável com a configuração atual, conferindo antes a coerência dela.
          *
          * @return algoritmo
+         * @throws IllegalArgumentException se houver menos pesos fixos que dígitos verificadores,
+         *         se algum caractere do alfabeto tiver valor negativo, se o mapeamento do resto devolver nulo
+         *         ou dígito fora de 0 a 9 para algum resto de 0 a 10, ou, com vários DVs, se devolver
+         *         dígito fora do alfabeto
          */
         public Modulus11 build() {
+            if (leftWeights != null && digits > leftWeights.length) {
+                throw new IllegalArgumentException("Menos pesos que dígitos verificadores.");
+            }
+            for (int index = 0; index < alphabet.length(); index++) {
+                if (charValue.applyAsInt(alphabet.charAt(index)) < 0) {
+                    throw new IllegalArgumentException("Valor de caractere negativo.");
+                }
+            }
+            checkRemainderMapping();
             return new Modulus11(this);
+        }
+
+        private void checkRemainderMapping() {
+            for (int rest = 0; rest <= 10; rest++) {
+                OptionalInt digit = remainder.apply(rest);
+                if (digit == null) {
+                    throw new IllegalArgumentException("Mapeamento do resto devolveu nulo para o resto " + rest + ".");
+                }
+                if (!digit.isPresent()) {
+                    continue;
+                }
+                if (digit.getAsInt() < 0 || digit.getAsInt() > 9) {
+                    throw new IllegalArgumentException("Mapeamento do resto devolveu DV fora de 0 a 9 para o resto "
+                            + rest + ".");
+                }
+                if (digits > 1 && alphabet.indexOf('0' + digit.getAsInt()) < 0) {
+                    throw new IllegalArgumentException("Mapeamento do resto devolveu DV fora do alfabeto para o resto "
+                            + rest + ".");
+                }
+            }
         }
     }
 }

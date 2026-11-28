@@ -34,7 +34,7 @@ Implementar a terceira entrega do contexto `financas` (`Spec 012`): os contratos
 - [x] II. DDD (II.1–II.3): apresentação e leitura operam sobre contratos públicos de `Dinheiro` e `Moeda` (`AR-5`).
 - [x] III. TDD (III.1–III.3): uma invariante por ciclo red/green/refactor + testes pelos JARs empacotados em Java e Kotlin.
 - [x] IV. Platform (IV.1–IV.6): Java 8 + bytecode 52, JDK 8/21, JaCoCo >= 90/85, `japicmp` contra `v0.2.0`, PIT `>= 89%`, DocLint e Dokka limpos.
-- [x] V. Provenance (V.1–V.6): apresentação validada antes de normalizar (`V.3`), diagnósticos sem entrada/saída (`V.4`), `F-20` e `F-21` registrados em `docs/fontes.md` (`V.5`), opções restritas não ativas por padrão (`V.6`).
+- [x] V. Provenance (V.1–V.6): apresentação validada antes de normalizar (`V.3`), diagnósticos sem entrada/saída (`V.4`), `F-22` e `F-23` registrados em `docs/fontes.md` (`V.5`), opções restritas não ativas por padrão (`V.6`).
 - [x] VII. Delivery (VII.1–VII.4): branch `feature/012-formatacao-extenso-monetario`, `CHANGELOG.md` e todos os checks locais verdes.
 
 ### Design Quality Gate (VI — lenses from `.context/standards/review-checklist.md`)

@@ -13,7 +13,6 @@ Apply a pattern only for a named problem; record considered/applied/rejected pat
 | Skeletal implementation | `AbstractDocument` | Shared value equality and hidden `toString` |
 | Static factory | `Cpf.parser(mode)`, `Rejection.of`, `ValidationResult.valid` | Named creation, cached immutable instances |
 | Sealed-like result | `ValidationResult` (`Valid`/`Invalid`) | Total outcome without exceptions on Java 8 |
-| Command | `DocumentCheck` | Reusable executable check item |
 | Facade (deprecated) | `CpfValidator`, `CnpjFormatter`, … | Keep the published static API working |
 | Adapter | `brasil4j-kotlin` value classes | Idiomatic Kotlin over the Java core |
 

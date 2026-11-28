@@ -112,3 +112,99 @@ O usuário aprovou o [plano v2](../../docs/descoberta/010-contratos-documentos/p
 **Ocorrências de ambiente:**
 - O `~/.gitconfig` do usuário desapareceu durante a sessão, por ação externa: nenhum comando desta sessão tocou nele. Os commits seguintes usaram identidade por comando (`git -c`), sem recriar o arquivo.
 - A validação do `~/.agents` confirmou que o Codex desktop continua importando skills para a biblioteca, porque "Keep import in sync" está ativo.
+
+
+## Pós-merge: correções do pr-review
+
+Correções dos achados do pr-review após o merge da PR #1, na branch `feature/010-pr-review-fixes`, com TDD (III.1). A compatibilidade segue aditiva: `InvalidBaseException` é um tipo novo e estende `IllegalArgumentException`, e o pacote `verificacao` não existia na `v0.2.0`.
+
+| Achado | Teste (RED) | Mensagem da falha | GREEN |
+| --- | --- | --- | --- |
+| `ValidationRule.checkDigits` convertia toda `IllegalArgumentException` em `INVALID_FORMAT` | `ValidationRuleTest.algoritmoMalConfiguradoNaoViraFormatoInvalido` | `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` (a regra devolvia `INVALID_FORMAT`) | Só `InvalidBaseException` vira `INVALID_FORMAT`; as demais exceções se propagam. `baseForaDoDominioContinuaSendoFormatoInvalido` e `algoritmoPodeSinalizarBaseForaDoDominioPelaExcecaoDedicada` documentam o caso de domínio. |
+| `Modulus11.Builder.build()` aceitava mais DVs que pesos | `Modulus11Test.construcaoRecusaConfiguracaoIncoerente` | `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` | `build()` recusa `weightsFromLeft(1, 2).digits(3)`; o limite `digits(2)` com dois pesos continua válido. |
+| Valor de caractere negativo só falhava no cálculo | `Modulus11Test.recusaValoresDeCaractereOuDvForaDoIntervalo` (ajustado para exigir a falha no `build()`) | `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` | `build()` confere o valor de cada caractere do alfabeto. |
+| Alfabeto sem dígitos com mais de um DV (o DV entra na base do seguinte) | `Modulus11Test.construcaoRecusaAlfabetoSemOsDigitosQuandoHaMaisDeUmDv` | `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` | `build()` exige os dígitos de 0 a 9 no alfabeto quando `digits > 1`. |
+
+Os presets não mudaram: `CpfModulus11EquivalenceTest` e `CnpjModulus11EquivalenceTest` seguem verdes.
+
+**Testes que já passavam (sem defeito encontrado):** `DocumentFormatterTest.quantidadesVisiveisMaximasOcultamTudoSemTransbordo` (`redacted(Integer.MAX_VALUE, Integer.MAX_VALUE, ...)` oculta tudo), `DocumentParsersTest.alterarOConstrutorDepoisDeBuildNaoAfetaOInterpretadorJaCriado`, `DocumentParsersTest.decoracoesDaMesmaOrigemSaoIndependentes`, `DocumentCheckOfTest.regraDoInterpretadorComMotivoQueNaoEPoliticaViraRejeicaoDeValidacao` (motivo `UNSUPPORTED_BASE` resulta em `REJECTED_BY_VALIDATION`) e `AbstractDocumentTest.canonicoNuloLancaNpeComMensagemEQualquerTextoNaoNuloEAceito`, que caracteriza o NPE do canônico nulo. A `AbstractDocument` não ganhou validação nova: o JavaDoc diz que a subclasse valida o canônico.
+
+**Sem comportamento:** `scripts/github/apply-repo-settings.ps1` agora lança erro quando a listagem de rulesets falha, em vez de seguir para o POST (sem harness de teste). Comentários corrigidos: bloqueio de 14 zeros atribuído a F-05 e Anexo XV só para o cálculo (`Modulus11`, `Cnpj`, `CnpjValidationMode`), máscara `999.999.999-99` no `CpfFormatter`, mensagem de `parseOrThrow` restrita aos interpretadores de `DocumentParsers.builder` e uso `withRule(NisRules.checkDigits(...))` no `Nis`.
+
+**Verificação:** `clean verify` passou em JDK 8 (Corretto 1.8.0_512) e JDK 21 (Corretto 21.0.13), com 20 590 testes no núcleo, 89 no Kotlin e zero falhas; JaCoCo do núcleo com 98,9% (instruções) e 94,3% (ramos), e do Kotlin com 99,0% e 100%; bytecode 52 nos dois JARs. PIT (perfil `mutation`): 937 mutantes, 840 mortos, 90%, acima do gate de 89%.
+
+## Revisão independente na worktree do Codex · 2026-11-28
+
+> Rodada feita sobre um checkpoint intermediário da 010 (`93ca2e6`), anterior às correções dos pareceres e ao merge do PR #1 (`b4ad5ec`). Os números abaixo valem para esse checkpoint; os finais estão nas seções anteriores.
+
+O checkpoint `6db94c3` do Claude foi reaplicado em uma worktree própria sobre a versão integrada dos Exemplos (`5405591`). O candidato `93ca2e6` mantém os exemplos da Spec 007 e acrescenta os da 010. O ajuste de integração preservou os links das duas specs no README. As árvores de código dos módulos `brasil4j-core` e `brasil4j-kotlin` são idênticas no checkpoint e no candidato.
+
+| Verificação | Corretto 8u512 | Corretto 21.0.13 |
+| --- | --- | --- |
+| `clean verify` | 20.823 testes | 20.823 testes |
+| Testes por módulo | 20.645 núcleo, 141 Kotlin, 37 exemplos | 20.645 núcleo, 141 Kotlin, 37 exemplos |
+| JaCoCo do núcleo · linhas / branches | 98,77% / 94,23% | 98,78% / 94,23% |
+| JaCoCo Kotlin · linhas / branches | 99,32% / 100% | 99,32% / 100% |
+| JARs Java e Kotlin | Bytecode 52 e suítes `ContratosJarIT` | Bytecode 52 e suítes `ContratosJarIT` |
+| Documentação | Javadoc com DocLint | Javadoc com DocLint e Dokka |
+
+Em ambos os JDKs, foram zero falhas, erros ou pulos. A comparação por japicmp dos dois JARs reconstruídos com os da `v0.2.0`, da Spec 006 (`5fd9dae`) e da Spec 007 (`18bfe9c`) passou com os critérios binário e de fonte.
+
+Os ensaios de consumo executaram interpretador e formatador injetáveis, documento sintético do consumidor em uma lista heterogênea, regras com rejeição por motivo e preservação do NIS estrutural. A revisão também alinhou o contrato de `Modulus11` ao comportamento e ao JavaDoc existentes para argumentos nulos. Os relatórios locais desta rodada ficam em `.tmp/review010/`.
+
+## Fechamento dos contratos para a v0.3.0 · 2026-11-28
+
+Esta rodada substitui a exigência de todos os dígitos no alfabeto e a conversão exclusiva de `InvalidBaseException` registradas na revisão pós-merge. O TDD começou na base `d0164a3` e a worktree foi atualizada para `73af5d0`. A entrada de changelog da Spec 011 veio dessa base.
+
+| Caso | RED em JDK 8 | GREEN em JDK 8 |
+| --- | --- | --- |
+| Alfabeto reduzido | O builder recusava três configurações antes de calcular. | O alfabeto `01` permite calcular `01` para a base sintética `1`, conforme o mapeamento. A conferência do mapeamento passou para o `build()` na rodada seguinte (ver abaixo). A base fora do domínio continua lançando `InvalidBaseException`. |
+| Algoritmo do consumidor que lança `IllegalArgumentException` | A regra propagava a `IllegalArgumentException` que sinalizava a base recusada. | A regra retorna `INVALID_FORMAT`. DV divergente continua retornando `INVALID_CHECK_DIGITS`, e uma falha de configuração sinalizada com `IllegalStateException` se propaga. |
+
+Os quatro cenários novos falharam pelas razões acima. Após a correção, os 27 testes focados passaram. As assinaturas públicas permanecem iguais, e `InvalidBaseException` fica disponível para novos algoritmos.
+
+O Claude Sonnet aprovou com ajustes. Foram acrescentados o registro de RED/GREEN, as tarefas da rodada, a distinção entre erro de configuração e rejeição de entrada no modelo e o custo da compatibilidade no plano. Uma `IllegalArgumentException` que sinalize um defeito do algoritmo também vira `INVALID_FORMAT`. O contrato recomenda `IllegalStateException` para distinguir esse caso. A distinção segue a convenção Java: `IllegalArgumentException` para argumento inadequado e `IllegalStateException` para objeto em estado inadequado. A API não foi publicada antes (o pacote `verificacao` não existe na `v0.2.0`), então não há compatibilidade a preservar.
+
+Na base `73af5d0`, o `clean verify` passou em Corretto 8u512 e 21.0.13. Em cada JDK foram 20.992 testes, com 20.776 no core, 165 no Kotlin e 51 nos exemplos, sem falhas, erros ou pulos. Os dois JARs de cada JDK passaram na checagem de bytecode Java 8 e no japicmp contra a `v0.2.0` e a base `d0164a3`, com critérios de fonte e binário. O PIT matou 1.143 de 1.243 mutantes (92%). Os relatórios locais ficam em `.tmp/spec010-release/`.
+
+### Avisos incluídos no PR
+
+Os ajustes da `develop` local foram revisados sobre `73af5d0`. Os consumidores de `ValidationResult` usam `fold`, o perfil de CTPS preserva a precedência da incompletude e as operações monetárias explicitam onde a escala e a divisão são exatas. Os exemplos usam a API vigente. Os testes dedicados às fachadas deprecadas preservam as asserções de compatibilidade.
+
+O Claude Sonnet aprovou a equivalência do patch e indicou um comentário obsoleto no exemplo de CNPJ, corrigido na mesma rodada. O core compilou com `javac --release 8 -Xlint:all,-options -Werror` em JDK 21. O aviso do compilador sobre o alvo Java 8 segue associado à versão mínima suportada.
+
+### Falha rápida na configuração do `Modulus11` · 2026-11-28
+
+A rodada anterior detectava o defeito de configuração só no cálculo e apenas para algumas bases, de modo que `DocumentParser.parse` podia lançar para entradas específicas. O `build()` agora avalia o mapeamento do resto para os restos de 0 a 10, os únicos possíveis depois da redução módulo 11. Resultado nulo, dígito fora de 0 a 9 e, com vários DVs, dígito fora do alfabeto lançam `IllegalArgumentException` com mensagem em português. O resultado vazio é aceito, como no preset da Caixa. Os testes de mapeamento puro e determinístico ficam como contrato do `remainder(...)`.
+
+Com a garantia do build, as conferências de `IllegalStateException` em `compute` e `next` ficaram inalcançáveis e foram removidas, o que evita mutantes sobreviventes. A semântica das exceções não mudou: `IllegalArgumentException` para base ou configuração recusada e `IllegalStateException` para defeito de configuração de algoritmos do consumidor.
+
+| Teste | RED em JDK 8 (antes da implementação) | GREEN |
+| --- | --- | --- |
+| Mapeamento devolve 10 (e só no resto 10, e negativo) | `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` | `build()` lança `IllegalArgumentException` |
+| Mapeamento devolve nulo (inclusive só no resto 10) | `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` | idem |
+| `digits(2)` com alfabeto sem um dígito que o mapeamento produz | `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` | idem |
+| Alfabeto reduzido com mapeamento compatível; um DV fora do alfabeto; mapeamento vazio | já passavam ou passaram sem mudança | mantidos |
+
+Os testes `digitoIntermediarioForaDoAlfabetoLancaErroDeConfiguracao` e `digitoFinalPodeEstarForaDoAlfabetoDaBase` da PR #14 e a parte de `recusaValoresDeCaractereOuDvForaDoIntervalo` que esperava `IllegalStateException` ou `NullPointerException` no cálculo foram substituídos: o defeito agora aparece no build. O caso "último DV fora do alfabeto com vários DVs" deixou de ser aceito, porque o mesmo mapeamento gera todos os DVs e os anteriores ao último voltam à base. Esse caso passou a ser recusado no build, e o de um único DV com alfabeto reduzido continua aceito. Os testes congelados dos presets seguiram verdes.
+
+Resultados do `clean verify`: em Corretto 8u512 e 21.0.13, 20.671 testes no core, 57 no Kotlin e 51 nos exemplos, sem falhas, erros ou pulos, e a checagem de bytecode Java 8 passou nos dois. O PIT matou 1.145 de 1.284 mutantes (89%), dentro do gate. Os três sobreviventes de `Modulus11` são equivalentes: o limite de `digits(int)` e o laço do último DV, cujo acréscimo à base não é lido depois.
+
+## Remoção da composição da Spec 007 antes da v0.3.0
+
+**Decisão do mantenedor.** O pacote `io.github.brasil4j.identidade.composicao` (`DocumentCheck` e `DocumentCheckResult`, Spec 007) foi removido antes do lançamento da v0.3.0. A Spec 010 substitui a Spec 007.
+
+**Motivo.**
+
+- O pacote nunca foi publicado. A `v0.2.0`, baseline do japicmp, não o contém, então a remoção não quebra nenhum consumidor publicado.
+- Os contratos da 010 já cobrem o caso: `DocumentParser.parse` devolve `ValidationResult` com `Rejection` e `RejectionReason` (inclusive `POLICY`), `withRule` e `withPolicy` acrescentam regras do negócio, `DocumentFormatter` oferece as apresentações canônica, mascarada, de segurança e parcial, e o contrato `Document` permite listas heterogêneas (`List<ValidationResult<? extends Document>>`) sem casts.
+- Manter a composição criaria uma segunda API com a mesma função e um pacote que enxerga CPF, CNPJ e NIS (AR-6).
+
+**Mudanças.** Removidos o pacote e seus testes (incluindo os `DocumentCheckJarIT` de Java e Kotlin). O `ContratosJarIT` passou a usar `ValidationResult<? extends Document>`. A AR-6 passou a dizer apenas que `cpf`, `cnpj` e `nis` não dependem entre si. Os exemplos de `brasil4j-exemplos` (Java e Kotlin) foram reescritos com `DocumentParser` + `withPolicy`, `ValidationResult.fold` e `DocumentFormatter`, preservando o lote heterogêneo. README, CHANGELOG, `docs/arquitetura.md`, RF-07 e F-12 registram a substituição; as specs 007 e 010 ganharam notas históricas.
+
+**Verificação** (2026-11-28).
+
+- `clean verify` em Corretto 21.0.13 e 8u512: 20.636 testes do núcleo, 101 de JARs do núcleo, 57 no Kotlin, 99 de JARs do Kotlin e 51 nos exemplos, sem falhas, erros ou pulos. A checagem de bytecode Java 8 passou nos dois JARs.
+- PIT no núcleo: 1128 de 1264 mutantes mortos (89%), dentro do gate de 89%.
+- japicmp contra a `v0.2.0` (núcleo e Kotlin): sem incompatibilidade binária ou de código-fonte. As únicas remoções são `equals` e `hashCode` herdados de `AbstractDocument`.
+- `git grep "DocumentCheck\|identidade.composicao"`: restam apenas menções históricas nas specs 007 e 010, na descoberta e neste registro.

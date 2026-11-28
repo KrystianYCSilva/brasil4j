@@ -1,5 +1,7 @@
 # Feature Specification: Composição de validação e formatação de CPF, CNPJ e NIS
 
+> **Substituída pela [Spec 010](../010-contratos-documentos/spec.md) e removida antes do lançamento.** O pacote `identidade.composicao` (`DocumentCheck`, `DocumentCheckResult`) nunca foi publicado e foi retirado antes da v0.3.0. Os contratos `DocumentParser`, `ValidationResult`, `Rejection` e `DocumentFormatter` cobrem o caso. Este documento é mantido como registro histórico. Ver [analysis.md da Spec 010](../010-contratos-documentos/analysis.md#remoção-da-composição-da-spec-007-antes-da-v030).
+
 - **Identificador da spec** `007-composicao-identidade`
 - **Criada em** 2026-11-27
 - **Status** Especificada, pronta para planejamento

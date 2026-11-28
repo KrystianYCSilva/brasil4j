@@ -5,7 +5,9 @@ import java.util.Optional;
 
 /**
  * Estratégia de cálculo de dígitos verificadores, independente do documento.
- * Implementações recusam explicitamente entradas fora do domínio, sem produzir DV inválido.
+ * Use {@link InvalidBaseException} para sinalizar entradas fora do domínio. As regras da biblioteca
+ * tratam qualquer {@link IllegalArgumentException} (argumento inadequado) como esse caso.
+ * Use {@link IllegalStateException} (objeto em estado inadequado) para defeitos de configuração do algoritmo.
  */
 public interface CheckDigitAlgorithm {
     /**
@@ -21,7 +23,8 @@ public interface CheckDigitAlgorithm {
      * @param base caracteres sem os dígitos verificadores
      * @return dígitos calculados, ou vazio quando a base não admite DV válido
      * @throws NullPointerException se a base for nula
-     * @throws IllegalArgumentException se a base estiver fora do domínio do algoritmo
+     * @throws IllegalArgumentException se a base estiver fora do domínio do algoritmo, de preferência
+     *         com {@link InvalidBaseException}
      */
     Optional<String> compute(String base);
 
@@ -39,7 +42,7 @@ public interface CheckDigitAlgorithm {
         Objects.requireNonNull(canonical, "Valor obrigatório.");
         int baseLength = canonical.length() - digitCount();
         if (baseLength < 1) {
-            throw new IllegalArgumentException("Valor sem base para o cálculo do DV.");
+            throw new InvalidBaseException("Valor sem base para o cálculo do DV.");
         }
         Optional<String> expected = compute(canonical.substring(0, baseLength));
         return expected.isPresent() && canonical.substring(baseLength).equals(expected.get());

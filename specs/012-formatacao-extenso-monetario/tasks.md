@@ -19,5 +19,5 @@ description: "Task list for Spec 012 — Formatação monetária determinística
 - [X] T010 [US3] TDD (`ExtensoMonetarioTest`): `ModoNegativoExtenso`, `SufixoSubunidadeIsolada`, chave `(codigo, casasDecimais)` em `VocabularioMoedaExtenso`, sobrescrita de `EUR` e concordância `FEMININO` (`GBP/2`, `JPY/0`, `KWD/3`) (`2026-11-28`)
 - [X] T011 [P] [US4] TDD (`FinancasTest.kt`, `FinancasJarIT.java`, `FinancasJarIT.kt`): extensões Kotlin explícitas (`-Xexplicit-api=strict`) com paridade completa e consumo pelos JARs empacotados em JDK 8 e JDK 21 (`2026-11-28`)
 - [X] T012 [P] [US4] Criar `FormatacaoExtensoExemplosTest.java` e `FormatacaoExtensoKotlinExemplosTest.kt` em `brasil4j-exemplos` (`2026-11-28`)
-- [X] T013 Registrar `F-20` e `F-21` em `docs/fontes.md` e atualizar `README.md`, `CHANGELOG.md`, `docs/arquitetura.md` e `brasil4j-exemplos/README.md` (`2026-11-28`)
+- [X] T013 Registrar `F-22` e `F-23` em `docs/fontes.md` e atualizar `README.md`, `CHANGELOG.md`, `docs/arquitetura.md` e `brasil4j-exemplos/README.md` (`2026-11-28`)
 - [X] T014 Executar `clean verify` completo em JDK 8 e JDK 21 (confirmando igualdade byte a byte e bytecode `52`), mutação PIT (`-Pmutation >= 89%`), revisão adversarial de código com o Codex, atualizar `plan.md`/`analysis.md` e commitar em `feature/012-formatacao-extenso-monetario` (`2026-11-28`)

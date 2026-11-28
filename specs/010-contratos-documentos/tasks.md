@@ -93,6 +93,8 @@
 - [X] T032 [US1] GREEN mínimo no que faltar em `Modulus11.Builder` ou `DocumentParsers`, sem código específico de `Matricula` na biblioteca.
 - [X] T033 [P] [US1] RED em `core-test/identidade/DocumentFormatterTest.java`: `canonical`, `masked`, `secure()`/`secure(char)` e `redacted` (argumentos negativos geram IAE; soma maior ou igual ao comprimento oculta tudo). Incluir a `Matricula` com máscara de segurança própria (US1-4).
 - [X] T034 [US1] GREEN em `core/identidade/DocumentFormatter.java`. Commit da etapa 8.
+> **Nota.** As tarefas T035, T036, T045 e T054 citam o `DocumentCheck`, removido antes da v0.3.0 e substituído por `DocumentParser`, `ValidationResult` e `DocumentFormatter` (ver [analysis.md](analysis.md#remoção-da-composição-da-spec-007-antes-da-v030)). Ficam como registro histórico.
+
 - [X] T035 [US1] RED em `core-test/identidade/composicao/DocumentCheckOfTest.java`:
   - `DocumentCheck.of` com `Matricula.PARSER` numa lista com `cpf`, `cnpj` e `nis` (US1-3);
   - `getRejection` presente nas duas rejeições;
@@ -135,7 +137,7 @@
 - [X] T053 Coordenação: a 010 foi rebaseada sobre `009-exemplos-utilizacao` (`ad3f6e7`, que inclui a 008). Rebasear sobre `main` quando a 009 for integrada e resolver os arquivos compartilhados.
 - [X] T054 [P] Acrescentar, sem alterar os exemplos existentes, `brasil4j-exemplos/src/test/java/io/github/brasil4j/exemplos/java/ContratosExemplosTest.java` e `brasil4j-exemplos/src/test/kotlin/io/github/brasil4j/exemplos/kotlin/ContratosKotlinExemplosTest.kt`. Cobrir:
   - `DocumentParser` injetado e motivo da rejeição;
-  - documento criado pelo consumidor e usado numa lista com `DocumentCheck.of`;
+  - documento criado pelo consumidor e usado numa lista heterogênea de `ValidationResult<? extends Document>` (antes `DocumentCheck.of`, removido);
   - máscara de segurança e máscara completa;
   - validadores opcionais do NIS e guarda SIPREV opcional.
 
@@ -159,3 +161,10 @@
 ## Estratégia
 
 O MVP é a Fase 2 mais as US2 e US1: contratos, builder e documento do consumidor. A US3 e a US4 completam a entrega. Cada etapa deixa o reator verde e compatível.
+
+## Correção para a v0.3.0
+
+- [X] T055 Reproduzir em Java 8 a rejeição de alfabetos reduzidos com dois DVs e a propagação de `IllegalArgumentException` de algoritmo legado.
+- [X] T056 Distinguir DV intermediário incompatível de base inválida, preservar o DV final fora do alfabeto e restaurar `INVALID_FORMAT` para a exceção legada. Confirmar o GREEN dos testes focados.
+- [X] T057 Revisar com Claude, atualizar o contrato, o modelo e o changelog e preservar as entradas financeiras já integradas.
+- [X] T058 Executar o Verify local em JDK 8 e 21, conferir bytecode, compatibilidade e mutação e registrar a evidência na análise.

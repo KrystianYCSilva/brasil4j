@@ -7,7 +7,7 @@
 
 | Código | Gravidade | Achado | Resolução nos Artefatos |
 | --- | --- | --- | --- |
-| `A1` | ALTA | `"zero real"` rotulado como normativo sem fonte e contestado na praxe bancária (`V.5`). | Regra unificada: singular se e somente se o cardinal for `1` (`0,00` → `"zero reais"`, `"zero dólares"`, `"zero euros"`, `"zero ienes"`), classificada como `CONVENCAO_TECNICA` (`F-21`) citando Bechara, Cegalla e VOLP. |
+| `A1` | ALTA | `"zero real"` rotulado como normativo sem fonte e contestado na praxe bancária (`V.5`). | Regra unificada: singular se e somente se o cardinal for `1` (`0,00` → `"zero reais"`, `"zero dólares"`, `"zero euros"`, `"zero ienes"`), classificada como `CONVENCAO_TECNICA` (`F-23`) citando Bechara, Cegalla e VOLP. |
 | `A2` | ALTA | `getUnidadesMinimas()` / `deUnidadesMinimas(long)` estouram acima de ~19 dígitos (`ArithmeticException`), contradizendo `largura` `64`, `38` dígitos e `999 quadrilhões,99`. | Caminho integral por `BigInteger` (`getValor().unscaledValue()`) e `Dinheiro.exato(new BigDecimal(unscaled, casas), ...)` com checagem prévia `<= 38` dígitos significativos lançando `IllegalArgumentException` (`FR-002`, `FR-004`, `FR-005`). |
 | `A3` | ALTA | Registro de vocabulário indexado apenas por `codigo` colidia `("BRL", 2)` com `("BRL", 3)` e omitia textos nativos. | Chave composta `(codigo, casasDecimais)`, validação de subunidade contra `0` vs `1..3` em `comVocabulario`, textos explícitos de `BRL`/`USD`/`EUR` e permissão de sobrescrita documentados (`FR-006`, `data-model.md`). |
 | `A4` | ALTA | Comportamento ambíguo para `"-0,00"` / `"(R$ 0,00)"`. | Rejeição estrita de zero negativo, `'+'`, zeros à esquerda, `NBSP`, espaços nas bordas e dígitos não ASCII (`FR-003`). |
@@ -16,7 +16,7 @@
 | `M3` | MÉDIA | Símbolos customizados com dígitos, parênteses ou hífens quebram tokenizadores ingênuos. | Leitura por moldura exata `(prefixo, sufixo)` sobre o símbolo da moeda canônica (`normalizarMoedaCanonica`), testada com `"R1"`, `"(X)"`, `"X-"` (`T005`). |
 | `M4` | MÉDIA | Ausência de teto anti-DoS de comprimento na leitura. | Fixado teto `texto.length() <= 128` antes da varredura e `<= 38` dígitos significativos antes de `BigDecimal` (`FR-003`). |
 | `M5` | MÉDIA | Redação sobre `NBSP` (`U+00A0`) incompleta. | Registrado sem ambiguidade: `U+00A0` é rejeitado (`FR-003`, `D2`). |
-| `M6` | MÉDIA | Semântica e fontes de `SPED` e `CNAB` pendentes. | Escopo explícito em `Assumptions` e `D2`, com tarefa dedicada `T013` para `F-20` (Guia Prático EFD-ICMS/IPI v3.1.6 e Layout FEBRABAN CNAB 240 v10.11) e `F-21` em `docs/fontes.md`. |
+| `M6` | MÉDIA | Semântica e fontes de `SPED` e `CNAB` pendentes. | Escopo explícito em `Assumptions` e `D2`, com tarefa dedicada `T013` para `F-22` (Guia Prático EFD-ICMS/IPI v3.1.6 e Layout FEBRABAN CNAB 240 v10.11) e `F-23` em `docs/fontes.md`. |
 | `M7` | MÉDIA | Pré-condição de domínio em `ApresentacaoMonetaria` e ausência de contrato público de leitura (`VI.3`). | Criado `@FunctionalInterface LeitorMonetario` com métodos `default` `ler*` (eliminando duplicação) e gancho `valoresForaDoDominio()` em `ApresentacaoMonetariaContractTest` + testes de consumidor (`T003`). |
 | `M8` | MÉDIA | `largura: Int = this.length` em Kotlin anulava a validação CNAB; parâmetro concreto `FormatadorMonetario` impedia polimorfismo. | `largura: Int` tornada obrigatória sem default, e funções `String.ler*` parametrizadas por `LeitorMonetario` (`contracts/api.md §2`). |
 | `M9` | MÉDIA | Checkboxes sem evidência prévia e tarefas grossas. | Gates pós-código desmarcados em `plan.md` até `T014` e tarefas desmembradas por invariante (`T003`–`T014`). |
@@ -38,7 +38,7 @@
   - *RED*: Escritas as 6 suítes (`ApresentacaoMonetariaContractTest`, `LeitorMonetarioContractTest`, `ApresentacaoConsumidorContractTest`, `FormatadorMonetarioTest`, `FormatadorPosicionalMonetarioTest`, `ExtensoMonetarioTest`) e observada falha esperada de compilação dos símbolos inexistentes (`2026-11-28`).
   - *GREEN*: Implementados os 13 tipos públicos em `io.github.brasil4j.financas`; `129/129` testes unitários, parametrizados, de contrato e `ArchitectureTest` aprovados.
 - **Ciclo 2 (Kotlin + JARs + Exemplos, `T011`–`T013`)**:
-  - Implementadas extensões explícitas (`-Xexplicit-api=strict`) em `Financas.kt`, `*JarIT` e suítes em `brasil4j-exemplos`, registrando `F-20` e `F-21` em `docs/fontes.md`.
+  - Implementadas extensões explícitas (`-Xexplicit-api=strict`) em `Financas.kt`, `*JarIT` e suítes em `brasil4j-exemplos`, registrando `F-22` e `F-23` em `docs/fontes.md`.
 - **Ciclo 3 (Revisão Adversarial de Código pelo Codex — RED → GREEN → Refactor)**:
   - O Codex inspecionou todos os arquivos da Spec 012 sem encontrar achados críticos ou altos, apontando 2 desvios Unicode (`MÉDIO`), 1 pendência documental de evidência (`MÉDIO`) e 1 melhoria de JavaDoc/KDoc (`BAIXO`):
 

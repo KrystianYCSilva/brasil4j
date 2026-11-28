@@ -9,19 +9,19 @@
 - **Rationale**: Atende `VI.3` (contratos injetáveis para formatação e parsing), elimina duplicação das 7 sobrecargas `ler*` (`VI.2`) e impede estouro de `long` acima de 19 dígitos (`A2`).
 - **Alternatives considered**: Delegar a `Dinheiro.deUnidadesMinimas(long)` — rejeitado por limitar valores posicionais a 18–19 dígitos e lançar `ArithmeticException`.
 
-## D2 · Leitura por moldura exata, rejeição de formas não canônicas e fontes SPED/CNAB (`F-20`)
+## D2 · Leitura por moldura exata, rejeição de formas não canônicas e fontes SPED/CNAB (`F-22`)
 
 - **Decision**:
   1. Em `FormatadorMonetario`, usar o símbolo da moeda canônica (`ValidacaoMoeda.normalizarMoedaCanonica(moeda)`). Em `SINAL_APOS_O_SIMBOLO`, o prefixo negativo é `simboloOuCodigo + " -"` (ex.: `"R$ -1.234,56"`); combinar `SINAL_APOS_O_SIMBOLO` com `ExibicaoSimboloMonetario.NENHUM` é rejeitado em `Builder.build()`.
   2. Na leitura (`lerMoeda`), impor teto `length <= 128` antes de qualquer varredura e comparar a string contra as molduras exatas `(prefixoPos, sufixoPos)` e `(prefixoNeg, sufixoNeg)`, funcionando inclusive para símbolos com dígitos, parênteses ou hífens (`"R1"`, `"(X)"`, `"X-"`). Rejeitar `NBSP` (`U+00A0`), espaços nas bordas, `'+'`, zero negativo (`"-R$ 0,00"`, `"(R$ 0,00)"`, `"-0,00"`), zeros à esquerda (`"01,00"`, `"000.123,45"`), dígitos não ASCII e casas diferentes de `moeda.getCasasDecimais()`.
-  3. Registrar `F-20` (`CONVENCAO_TECNICA`) em `docs/fontes.md` referenciando o Guia Prático da EFD-ICMS/IPI v3.1.6 (Seção de regras gerais de preenchimento de campos numéricos com vírgula sem separador de milhar) e o Layout Padrão FEBRABAN CNAB 240 v10.11 (campos monetários `9(n)V99` em unidades mínimas implícitas da moeda).
+  3. Registrar `F-22` (`CONVENCAO_TECNICA`) em `docs/fontes.md` referenciando o Guia Prático da EFD-ICMS/IPI v3.1.6 (Seção de regras gerais de preenchimento de campos numéricos com vírgula sem separador de milhar) e o Layout Padrão FEBRABAN CNAB 240 v10.11 (campos monetários `9(n)V99` em unidades mínimas implícitas da moeda).
 - **Rationale**: Garante bijeção estrita (`formatar` ↔ `lerMoeda`) e conformidade integral com `V.3`, `V.4` e `V.5`.
 - **Alternatives considered**: Tolerar `NBSP` ou casas variáveis por padrão — rejeitado por violar `V.3` e `V.6`.
 
-## D3 · Convenção gramatical do valor por extenso em português brasileiro (`F-21`)
+## D3 · Convenção gramatical do valor por extenso em português brasileiro (`F-23`)
 
 - **Decision**:
-  1. Classificar as escolhas como `CONVENCAO_TECNICA` (`F-21` em `docs/fontes.md`), alinhadas à tradição gramatical brasileira (Evanildo Bechara, *Moderna Gramática Portuguesa*, 39ª ed.; Domingos Paschoal Cegalla, *Novíssima Gramática da Língua Portuguesa*, 49ª ed.; VOLP/ABL para a forma `"quadrilhão"`):
+  1. Classificar as escolhas como `CONVENCAO_TECNICA` (`F-23` em `docs/fontes.md`), alinhadas à tradição gramatical brasileira (Evanildo Bechara, *Moderna Gramática Portuguesa*, 39ª ed.; Domingos Paschoal Cegalla, *Novíssima Gramática da Língua Portuguesa*, 49ª ed.; VOLP/ABL para a forma `"quadrilhão"`):
      - **Concordância de número**: singular se e somente se o cardinal da unidade (ou da subunidade) for exatamente `1`; para `0` e `>= 2` usa-se o plural (`0,00` → `"zero reais"`, `"zero dólares"`, `"zero euros"`, `"zero ienes"`, convenção amplamente adotada na praxe bancária e contábil brasileira).
      - **Intra-grupo (`1..999`)**: `"cem"` se e somente se o grupo valer exatamente `100` (em qualquer classe); `"cento"` para `101..199`; formas próprias para `10..19`; conjunção `" e "` entre centena, dezena e unidade (`"duzentos e trinta e quatro"`).
      - **Entre classes**: espaço simples sem vírgula entre grupos não nulos, exceto `" e "` antes do último grupo não nulo quando este valer `< 100` ou múltiplo exato de `100` (`100..900`); omissão de `"um"` antes de `"mil"`; preposição `" de "` antes da moeda se e somente se `inteiro >= 1_000_000` e `inteiro % 1_000_000 == 0`.
