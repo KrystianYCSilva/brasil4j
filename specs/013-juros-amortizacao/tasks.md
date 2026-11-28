@@ -9,11 +9,15 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/api.md, quickstart.md, analysis.md
 
-**Tests**: MANDATORY (constitution, principle III — TDD). Cada invariante recebe um teste escrito antes, executado em vermelho pelo motivo esperado (assertiva de comportamento, nunca erro de compilação), depois verde com a menor mudança e refatoração com a suíte verde. Registrar red/green/refactor em `analysis.md` (T044). Para tipos ainda inexistentes, a tarefa RED cria primeiro o esqueleto mínimo que compila e falha (`UnsupportedOperationException`).
+**Tests**: MANDATORY (constitution, principle III — TDD).
+- **Ciclo**: cada comportamento recebe um teste escrito antes, executado em vermelho pelo motivo esperado (assertiva de comportamento, nunca erro de compilação). Depois vai a verde com a menor mudança e é refatorado com a suíte verde.
+- **Esqueleto**: para tipos ainda inexistentes, a tarefa RED cria primeiro o esqueleto mínimo que compila e falha (`UnsupportedOperationException`).
+- **Evidência**: registrar red/green/refactor em `analysis.md` §5.
+- **Extensões**: cada ponto de extensão tem testes do **padrão** e de ao menos uma **customização de consumidor** (`SC-004`).
 
 **Organization**: Tarefas agrupadas por user story; `[P]` só entre tarefas de arquivos distintos e sem dependência.
 
-**Gate de início**: a implementação (T004 em diante) só começa depois que a Spec 012 estiver integrada em `develop` (numeração `F-22`/`F-23` e documentos compartilhados).
+**Gate de início**: a implementação (T005 em diante) só começa depois que as Specs 012 e **015** estiverem integradas em `develop`. A 015 muda a política de nulos de `financas` para `NullPointerException`, torna as mensagens estáticas, torna `Moeda` determinística e pode renomear as fábricas de `Moeda`; a 013 usa os nomes e comportamentos pós-015.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -25,100 +29,159 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 ## Phase 0: Especificação e plano (concluída em 2026-11-28)
 
-- [X] T001 Verificar de forma independente os vetores do rascunho Antigravity (`BigDecimal` de 100 dígitos, JDK 8 e 21) e registrar divergências em `research.md` D12; consolidar `spec.md` e `checklists/requirements.md`
-- [X] T002 Produzir `plan.md`, `research.md`, `data-model.md`, `contracts/api.md` e `quickstart.md` com Constitution Check, Design Quality Gate e Design Decisions
-- [X] T003 Gerar `tasks.md` e executar a análise de consistência pré-código registrando `analysis.md` (`I.1`)
+- [X] T001 Verificar de forma independente os vetores do rascunho Antigravity e registrar divergências em `research.md` D12
+- [X] T002 Produzir `plan.md`, `research.md`, `data-model.md`, `contracts/api.md` e `quickstart.md`
+- [X] T003 Gerar `tasks.md` e a análise pré-código v1
+- [X] T004 Resolver a revisão independente do plano (Codex, REPROVA) e as decisões do mantenedor:
+  - Price degenerado rejeitado por padrão; domínio estreitado; rota monetária `Percentual`; fator simples `<= 0` rejeitado; limites e rejeições como padrões substituíveis.
+  - Recalcular os contraexemplos e os vetores (protótipo, JDK 8 e 21) e revisar todos os artefatos.
+  - Reexecutar a análise pré-código v2 (`analysis.md`).
 
 ## Phase 1: Setup
 
-- [ ] T004 Aguardar a integração da Spec 012 em `develop`, rebasear `feature/013-juros-amortizacao` e registrar o commit base (`VII.1`)
-- [ ] T005 Baseline: `./mvnw -B clean verify` em JDK 8 e 21 e PIT (`-Pmutation`) antes de qualquer código; anotar a pontuação base (`TQ-2`, `TQ-10`)
-- [ ] T006 Revisar as Design Decisions do `plan.md` contra `.context/standards/review-checklist.md`; ajustar o plano antes do código (`VI`)
-- [ ] T007 [P] Congelar os vetores de `research.md` (D3 a D9) em `brasil4j-core/src/test/java/io/github/brasil4j/financas/VetoresJuros.java` como constantes nomeadas e rastreáveis a `F-24`/`F-25` (`TQ-5`)
+- [ ] T005 Aguardar a integração das Specs 012 e 015 em `develop`, alinhar os artefatos aos nomes da API pós-015 (`Moeda`, `Dinheiro`, mensagens de `CalculadoraFinanceira`), rebasear `feature/013-juros-amortizacao` e registrar o commit base e a **última tag de release** (base do japicmp) (`VII.1`, `IV.4`)
+- [ ] T006 Baseline: `./mvnw -B clean verify` em JDK 8 e 21 e PIT (`-Pmutation`) antes de qualquer código; anotar a pontuação base (`TQ-2`, `TQ-10`)
+- [ ] T007 Repetir o gate pré-código após o rebase: Design Decisions contra `.context/standards/review-checklist.md`, conflitos com a 012 (numeração `F-24`/`F-25`, documentos) e a análise `analysis.md` §2. **Só então** os vetores ficam congelados (`I.1`, `VI`)
+- [ ] T008 Congelar os vetores de `research.md` (D3–D9, D17) em `brasil4j-core/src/test/java/io/github/brasil4j/financas/VetoresJuros.java`, como constantes nomeadas e rastreáveis a `F-24`/`F-25` (`TQ-5`). Depende de T007
 
 ## Phase 2: Foundational (bloqueia as user stories)
 
-**Purpose**: tempo e matemática de potência/raiz, compartilhados por `Juros` e Price.
+- [ ] T009 TDD RED `RegraDominioTest.java` e o contrato abstrato `RegraDominioContractTest`:
+  - comportamentos: `de` (aceita e rejeita com a mensagem), `aceitarTudo`, `e` (a primeira rejeição vence; curto-circuito), nulos com `NullPointerException` e mensagens exatas, propagação de exceção da regra;
+  - o contrato é estendido pelas regras padrão (`REGRA_PRAZO_PADRAO`, `REGRA_FATOR_SIMPLES_PADRAO`, `PRIMEIRA_PARCELA_AMORTIZA`) e por uma regra de consumidor.
+- [ ] T010 GREEN `RegraDominio.java` (Javadoc com contrato de mensagem estática, `V.4`; `default e` justificado, `JA-11`)
+- [ ] T011 TDD RED `PrazoTest.java` e `ConvencaoDiasTest.java`:
+  - teto estrutural `0..1000000`/`1..100000` (fronteiras e mensagem exata), MDC (`45/30 == 3/2`);
+  - `ZERO`/`UM_PERIODO`, `isInteiro`, `compareTo`, `toString`;
+  - `emDias` nas quatro bases, incluindo `366/365`; ausência de `emPeriodos`.
+- [ ] T012 GREEN `Prazo.java` e `ConvencaoDias.java` com Javadoc (`JA-15`)
+- [ ] T013 Caracterizar (`TQ-2`) a validação de `MathContext` de `CalculadoraFinanceira` na forma pós-015 (nulo → `NullPointerException`, `0`, `91`, `UNNECESSARY`, mensagens exatas); extrair `ValidacaoContexto.java` (pacote-privada) com a suíte verde
+- [ ] T014 TDD RED `PotenciaFracionariaTest` (a) potência dirigida: `FLOOR <= exato <= CEILING` e igualdade quando `w` cobre o valor exato (`1.01^12`), expoentes `0`, `1`, `36600`
+- [ ] T015 GREEN potência dirigida
+- [ ] T016 TDD RED `PotenciaFracionariaTest` (b) raiz:
+  - candidato de Newton com semente `strictfp` e `n = ⌈log2(w/10)⌉ + 1`;
+  - envoltória verificada para `q` em `2, 12, 252, 365, 1000` e sementes de `1E-40` a `1E+38`;
+  - semente degradada força a falha de verificação e a dobra de `w` (ramo coberto).
+- [ ] T017 GREEN raiz verificada
+- [ ] T018 TDD RED `PotenciaFracionariaTest` (c) decisão:
+  - vetores exatos e empates em sete modos: `56.25%`/`½` com precisão `1`; fator `125%`/`½`; `21%` e `-19%`; `1.01^12` com `P = 24/25`;
+  - incremento minúsculo `10^-40`, `1/1000`;
+  - comparação exata alcançando a igualdade (`c` no ponto crítico).
+- [ ] T019 GREEN decisão por monotonicidade e comparação exata
+- [ ] T020 TDD RED `PotenciaFracionariaTest` (d) guarda `10^±180` inclusiva: `900%^180` e `-90%^180` aceitos, `9900%^(181/2)` rejeitado, faixa `179 < |t| <= 181` decidida em decimal, `|t| > 181` rejeitado sem calcular
+- [ ] T021 GREEN guarda; refatorar `PotenciaFracionaria` (complexidade `<= 10`)
 
-- [ ] T008 TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/PrazoTest.java` e `ConvencaoDiasTest.java`: limites `0..100000` e `1..100000`, MDC (`45/30 == 3/2`), `ZERO`/`UM_PERIODO`, `isInteiro`, `compareTo`, `emPeriodos`, `toString`, `emDias` nas quatro bases e mensagens exatas (`assertThrowsExactly`, `TQ-6`)
-- [ ] T009 GREEN/refatorar `Prazo.java` e `ConvencaoDias.java` em `brasil4j-core/src/main/java/io/github/brasil4j/financas/` com Javadoc completo (`JA-15`)
-- [ ] T010 TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/PotenciaFracionariaTest.java`: potência inteira, raiz `q` com resíduo `x^q ≈ z` para `q` em `2, 12, 252, 100000`, estimativa inicial para `z` muito grande e muito pequeno, guarda `±180`, vetores `1.01^(3/2)`, `1.12^(1/12)`, `1.1365^(1/252)` idênticos em JDK 8 e 21, propriedade com bases e índices variados (`6` iterações bastam)
-- [ ] T011 GREEN/refatorar `brasil4j-core/src/main/java/io/github/brasil4j/financas/PotenciaFracionaria.java` (pacote-privada, sem `BigDecimal.sqrt`, estimativa por `StrictMath`, complexidade `<= 10`)
+**Checkpoint**: blocos fundamentais verdes em JDK 8 e 21.
 
-**Checkpoint**: `Prazo` e a matemática de raiz verdes em JDK 8 e 21.
+## Phase 3: User Story 1 — Juros simples e compostos (P1)
 
-## Phase 3: User Story 1 — Juros simples e compostos sobre `Dinheiro` (P1)
-
-**Independent Test**: vetores de `research.md` D3, D5 e D6 e a propriedade `montante - capital == juros`.
-
-- [ ] T012 [US1] TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/JurosTest.java`: `PADRAO`, `Juros.com` (precisão `1..90`, `UNNECESSARY` e `null` rejeitados), `getPrecisaoIntermediaria`, `equals`/`hashCode`/`toString`
-- [ ] T013 [US1] TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/JurosFatoresTest.java`: `fatorSimples`/`fatorComposto` com `1.01^12`, `1.01^(3/2)`, simples `1.015`, prazo `0`, taxa `0%`, taxas negativas, taxa `<= -100%`, fator fora de `10^±180`, argumentos nulos
-- [ ] T014 [US1] TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/JurosMonetarioTest.java`: `jurosSimples`/`montanteSimples`/`jurosCompostos`/`montanteComposto` em `Real`, `Dolar`, `Euro`, `QuantiaMonetaria` e moedas de `0` e `3` casas; sete modos padrão e política customizada; política explícita retida; capital negativo; reconciliação exata; resultado acima de `38` dígitos; `R$ 1126.83`/`126.83`/`1015.04`/`1015.00`
-- [ ] T015 [US1] GREEN `brasil4j-core/src/main/java/io/github/brasil4j/financas/Juros.java` (configuração, taxa efetiva única, fatores, operações monetárias) e `OperacoesTipadas.java` (pacote-privada); reuso de `AritmeticaMonetaria` e `Percentual`
-- [ ] T016 [US1] Refatorar US1 com a suíte verde: complexidade `<= 10`, Javadoc DocLint, sem duplicação de `taxaEfetiva` (`DQ-2`, `DQ-12`); registrar red/green/refactor
-
-**Checkpoint**: US1 funcional e testável sozinha.
+- [ ] T022 [US1] TDD RED `JurosConfiguracaoTest.java`:
+  - `PADRAO`, `com`, `comPrecisaoIntermediaria` (mensagens de `ValidacaoContexto`), `comRegraPrazo`, `comRegraFatorSimples` (nulo → `NullPointerException`), imutabilidade dos *withers*;
+  - `equals`/`hashCode`/`toString`.
+- [ ] T023 [US1] GREEN configuração de `Juros.java`
+- [ ] T024 [US1] TDD RED `JurosRegraPrazoTest.java`:
+  - **padrão**: `36600` e `1/1000` aceitos; `36601` e `1/1001` rejeitados com mensagem exata em todos os métodos que recebem `Prazo`, antes de calcular;
+  - **customização**: regra ampliada aceita `1/100000` (taxa `10^-40` → fator `CEILING` `1.000…001`, taxa `PADRAO` `0`); regra restritiva do consumidor rejeita com a mensagem dele.
+- [ ] T025 [US1] GREEN aplicação da regra de prazo
+- [ ] T026 [US1] TDD RED `JurosFatoresTest.java`:
+  - `fatorSimples` racional (precisão `1`, `56%` → `2`; `45/30` → `1.015`);
+  - `fatorComposto` (`1.01^12`, `1.01^(3/2)`, `FLOOR`/`CEILING`);
+  - prazo `0`, taxa `0%`, taxa `<= -100%`, nulos (`NullPointerException`).
+- [ ] T027 [US1] GREEN fatores
+- [ ] T028 [US1] TDD RED `JurosRegraFatorSimplesTest.java`:
+  - **padrão**: `-50%` com `p = 1` → `0.5`; `p = 2` e `p = 3` rejeitados com mensagem exata em `fatorSimples`, `taxaProporcional`, `jurosSimples` e `montanteSimples`;
+  - **customização**: `aceitarTudo()` → fator `-0.5` e montante `-R$ 500.00`; regra do consumidor (por exemplo, fator `>= 0.5`).
+- [ ] T029 [US1] GREEN regra de fator simples
+- [ ] T030 [US1] TDD RED `JurosMonetarioTest.java`:
+  - identidade `juros ≡ taxa.aplicarSobre(capital)` e `montante ≡ taxa.acrescentarEm(capital)` para simples e compostos;
+  - `Real`, `Dolar`, `Euro`, `QuantiaMonetaria`, `0` e `3` casas; sete modos e política customizada; política explícita retida;
+  - capital negativo; montante `>= 0` para capital `> 0`;
+  - limite `10^-40` (`PADRAO` → `0.00` com `TETO`; contexto `CEILING` → `0.01`); resultado acima de `38` dígitos;
+  - vetores `1126.83`/`126.83`/`1015.04`/`1015.00` e bases `360`/`365`.
+- [ ] T031 [US1] GREEN operações monetárias e `OperacoesTipadas.java` (moeda com mensagem estática, recriação pelo receptor)
+- [ ] T032 [US1] Refatorar US1 com a suíte verde (complexidade `<= 10`, DocLint, sem duplicação); registrar red/green/refactor
 
 ## Phase 4: User Story 2 — Taxas equivalentes e séries (P1)
 
-**Independent Test**: `12%` a.a. → a.m.; `13.65%` a.a. base `252` ida e volta; `1%` a.m. → `12.6825030131969720661201%`; série `[1%, 2%, 3%]`.
-
-- [ ] T017 [US2] TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/JurosEquivalenciaTest.java`: `taxaEquivalente` (vetores de D3/D4/D9, `0%`, negativas, escala `> 40` reduzida, precisão limitada a `38`, `Juros.com` de `60` dígitos), `fatorAcumulado`, `taxaAcumulada`, `aplicarSerie` (`1061.11`/`61.11`, `1..10000` itens, lista vazia, nulos, taxa `<= -100%`)
-- [ ] T018 [US2] GREEN em `Juros.java`: `taxaEquivalente`, `fatorAcumulado`, `taxaAcumulada`, `aplicarSerie` reaproveitando a taxa efetiva (`DQ-12`)
-- [ ] T019 [P] [US2] `brasil4j-core/src/test/java/io/github/brasil4j/financas/JurosVetoresEquivalenceTest.java`: tabela de vetores congelados `34` dígitos (SC-001) e ida e volta por periodicidade; excluir `*EquivalenceTest` do PIT (`TQ-10`)
-
-**Checkpoint**: US1 e US2 verdes em JDK 8 e 21.
+- [ ] T033 [US2] TDD RED `JurosEquivalenciaTest.java`:
+  - `taxaEquivalente` e `taxaProporcional` (vetores D4/D5/D9, arredondamento único no formato `Percentual`);
+  - escala `> 40`, precisão `> 38` (`Juros.com` de `60` dígitos), `|taxa| >= 10^38` com a mensagem de `Percentual`, taxas negativas.
+- [ ] T034 [US2] GREEN taxas
+- [ ] T035 [US2] TDD RED `JurosSerieTest.java`:
+  - `fatorAcumulado`, `taxaAcumulada` e `aplicarSerie` (`1.061106`, `61.11`, `1061.11`);
+  - `1..10000` itens, lista vazia (`IllegalArgumentException`), lista ou item nulo (`NullPointerException`), taxa `<= -100%`;
+  - caminho exato por árvore de produtos (empate construído).
+- [ ] T036 [US2] GREEN série
+- [ ] T037 [P] [US2] `JurosVetoresEquivalenceTest.java`: tabela congelada (SC-001) em sete modos, ida e volta por periodicidade e bases `252/360/365`; excluída do PIT (`TQ-10`)
 
 ## Phase 5: User Story 3 — Cronogramas Price e SAC (P1)
 
-**Independent Test**: Price e SAC `R$ 1000.00`/`1%`/`12`; tabela de casos limites de `research.md` D7; contrato do consumidor.
-
-- [ ] T020 [US3] TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/ParcelaAmortizacaoTest.java`: derivados `prestacao` e `saldoFinal`, rejeições (`numero < 1`, moedas diferentes, `saldoInicial < 0`, `juros < 0`, amortização `< 0` ou `> saldoInicial`, nulos), `equals`/`hashCode`/`toString`
-- [ ] T021 [US3] GREEN `brasil4j-core/src/main/java/io/github/brasil4j/financas/ParcelaAmortizacao.java`
-- [ ] T022 [US3] TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/CronogramaAmortizacaoTest.java`: encadeamento de saldos, numeração contígua, saldo final zero, principal `> 0`, taxa `>= 0%`, `1..1200` parcelas, cópia defensiva e lista imutável, totais, quitação antecipada com parcelas zeradas, `equals`/`hashCode`/`toString`
-- [ ] T023 [US3] GREEN `brasil4j-core/src/main/java/io/github/brasil4j/financas/CronogramaAmortizacao.java`
-- [ ] T024 [US3] TDD RED contrato (`TQ-3`, `DQ-9`): criar o esqueleto `MotorAmortizacao.java` e `SistemaAmortizacao.java` (corpos `UnsupportedOperationException`) e o teste abstrato `brasil4j-core/src/test/java/io/github/brasil4j/financas/MotorAmortizacaoContractTest.java` (invariantes: `Σ amortização == principal`, saldos encadeados, saldo final zero, juros e amortizações `>= 0`, rejeição de principal `<= 0`, taxa negativa e `n` fora de `1..1200`), estendido por `PriceMotorContractTest`, `SacMotorContractTest` e `AmortizacaoAmericanaConsumidorContractTest` (sistema americano de consumidor com `ParcelaAmortizacao.de`)
-- [ ] T025 [P] [US3] TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/PriceTest.java`: vetor `88.85`/`88.84`/`66.19`, tabela de casos limites (`0.02`, `0.01`, `1.00/1200`, `0` e `3` casas, `0%`, `n = 1`), políticas direcionais e `PARA_CIMA` com quitação antecipada, `clamp` da amortização
-- [ ] T026 [P] [US3] TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/SacTest.java`: vetor `83.34 ×4`/`83.33 ×8`, juros `10.00 … 0.83`, total `65.00`, `R$ 0.01` em `3` parcelas, `0` e `3` casas, `0%`, `n = 1`
-- [ ] T027 [US3] TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/CronogramaPropriedadesTest.java`: invariantes para `n` em `1..1200`, taxas `0%..10%`, principais `0.01..10^9`, moedas `0/2/3` casas e os sete modos padrão, com sementes fixas e determinismo (sem relógio); `SistemaAmortizacao.motor()` equivalente a `gerar`
-- [ ] T028 [US3] GREEN `ConstrutorCronograma.java`, `MotorSac.java` e `SistemaAmortizacao.SAC` (rateio `PRIMEIRAS_PARCELAS`, juros `round(saldo·i)`) em `brasil4j-core/src/main/java/io/github/brasil4j/financas/`
-- [ ] T029 [US3] GREEN `MotorPrice.java` e `SistemaAmortizacao.PRICE` (prestação única, `clamp`, última parcela absorve o resíduo, `i = 0` por rateio), usando `PotenciaFracionaria.potencia` para `(1 + i)^-n`
-- [ ] T030 [US3] Refatorar US3: esqueleto único sem duplicação entre Price e SAC, complexidade `<= 10`, Javadoc, coverage do pacote; registrar red/green/refactor
-
-**Checkpoint**: contrato abstrato verde para `PRICE`, `SAC` e o consumidor.
+- [ ] T038 [US3] TDD RED `ParcelaAmortizacaoTest.java`:
+  - derivados calculados na fábrica, com a política de `saldoInicial`;
+  - rejeições exatas: `numero < 1`, moedas diferentes com mensagem estática antes de somar, `saldoInicial < 0`, `juros < 0`, amortização fora de `0..saldo`, nulos (`NullPointerException`), `prestacao` acima de `38` dígitos;
+  - `equals`/`hashCode`/`toString`.
+- [ ] T039 [US3] GREEN `ParcelaAmortizacao.java`
+- [ ] T040 [US3] TDD RED `CronogramaAmortizacaoTest.java`:
+  - encadeamento, numeração, saldo final zero, principal `> 0`, taxa `>= 0%`, `1..1200`;
+  - totais calculados na construção com a política do principal; estouro de `38` dígitos na fábrica;
+  - cópia defensiva, quitação antecipada, `equals`/`hashCode`/`toString`.
+- [ ] T041 [US3] GREEN `CronogramaAmortizacao.java`
+- [ ] T042 [US3] TDD RED contrato (`TQ-3`, `DQ-9`):
+  - esqueletos de `MotorAmortizacao.java`/`SistemaAmortizacao.java` e o abstrato `MotorAmortizacaoContractTest`;
+  - o contrato abstrato cobre: nulos com `NullPointerException` e entradas inválidas (principal `<= 0`, taxa negativa, `n` fora de `1..1200`) com `IllegalArgumentException`, tipos exatos e validação antes de alocar; `Σ amortização == principal`; encadeamento; saldo final zero; juros e amortizações `>= 0`; totais; preservação de subtipo e moeda; determinismo;
+  - o contrato **não** impõe a regra do Price ao SAC nem ao motor americano;
+  - é estendido por `PriceMotorContractTest` (padrão), `PriceToleranteMotorContractTest` (`price(aceitarTudo())`), `SacMotorContractTest` e `AmortizacaoAmericanaConsumidorContractTest`.
+- [ ] T043 [P] [US3] TDD RED `SacTest.java`: vetores D8 (`83.34 ×4`, juros `10.00 … 0.83`, `65.00`, última `84.16`), `R$ 0.01` em `3`, `0`/`3` casas (`2000`/`33666`, `20.000`/`336.666`), `0%`, `n = 1`, amortizações repetidas e zeradas
+- [ ] T044 [US3] GREEN `ConstrutorCronograma.java`, `MotorSac.java` e `SistemaAmortizacao.SAC`
+- [ ] T045 [P] [US3] TDD RED `PriceTest.java`:
+  - prestação racional exata (`88.85`/`88.84`/`66.19`; `TETO` `88.90`/`66.25`; `PISO` `88.84`/`88.90`/`66.14`);
+  - `10^30` (`…000.75`); última = saldo residual + juros; `0`/`3` casas (`34003`, `340.023`);
+  - `0%` por rateio (`R$ 0.01/3` aceito); `n = 1`; quitação antecipada `R$ 0.02/3` e `R$ 1.00/100`.
+- [ ] T046 [US3] TDD RED `PriceRegraPrimeiraParcelaTest.java`:
+  - **padrão**: rejeição exata, antes de gerar as demais, de `R$ 0.01/3` (`HALF_EVEN` e `TETO`), `R$ 1.00/1200` e `R$ 1000.00/1200`;
+  - **customização**: `price(aceitarTudo())` gera `R$ 1.00/1200` (amortizações `0` até a `1200`, última prestação `1.01`, `Σ juros = 12.00`) e `R$ 0.01/3` (`0.00, 0.00, 0.01`); uma regra de consumidor com mensagem própria; `PRICE` equivale a `price(PRIMEIRA_PARCELA_AMORTIZA)`.
+- [ ] T047 [US3] GREEN `MotorPrice.java`, `SistemaAmortizacao.PRICE` e `price(regra)` (`dividirExato`, `clamp`, regra antes da geração)
+- [ ] T048 [US3] TDD RED `CronogramaPropriedadesTest.java`:
+  - `n` em `1..1200`, taxas `0..10%`, principais `0.01..10^9`, `0/2/3` casas, sete modos, sementes fixas;
+  - `PRICE` rejeita exatamente quando o oráculo racional independente indica degeneração; `price(aceitarTudo())` aceita todos;
+  - monotonicidade dos juros só para os modos padrão; `motor()` equivale a `gerar`.
+- [ ] T049 [US3] Refatorar US3 (laço único, complexidade `<= 10`, Javadoc com regras padrão e invariantes universais); registrar red/green/refactor
 
 ## Phase 6: User Story 4 — Kotlin, JARs e exemplos (P2)
 
-- [ ] T031 [US4] TDD RED `brasil4j-core/src/test/java/io/github/brasil4j/financas/JurosAmortizacaoJarIT.java`: consumidor Java contra o JAR empacotado, `codeSource` do JAR e vetores principais (`TQ-7`, `III.3`)
-- [ ] T032 [US4] TDD RED `brasil4j-kotlin/src/test/kotlin/io/github/brasil4j/kotlin/financas/JurosAmortizacaoTest.kt`: extensões `jurosSimples`, `montanteSimples`, `jurosCompostos`, `montanteComposto`, `aplicarSerie`, `equivalente`, `acumulada`, `amortizar`, `Int.periodos`, `Long.diasEm`, delegação ao núcleo e rejeições
-- [ ] T033 [US4] GREEN `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/financas/JurosAmortizacao.kt` (explicit API, sem `data class`, KDoc, nomes que não sombreiam membros Java)
-- [ ] T034 [P] [US4] `brasil4j-kotlin/src/test/kotlin/io/github/brasil4j/kotlin/financas/JurosAmortizacaoJarIT.kt`: consumidor Kotlin contra os JARs (`codeSource`)
-- [ ] T035 [P] [US4] `brasil4j-exemplos/src/test/java/io/github/brasil4j/exemplos/java/JurosAmortizacaoExemplosTest.java`: juros pró-rata, equivalência `252`, Price e SAC, sistema americano do consumidor (`TQ-8`)
-- [ ] T036 [P] [US4] `brasil4j-exemplos/src/test/kotlin/io/github/brasil4j/exemplos/kotlin/JurosAmortizacaoKotlinExemplosTest.kt`: os mesmos cenários em Kotlin
+- [ ] T050 [US4] Teste de aceitação `JurosAmortizacaoJarIT.java`: consumidor Java contra o JAR empacotado, com `codeSource` do JAR, vetores principais, regra Price substituída e regra de prazo ampliada (`TQ-7`, `III.3`). Não é RED: o núcleo já está pronto.
+- [ ] T051 [US4] TDD RED `JurosAmortizacaoTest.kt`: todas as extensões, incluindo as sobrecargas com `arredondamento`; `amortizar(motor, ...)` com SAM e `price(regra)`; delegação ao núcleo; rejeições
+- [ ] T052 [US4] GREEN `JurosAmortizacao.kt` (explicit API, sem `data class`, KDoc, evolução por sobrecarga)
+- [ ] T053 [P] [US4] `JurosAmortizacaoJarIT.kt`: consumidor Kotlin contra os dois JARs (`codeSource` do core e do kotlin) e delegação
+- [ ] T054 [P] [US4] `JurosAmortizacaoExemplosTest.java`: juros pró-rata, equivalência `252/365/360`, Price e SAC, Price tolerante, regra de prazo ampliada e sistema americano do consumidor, com validação antes de alocar (`TQ-8`)
+- [ ] T055 [P] [US4] `JurosAmortizacaoKotlinExemplosTest.kt`: os mesmos cenários em Kotlin
 
 ## Phase 7: Documentação e proveniência
 
-- [ ] T037 [P] `docs/fontes.md`: linhas `F-24` (juros simples/compostos, taxa equivalente, fator e taxa acumulados, bases `30/360/365/252`) e `F-25` (Price e SAC), ambas `CONVENCAO_TECNICA`, evidência em `research.md` e `quickstart.md`, sem rótulo "oficial" (`V.2`, `V.5`)
-- [ ] T038 [P] `README.md` e `brasil4j-exemplos/README.md`: seção de juros e amortização (PT-BR) e tabela de suítes de exemplos
-- [ ] T039 [P] `CHANGELOG.md`: entrada "Juros, equivalência de taxas e amortização (Spec 013)" em "Não lançado"
-- [ ] T040 [P] `docs/arquitetura.md`: acrescentar `Prazo`, `ConvencaoDias`, `Juros`, `MotorAmortizacao`, `SistemaAmortizacao`, `ParcelaAmortizacao`, `CronogramaAmortizacao` à linha de `financas` e as extensões à de `kotlin.financas`
+- [ ] T056 [P] `docs/fontes.md`: linhas `F-24` e `F-25` como `CONVENCAO_TECNICA`, com evidência, revisão, escopo e vetores. Conferir o localizador B3 (*Caderno de Fórmulas — Notas Comerciais*, §3.3.1.1: título, versão, escopo) antes de citá-lo; se não for conferível, omiti-lo. Nunca usar "oficial" (`V.2`, `V.5`)
+- [ ] T057 [P] `README.md`, `brasil4j-exemplos/README.md`, `CHANGELOG.md` ("Não lançado") e `docs/arquitetura.md` (oito tipos novos em `financas`, extensões em `kotlin.financas`), incluindo as regras padrão e como substituí-las
 
 ## Phase 8: Gates finais e entrega
 
-- [ ] T041 `ArchitectureTest` sem alteração e verde; `python3 scripts/check-api-compatibility.py` (japicmp) contra `v0.2.0` sem incompatibilidade (`IV.4`, `AR-5`); confirmar por busca que nenhum arquivo novo importa tipos da Spec 012 (`FR-009`)
-- [ ] T042 `./mvnw -B clean verify` em JDK 8 e em JDK 21 (JaCoCo `>= 90/85`, DocLint, Dokka) e `python3 scripts/check-bytecode.py` (bytecode 52); vetores idênticos nos dois JDKs (`SC-001`)
-- [ ] T043 PIT: `./mvnw -B -pl brasil4j-core -Pmutation test-compile org.pitest:pitest-maven:mutationCoverage` com pontuação `>= 89` (`IV.5`); não reduzir o limiar
-- [ ] T044 Atualizar `analysis.md` com a evidência de execução (red/green/refactor por tarefa, comandos, datas ISO 8601, pontuações) e reexecutar a análise de consistência
-- [ ] T045 Revisão independente por outro modelo com a checklist de 12 lentes (`.context/workflows/llm-review.md`, `VI.9`); registrar achados em `analysis.md`
-- [ ] T046 Resolver os achados MUST FIX e SHOULD FIX (primeiro como teste RED); reexecutar T042 e T043
-- [ ] T047 Abrir PR `feature/013-juros-amortizacao` → `develop` com todos os checks verdes e a questão do Price degenerado (`research.md` D7) respondida pelo mantenedor (`VII.2`, `VII.3`)
+- [ ] T058 Gates:
+  - `ArchitectureTest` sem alteração e verde; japicmp contra a última tag (T005) sem incompatibilidade;
+  - busca confirmando que nenhum arquivo novo importa tipos da Spec 012 nem de `identidade` (`FR-010`, `AR-5`);
+  - `./mvnw -B clean verify` em JDK 8 e 21 (JaCoCo `>= 90/85`, DocLint, Dokka); `python3 scripts/check-bytecode.py`; PIT `>= 89`.
+- [ ] T059 Revisão independente do código por outro modelo, com a checklist de 12 lentes (`VI.9`); registrar achados em `analysis.md`
+- [ ] T060 Resolver os achados MUST FIX e SHOULD FIX, cada um primeiro como teste RED
+- [ ] T061 Após T060: **repetir** os gates afetados de T058, reexecutar a análise de consistência e registrar a evidência final em `analysis.md` §5 (comandos, datas ISO 8601, pontuações)
+- [ ] T062 Abrir PR `feature/013-juros-amortizacao` → `develop` com todos os checks verdes (`VII.2`, `VII.3`)
 
 ## Dependencies & Execution Order
 
-- Phase 0 concluída. Phase 1: T004 bloqueia tudo (gate da Spec 012); T005 e T006 antes do código; T007 `[P]`.
-- Phase 2 bloqueia as histórias: T008 → T009; T010 → T011 (`Prazo` e `PotenciaFracionaria` independentes entre si).
-- US1: T012–T014 (RED) → T015 → T016. US2 depende de T015 (T018 estende `Juros`); T019 `[P]` depois de T018.
-- US3 depende de T011 (potência para Price) e de `Dinheiro`/`Percentual`; T020 → T021 → T022 → T023 → T024; T025 e T026 `[P]` depois de T024; T027 antes de T028; T028 → T029 → T030.
-- US4: T031 e T032 dependem do núcleo completo (T030); T033 após T032; T034, T035 e T036 `[P]` após T033.
-- Documentação T037–T040 `[P]` após T030. Gates T041–T043 após todas; T044 → T045 → T046 → T047.
-- Arquivos compartilhados que impedem `[P]`: `Juros.java` (T015, T018) e `SistemaAmortizacao.java` (T024, T028, T029).
+- **Fases 0 e 1**: Phase 0 concluída. T005 bloqueia tudo; T006 → T007 → T008.
+- **Phase 2**: T009 → T010; T011 → T012; T013 independente; T014 → … → T021, em sequência.
+- **US1**: depende de T010, T012, T013 e T021. T022 → T023 → T024 → T025 → T026 → T027 → T028 → T029 → T030 → T031 → T032.
+- **US2**: depende de T032 (estende `Juros.java`). T033 → T034 → T035 → T036; T037 `[P]` após T036.
+- **US3**: depende de T010 e de `Percentual`/`Dinheiro`.
+  - T038 → T039 → T040 → T041 → T042.
+  - T043 e T045 `[P]` após T042.
+  - T044 após T043; T046 após T045; T047 após T046 e T044; T048 após T047; T049 por último.
+- **US4**: T050 e T051 após T049; T052 após T051; T053, T054 e T055 `[P]` após T052.
+- **Fases 7 e 8**: documentação T056–T057 após T049. T058 → T059 → T060 → T061 → T062.
+- **Arquivos compartilhados que impedem `[P]`**: `Juros.java` (T023–T036), `PotenciaFracionaria.java` (T015–T021) e `SistemaAmortizacao.java` (T042, T044, T047).
