@@ -21,7 +21,6 @@ Trabalhista confere o grupo histórico da CTPS segundo o leiaute S-2200 v2.5. O 
 | `brasil4j-core` | `io.github.brasil4j.identidade.cnpj` | Valor CNPJ, validação numérica, alfanumérica ou de formato, e apresentação. |
 | `brasil4j-core` | `io.github.brasil4j.identidade.cpf` | Valor CPF, política de formato ou DV numérico, e apresentação. |
 | `brasil4j-core` | `io.github.brasil4j.identidade.nis` | Inscrição estrutural de NIS, PIS, Pasep ou NIT, com consulta de forma e composição explícita com regras e apresentações do consumidor. |
-| `brasil4j-core` | `io.github.brasil4j.identidade.composicao` | Composição tipada de conferência nativa, política do consumidor e apresentação explícita (`DocumentCheck`). |
 | `brasil4j-core` | `io.github.brasil4j.geografia` | Código municipal, comparação com UF e metadados das unidades federativas. |
 | `brasil4j-core` | `io.github.brasil4j.financas` | Moedas, políticas de arredondamento, `Dinheiro` selado (`Real`, `Dolar`, `Euro`, `QuantiaMonetaria`), rateio/alocação sem perda, `TaxaCambio`, `CalculadoraFinanceira`, `Percentual` (*gross-up*) e `TabelaProgressiva`. |
 | `brasil4j-core` | `io.github.brasil4j.trabalhista.ctps` | Perfil histórico de CTPS, conferência estrutural e proveniência. |
@@ -39,7 +38,7 @@ O `ArchitectureTest` (ArchUnit, em `brasil4j-core`) verifica AR-4 a AR-9 no byte
 - **AR-3** `brasil4j-exemplos` contém só testes e não é publicado.
 - **AR-4** `verificacao` e `mascara` não dependem de nenhum contexto.
 - **AR-5** `identidade`, `geografia` e `financas` não dependem entre si.
-- **AR-6** `identidade.cpf`, `.cnpj` e `.nis` não dependem entre si. Só `identidade.composicao` conhece os três.
+- **AR-6** `identidade.cpf`, `.cnpj` e `.nis` não dependem entre si.
 - **AR-7** Sem ciclos entre pacotes.
 - **AR-8** O núcleo não usa `java.util.logging`, `System.out`/`System.err` nem `java.lang.reflect`.
 - **AR-9** `trabalhista.ctps` usa só o JDK, os próprios tipos e `geografia.Uf`. Nenhum outro pacote depende dele.
@@ -53,7 +52,6 @@ Os documentos da biblioteca e os do consumidor seguem o mesmo desenho. Cada padr
 - **Chain of Responsibility** com **Null Object:** `ValidationRule.and` e `accept`.
 - **Builder:** `DocumentParsers`.
 - **Implementação esqueleto:** `AbstractDocument`.
-- **Command:** `DocumentCheck`.
 - **Facade:** os utilitários `*Validator` e `*Formatter`, deprecados.
 
 ```mermaid

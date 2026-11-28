@@ -18,7 +18,7 @@ Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O buil
 - **Spec 004** · [Publicação no Central](specs/004-publicacao-central/spec.md)
 - **Spec 005** · [Código IBGE de município e UF](specs/005-municipio-ibge-uf/spec.md)
 - **Spec 006** · [Conferência estrutural de NIS, PIS, Pasep e NIT](specs/006-nis-estrutural/spec.md)
-- **Spec 007** · [Composição de identidade](specs/007-composicao-identidade/spec.md)
+- **Spec 007** · [Composição de identidade](specs/007-composicao-identidade/spec.md) (substituída pela Spec 010 antes do lançamento)
 - **Spec 008** · [Núcleo monetário, rateio sem perda e conversão cambial](specs/008-nucleo-monetario/spec.md)
 - **Spec 009** · [Módulo vitrine de exemplos de utilização](specs/009-exemplos-utilizacao/spec.md)
 - **Spec 010** · [Contratos, polimorfismo e composição para documentos](specs/010-contratos-documentos/spec.md)
@@ -32,8 +32,7 @@ Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O buil
 - [CNPJ em Java e Kotlin](specs/002-cnpj/quickstart.md). O modo padrão valida o DV de CNPJs numéricos e alfanuméricos.
 - [CPF em Java e Kotlin](specs/003-cpf/quickstart.md). O modo padrão verifica o formato. Escolha NUMERIC para conferir o DV.
 - [NIS em Java e Kotlin](specs/006-nis-estrutural/quickstart.md). Use `Nis.parse(campo)` em Java ou `campo.toNis()` em Kotlin para conferir os 11 dígitos ASCII e preservar zeros à esquerda. A saída padrão oculta todo o número. Por padrão o NIS confere só a forma. Os validadores de DV são opcionais e nomeados pela fonte: `NisValidationMode.CAIXA_FGTS_V016` e `LEGACY_MOD11`, mais a guarda `NisRules.repeatedDigits()`. [Fontes e alcance](docs/fontes.md).
-- [Composição de documentos em Java e Kotlin](specs/007-composicao-identidade/quickstart.md). Use `DocumentCheck` para configurar validação nativa, política adicional e apresentação opcional em listas heterogêneas de CPF, CNPJ e NIS. `DocumentCheck.of(campo, parser)` aceita também documentos do consumidor.
-- [Contratos de documento](specs/010-contratos-documentos/quickstart.md). `Cpf.parser(mode)`, `Cnpj.parser(mode)` e `Nis.parser(mode)` devolvem um `DocumentParser` injetável. `parse(campo)` devolve `ValidationResult` com o motivo da rejeição, sem exceção. `withPolicy(...)` acrescenta regras do negócio. `applyMask()` devolve a máscara completa e `applySecurityMask()` a máscara de segurança (`***.345.678-**`). Os utilitários `*Validator` e `*Formatter` continuam funcionando, mas estão deprecados.
+- [Contratos de documento](specs/010-contratos-documentos/quickstart.md). `Cpf.parser(mode)`, `Cnpj.parser(mode)` e `Nis.parser(mode)` devolvem um `DocumentParser` injetável. `parse(campo)` devolve `ValidationResult` com o motivo da rejeição, sem exceção. `withPolicy(...)` e `withRule(...)` acrescentam regras do negócio. `DocumentFormatter` oferece as apresentações canônica, mascarada, de segurança e parcial. Listas heterogêneas usam `List<ValidationResult<? extends Document>>` e `fold`. `applyMask()` devolve a máscara completa e `applySecurityMask()` a máscara de segurança (`***.345.678-**`). Os utilitários `*Validator` e `*Formatter` continuam funcionando, mas estão deprecados.
 - [CTPS histórica em Java e Kotlin](specs/014-ctps-historica/quickstart.md). Confira os campos extraídos do S-2200 v2.5 com `CtpsProfile.ESOCIAL_S2200_V2_5`. Para a CTPS Digital, confira o CPF pelo modo adequado ao seu fluxo.
 - [Código IBGE de município e UF em Java e Kotlin](specs/005-municipio-ibge-uf/quickstart.md). Consulte o prefixo e compare a UF. Use `Uf.fromName("sao paulo")` para obter a UF e consultar nome, sigla, capital, código IBGE e DDDs.
 - [Dinheiro, Moedas, Rateio e Câmbio em Java e Kotlin](specs/008-nucleo-monetario/quickstart.md). Use `Real`, `Dolar`, `Euro` ou `Dinheiro` com política explícita (`ABNT_NBR_5891`, `FINANCEIRO`, `TRUNCAMENTO`), `ratear`/`alocar` sem perda de centavos e `TaxaCambio` reversível.
@@ -42,7 +41,7 @@ Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O buil
 
 ## Criando seu próprio documento
 
-Os tipos da biblioteca são construídos com os mesmos blocos públicos que você pode usar: `AbstractDocument` (igualdade e `toString` oculto), `DocumentMask` (apresentação), `Modulus11` (DV) e `DocumentParsers` (interpretação). O documento resultante entra nos mesmos fluxos de CPF, CNPJ e NIS, inclusive em `DocumentCheck.of(...)`.
+Os tipos da biblioteca são construídos com os mesmos blocos públicos que você pode usar: `AbstractDocument` (igualdade e `toString` oculto), `DocumentMask` (apresentação), `Modulus11` (DV) e `DocumentParsers` (interpretação). O documento resultante entra nos mesmos fluxos de CPF, CNPJ e NIS, inclusive em listas heterogêneas de `ValidationResult<? extends Document>`.
 
 ```java
 final class Matricula extends AbstractDocument implements MaskedDocument {
