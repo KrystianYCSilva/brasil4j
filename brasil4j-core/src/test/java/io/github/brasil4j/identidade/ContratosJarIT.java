@@ -1,8 +1,6 @@
 package io.github.brasil4j.identidade;
 
 import io.github.brasil4j.identidade.cnpj.Cnpj;
-import io.github.brasil4j.identidade.composicao.DocumentCheck;
-import io.github.brasil4j.identidade.composicao.DocumentCheckResult;
 import io.github.brasil4j.identidade.cpf.Cpf;
 import io.github.brasil4j.identidade.cpf.CpfValidationMode;
 import io.github.brasil4j.identidade.nis.Nis;
@@ -56,15 +54,14 @@ class ContratosJarIT {
 
     @Test
     void documentoDoConsumidorEmListaComOsNativos() {
-        List<DocumentCheck<?>> itens = Arrays.asList(
-                DocumentCheck.of("123.456-789", Matricula.PARSER),
-                DocumentCheck.of("28001238939", Cpf.parser(CpfValidationMode.NUMERIC)),
-                DocumentCheck.of("00000000000", Nis.parser(NisValidationMode.CAIXA_FGTS_V016)
-                        .withRule(NisRules.repeatedDigits())),
-                DocumentCheck.of("12ABC34501DE35", Cnpj.parser()));
+        List<ValidationResult<? extends Document>> resultados = Arrays.<ValidationResult<? extends Document>>asList(
+                Matricula.PARSER.parse("123.456-789"),
+                Cpf.parser(CpfValidationMode.NUMERIC).parse("28001238939"),
+                Nis.parser(NisValidationMode.CAIXA_FGTS_V016).withRule(NisRules.repeatedDigits())
+                        .parse("00000000000"),
+                Cnpj.parser().parse("12ABC34501DE35"));
         List<Optional<RejectionReason>> motivos = new ArrayList<>();
-        for (DocumentCheck<?> item : itens) {
-            DocumentCheckResult resultado = item.evaluate();
+        for (ValidationResult<? extends Document> resultado : resultados) {
             motivos.add(resultado.getRejection().map(Rejection::getReason));
         }
         assertEquals(Arrays.asList(Optional.empty(), Optional.of(RejectionReason.INVALID_CHECK_DIGITS),
