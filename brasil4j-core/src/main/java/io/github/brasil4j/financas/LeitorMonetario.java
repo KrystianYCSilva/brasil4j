@@ -51,10 +51,10 @@ public interface LeitorMonetario {
      * @param texto representação textual esperada para {@code BRL}
      * @param arredondamento política retida
      * @return quantia em {@link Real}
-     * @throws IllegalArgumentException se qualquer argumento for nulo ou inválido
+     * @throws IllegalArgumentException se qualquer argumento for nulo ou inválido, ou se a implementação devolver um valor que não seja {@link Real}
      */
     default Real lerReais(String texto, MetodoArredondamento arredondamento) {
-        return (Real) lerMoeda(texto, Moeda.BRL, arredondamento);
+        return AritmeticaMonetaria.exigirResultadoDoLeitor(lerMoeda(texto, Moeda.BRL, arredondamento), Real.class);
     }
 
     /**
@@ -74,10 +74,10 @@ public interface LeitorMonetario {
      * @param texto representação textual esperada para {@code USD}
      * @param arredondamento política retida
      * @return quantia em {@link Dolar}
-     * @throws IllegalArgumentException se qualquer argumento for nulo ou inválido
+     * @throws IllegalArgumentException se qualquer argumento for nulo ou inválido, ou se a implementação devolver um valor que não seja {@link Dolar}
      */
     default Dolar lerDolares(String texto, MetodoArredondamento arredondamento) {
-        return (Dolar) lerMoeda(texto, Moeda.USD, arredondamento);
+        return AritmeticaMonetaria.exigirResultadoDoLeitor(lerMoeda(texto, Moeda.USD, arredondamento), Dolar.class);
     }
 
     /**
@@ -97,9 +97,9 @@ public interface LeitorMonetario {
      * @param texto representação textual esperada para {@code EUR}
      * @param arredondamento política retida
      * @return quantia em {@link Euro}
-     * @throws IllegalArgumentException se qualquer argumento for nulo ou inválido
+     * @throws IllegalArgumentException se qualquer argumento for nulo ou inválido, ou se a implementação devolver um valor que não seja {@link Euro}
      */
     default Euro lerEuros(String texto, MetodoArredondamento arredondamento) {
-        return (Euro) lerMoeda(texto, Moeda.EUR, arredondamento);
+        return AritmeticaMonetaria.exigirResultadoDoLeitor(lerMoeda(texto, Moeda.EUR, arredondamento), Euro.class);
     }
 }

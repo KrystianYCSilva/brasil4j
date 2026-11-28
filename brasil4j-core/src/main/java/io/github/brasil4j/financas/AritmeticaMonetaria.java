@@ -36,6 +36,18 @@ final class AritmeticaMonetaria {
         }
     }
 
+    /**
+     * Confirma que o resultado de um {@link LeitorMonetario} implementado por consumidor é do tipo
+     * canônico esperado pelos atalhos {@code default}, evitando {@link ClassCastException}.
+     */
+    static <T extends Dinheiro> T exigirResultadoDoLeitor(Dinheiro lido, Class<T> tipoEsperado) {
+        if (!tipoEsperado.isInstance(lido)) {
+            throw new IllegalArgumentException(
+                    "O leitor monetário devolveu um valor ausente ou de tipo diferente do esperado para a moeda solicitada.");
+        }
+        return tipoEsperado.cast(lido);
+    }
+
     static void exigirBigDecimalPadrao(BigDecimal valor) {
         if (valor == null) {
             throw new IllegalArgumentException("O valor decimal não pode ser nulo.");
