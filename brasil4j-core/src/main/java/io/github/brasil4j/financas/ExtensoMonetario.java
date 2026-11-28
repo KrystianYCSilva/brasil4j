@@ -14,6 +14,14 @@ import java.util.Objects;
  * <p>Implementa {@link ApresentacaoMonetaria} para injeção direta em serviços consumidores e traz
  * pré-registrados os vocabulários de {@code BRL/2}, {@code USD/2} e {@code EUR/2}, extensíveis ou
  * sobrescritos via {@link #comVocabulario(Moeda, VocabularioMoedaExtenso)}.
+ *
+ * <p><b>Convenção da biblioteca (não é norma oficial):</b> o nome da unidade vai ao singular se e somente
+ * se o cardinal for exatamente {@code 1}; para {@code 0} e {@code >= 2} usa-se o plural. Assim,
+ * {@code 0,00} sai como {@code "zero reais"}. Ambas as formas, {@code "zero real"} e {@code "zero reais"},
+ * ocorrem na prática (um esclarecimento do MEC registra as duas; ver {@code F-23} em
+ * {@code docs/fontes.md}); a biblioteca adota {@code "zero reais"} de forma uniforme para todas as
+ * moedas e a classifica como {@code CONVENCAO_TECNICA}. Consumidores que exigirem a outra grafia devem
+ * pós-processar a saída.
  */
 public final class ExtensoMonetario implements ApresentacaoMonetaria {
     private static final BigInteger LIMITE_INTEIRO_EXCLUSIVO = new BigInteger("1000000000000000000");

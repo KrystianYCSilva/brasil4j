@@ -10,6 +10,13 @@ import java.util.Objects;
  *
  * <p>Opera integralmente sobre {@link BigInteger}, suportando larguras de {@code 1} a {@code 64}
  * posições e até {@code 38} dígitos significativos sem truncamento em {@code long}.
+ *
+ * <p><b>Largura e escala são responsabilidade do chamador.</b> Este formatador guarda apenas a
+ * largura; a escala vem de {@link Moeda#getCasasDecimais()} da quantia formatada ou da moeda passada
+ * à leitura. O campo não carrega ponto decimal: uma quantia com 3 casas cabe na mesma largura que uma
+ * com 2 casas e seria lida 10 vezes maior se a moeda de leitura tiver 2 casas. Confira largura e
+ * escala contra o leiaute do campo (por exemplo, o campo 20.3A do CNAB 240 da FEBRABAN: 15 posições e
+ * 2 casas decimais, ver {@code F-22} em {@code docs/fontes.md}) antes de formatar ou ler.
  */
 public final class FormatadorPosicionalMonetario implements ApresentacaoMonetaria, LeitorMonetario {
     private static final int LARGURA_MINIMA = 1;

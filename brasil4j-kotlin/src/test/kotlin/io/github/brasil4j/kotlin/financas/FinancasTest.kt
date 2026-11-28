@@ -195,6 +195,13 @@ class FinancasTest {
     }
 
     @Test
+    fun `perfil SPED nao admite sinal na formatacao nem na leitura`() {
+        assertThrows(IllegalArgumentException::class.java) { "-1234.56".reais().formatarSped() }
+        assertThrows(IllegalArgumentException::class.java) { "-1234,56".lerReaisSped() }
+        assertEquals("-1234.56", "-1234.56".reais().formatar(FormatadorMonetario.DECIMAL_PONTO))
+    }
+
+    @Test
     fun `formata le estritamente e escreve por extenso em Kotlin com largura posicional obrigatoria`() {
         val valor = "1234.56".reais()
         val negativo = "-1234.56".reais()

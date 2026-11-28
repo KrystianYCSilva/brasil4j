@@ -448,11 +448,20 @@ public fun Dinheiro.formatarPtBr(): String = FormatadorMonetario.PT_BR.formatar(
 /** Formata este [Dinheiro] no perfil contábil brasileiro [FormatadorMonetario.CONTABIL_PT_BR] (`"(R$ 1.234,56)"`). */
 public fun Dinheiro.formatarContabilPtBr(): String = FormatadorMonetario.CONTABIL_PT_BR.formatar(this)
 
-/** Formata este [Dinheiro] no perfil fiscal [FormatadorMonetario.SPED] (`"1234,56"`). */
+/**
+ * Formata este [Dinheiro] no perfil fiscal [FormatadorMonetario.SPED] (`"1234,56"`), que não admite sinal.
+ *
+ * @throws IllegalArgumentException se este valor for negativo (use `abs()` com campo de sinal próprio ou outro perfil)
+ */
 public fun Dinheiro.formatarSped(): String = FormatadorMonetario.SPED.formatar(this)
 
 /**
  * Formata este [Dinheiro] não negativo em campo posicional inteiro de [largura] dígitos (`1..64`, CNAB).
+ *
+ * A largura e a escala são responsabilidade do chamador: o campo não carrega ponto decimal e a escala vem
+ * das casas decimais da moeda deste valor. Uma quantia com 3 casas cabe na mesma largura e seria lida 10
+ * vezes maior com 2 casas; confira ambas contra o leiaute (por exemplo, campo 20.3A do CNAB 240: 15
+ * posições, 2 casas).
  *
  * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, se este valor for negativo ou se exceder [largura]
  */
@@ -511,14 +520,15 @@ public fun String.lerMoeda(
 /**
  * Interpreta estritamente esta string no perfil fiscal [FormatadorMonetario.SPED] como [Real].
  *
- * @throws IllegalArgumentException se a string violar o formato SPED (`1234,56`)
+ * @throws IllegalArgumentException se a string violar o formato SPED (`1234,56`) ou trouxer sinal (`-` ou `+`)
  */
 public fun String.lerReaisSped(
     arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
 ): Real = FormatadorMonetario.SPED.lerReais(this, arredondamento)
 
 /**
- * Interpreta estritamente este campo posicional de [largura] exata (`1..64`, CNAB) como [Real].
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`, CNAB) como [Real] (2 casas).
+ * A largura e a escala são responsabilidade do chamador: o campo não carrega ponto decimal.
  *
  * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
  */

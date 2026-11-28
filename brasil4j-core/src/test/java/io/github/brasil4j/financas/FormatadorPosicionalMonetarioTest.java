@@ -124,4 +124,21 @@ class FormatadorPosicionalMonetarioTest {
                 assertThrowsExactly(IllegalArgumentException.class, () -> cnab15.lerReais(campoInvalido));
         assertFalse(ex.getMessage().contains(campoInvalido.trim()));
     }
+
+    @Test
+    void campoPosicionalNaoCarregaAEscalaEOChamadorDeveCasarLarguraEEscala() {
+        // O campo é inteiro em unidades mínimas implícitas: a escala vem da Moeda de quem formata/lê,
+        // não do formatador. Um valor com 3 casas cabe na mesma largura e seria lido 10x maior com 2 casas
+        // (Spec 012, revisão 5, achado 7). Este teste documenta e fixa o comportamento.
+        FormatadorPosicionalMonetario cnab = FormatadorPosicionalMonetario.deLargura(15);
+        Moeda tresCasas = Moeda.iso("KWD", 3);
+        Dinheiro tresDecimais = Dinheiro.exato("12.340", tresCasas);
+
+        String campo = cnab.formatar(tresDecimais);
+        assertEquals("000000000012340", campo);
+
+        assertEquals(tresDecimais, cnab.lerMoeda(campo, tresCasas));
+        Dinheiro lidoComDuasCasas = cnab.lerMoeda(campo, Moeda.BRL);
+        assertEquals(Real.de("123.40"), lidoComDuasCasas);
+    }
 }

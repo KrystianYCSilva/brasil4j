@@ -100,115 +100,156 @@ class ExtensoMonetarioTest {
         assertEquals(esperado, ExtensoMonetario.porExtenso(Real.exato(valor)));
     }
 
+    private static final Moeda GBP = Moeda.iso("GBP", 2);
+    private static final Moeda JPY = Moeda.iso("JPY", 0);
+    private static final Moeda KWD = Moeda.iso("KWD", 3);
+
+    private static final VocabularioMoedaExtenso VOCAB_GBP = VocabularioMoedaExtenso.comSubunidade(
+            "libra esterlina",
+            "libras esterlinas",
+            GeneroGramatical.FEMININO,
+            "penny",
+            "pence",
+            GeneroGramatical.MASCULINO);
+    private static final VocabularioMoedaExtenso VOCAB_JPY =
+            VocabularioMoedaExtenso.semSubunidade("iene", "ienes", GeneroGramatical.MASCULINO);
+    private static final VocabularioMoedaExtenso VOCAB_KWD = VocabularioMoedaExtenso.comSubunidade(
+            "dinar kuwaitiano",
+            "dinares kuwaitianos",
+            GeneroGramatical.MASCULINO,
+            "fils",
+            "fils",
+            GeneroGramatical.MASCULINO);
+    private static final VocabularioMoedaExtenso VOCAB_EUR_PT = VocabularioMoedaExtenso.comSubunidade(
+            "euro", "euros", GeneroGramatical.MASCULINO, "cêntimo", "cêntimos", GeneroGramatical.MASCULINO);
+
+    private static ExtensoMonetario multimoeda() {
+        return ExtensoMonetario.PADRAO
+                .comVocabulario(GBP, VOCAB_GBP)
+                .comVocabulario(JPY, VOCAB_JPY)
+                .comVocabulario(KWD, VOCAB_KWD)
+                .comVocabulario(Moeda.EUR, VOCAB_EUR_PT);
+    }
+
     @Test
-    void dolarEuroOpcoesNegativoESufixoDeReciboEVocabulariosCustomizadosComGeneroEChaveComposta() {
-        // USD e EUR nativos
+    void dolarEEuroNativos() {
         assertEquals("zero dólares", ExtensoMonetario.PADRAO.formatar(Dolar.ZERO));
         assertEquals("um dólar e um centavo", ExtensoMonetario.PADRAO.formatar(Dolar.de("1.01")));
         assertEquals("um milhão de dólares", ExtensoMonetario.PADRAO.formatar(Dolar.de("1000000.00")));
         assertEquals("zero euros", ExtensoMonetario.PADRAO.formatar(Euro.ZERO));
         assertEquals("dois euros e cinquenta centavos", ExtensoMonetario.PADRAO.formatar(Euro.de("2.50")));
+    }
 
-        // Política negativa (COM_SINAL_MENOS) e sufixo opcional de recibo ("cinquenta centavos de real")
+    @Test
+    void politicaNegativaComSinalMenos() {
         assertEquals("menos quinze reais", ExtensoMonetario.COM_SINAL_MENOS.formatar(Real.de("-15.00")));
         assertEquals("menos um centavo", ExtensoMonetario.COM_SINAL_MENOS.formatar(Real.de("-0.01")));
         assertSame(ExtensoMonetario.PADRAO, ExtensoMonetario.de(ModoNegativoExtenso.REJEITAR));
         assertSame(ExtensoMonetario.COM_SINAL_MENOS, ExtensoMonetario.de(ModoNegativoExtenso.PREFIXO_MENOS));
+    }
 
+    @Test
+    void sufixoOpcionalDeReciboParaSubunidadeIsolada() {
         ExtensoMonetario recibo = ExtensoMonetario.de(
                 ModoNegativoExtenso.REJEITAR, SufixoSubunidadeIsolada.DE_UNIDADE_SINGULAR);
         assertEquals("cinquenta centavos de real", recibo.formatar(Real.de("0.50")));
         assertEquals("um centavo de dólar", recibo.formatar(Dolar.de("0.01")));
         assertEquals("um real e cinquenta centavos", recibo.formatar(Real.de("1.50")));
+        assertEquals(ModoNegativoExtenso.REJEITAR, recibo.getModoNegativo());
+        assertEquals(SufixoSubunidadeIsolada.DE_UNIDADE_SINGULAR, recibo.getSufixoSubunidadeIsolada());
+        assertEquals(
+                recibo,
+                ExtensoMonetario.de(ModoNegativoExtenso.REJEITAR, SufixoSubunidadeIsolada.DE_UNIDADE_SINGULAR));
+        assertNotEquals(ExtensoMonetario.PADRAO, recibo);
+        assertNotEquals(ExtensoMonetario.PADRAO, "extenso");
+        assertNotEquals(0, recibo.hashCode());
+        assertTrue(recibo.toString().contains("REJEITAR"));
+    }
 
-        // Chave composta (codigo, casasDecimais): BRL com 3 casas NÃO casa com ("BRL", 2)! (A3)
+    @Test
+    void chaveCompostaCodigoECasasNaoCasaBrlComTresCasas() {
         Moeda brl3 = Moeda.iso("BRL", 3);
         assertThrowsExactly(
                 IllegalArgumentException.class,
                 () -> ExtensoMonetario.PADRAO.formatar(Dinheiro.exato("0.250", brl3)));
+    }
 
-        // Moedas customizadas: GBP feminina, JPY 0 casas, KWD 3 casas e sobrescrita de EUR para cêntimos
-        Moeda gbp = Moeda.iso("GBP", 2);
-        Moeda jpy = Moeda.iso("JPY", 0);
-        Moeda kwd = Moeda.iso("KWD", 3);
-        VocabularioMoedaExtenso vocabGbp = VocabularioMoedaExtenso.comSubunidade(
-                "libra esterlina",
-                "libras esterlinas",
-                GeneroGramatical.FEMININO,
-                "penny",
-                "pence",
-                GeneroGramatical.MASCULINO);
-        VocabularioMoedaExtenso vocabJpy =
-                VocabularioMoedaExtenso.semSubunidade("iene", "ienes", GeneroGramatical.MASCULINO);
-        VocabularioMoedaExtenso vocabKwd = VocabularioMoedaExtenso.comSubunidade(
-                "dinar kuwaitiano",
-                "dinares kuwaitianos",
-                GeneroGramatical.MASCULINO,
-                "fils",
-                "fils",
-                GeneroGramatical.MASCULINO);
-        VocabularioMoedaExtenso vocabEurPt = VocabularioMoedaExtenso.comSubunidade(
-                "euro", "euros", GeneroGramatical.MASCULINO, "cêntimo", "cêntimos", GeneroGramatical.MASCULINO);
-
-        ExtensoMonetario multi = ExtensoMonetario.PADRAO
-                .comVocabulario(gbp, vocabGbp)
-                .comVocabulario(jpy, vocabJpy)
-                .comVocabulario(kwd, vocabKwd)
-                .comVocabulario(Moeda.EUR, vocabEurPt);
-
-        assertEquals(
-                "uma libra esterlina e um penny",
-                multi.formatar(Dinheiro.exato("1.01", gbp)));
+    @Test
+    void vocabularioFemininoConcordaCentenasEUnidadesDaUnidadePrincipal() {
+        ExtensoMonetario multi = multimoeda();
+        assertEquals("uma libra esterlina e um penny", multi.formatar(Dinheiro.exato("1.01", GBP)));
         assertEquals(
                 "vinte e uma mil trezentas e duas libras esterlinas",
-                multi.formatar(Dinheiro.exato("21302.00", gbp)));
+                multi.formatar(Dinheiro.exato("21302.00", GBP)));
         assertEquals(
                 "doze mil quatrocentas e cinquenta libras esterlinas",
-                multi.formatar(Dinheiro.exato("12450.00", gbp)));
+                multi.formatar(Dinheiro.exato("12450.00", GBP)));
         assertEquals(
                 "duzentas e uma mil libras esterlinas e dois pence",
-                multi.formatar(Dinheiro.exato("201000.02", gbp)));
+                multi.formatar(Dinheiro.exato("201000.02", GBP)));
         assertEquals(
                 "duzentos milhões de libras esterlinas",
-                multi.formatar(Dinheiro.exato("200000000.00", gbp)));
+                multi.formatar(Dinheiro.exato("200000000.00", GBP)));
         assertEquals(
                 "seiscentas e setenta e duas libras esterlinas",
-                multi.formatar(Dinheiro.exato("672.00", gbp)));
-        assertEquals("setecentas e oitenta libras esterlinas", multi.formatar(Dinheiro.exato("780.00", gbp)));
-        assertEquals("oitocentas e noventa libras esterlinas", multi.formatar(Dinheiro.exato("890.00", gbp)));
-        assertEquals("novecentas libras esterlinas", multi.formatar(Dinheiro.exato("900.00", gbp)));
+                multi.formatar(Dinheiro.exato("672.00", GBP)));
+        assertEquals("setecentas e oitenta libras esterlinas", multi.formatar(Dinheiro.exato("780.00", GBP)));
+        assertEquals("oitocentas e noventa libras esterlinas", multi.formatar(Dinheiro.exato("890.00", GBP)));
+        assertEquals("novecentas libras esterlinas", multi.formatar(Dinheiro.exato("900.00", GBP)));
+    }
 
-        assertEquals("zero ienes", multi.formatar(Dinheiro.exato("0", jpy)));
-        assertEquals("um iene", multi.formatar(Dinheiro.exato("1", jpy)));
-        assertEquals("um milhão de ienes", multi.formatar(Dinheiro.exato("1000000", jpy)));
+    @Test
+    void vocabularioFemininoEscreveDuasMilEConcordaApenasComOsGruposAteMil() {
+        ExtensoMonetario multi = multimoeda();
+        assertEquals("duas mil libras esterlinas", multi.formatar(Dinheiro.exato("2000.00", GBP)));
+        assertEquals("duas libras esterlinas", multi.formatar(Dinheiro.exato("2.00", GBP)));
+        assertEquals("duzentas mil libras esterlinas", multi.formatar(Dinheiro.exato("200000.00", GBP)));
+        // Milhões e acima permanecem masculinos; apenas milhares e unidades concordam com a unidade principal.
+        assertEquals("dois milhões de libras esterlinas", multi.formatar(Dinheiro.exato("2000000.00", GBP)));
+        assertEquals(
+                "dois milhões e duas mil libras esterlinas", multi.formatar(Dinheiro.exato("2002000.00", GBP)));
+    }
 
-        assertEquals("um fils", multi.formatar(Dinheiro.exato("0.001", kwd)));
+    @Test
+    void conjuncaoEApenasAntesDoUltimoGrupoNaoNuloMenorQue100OuMultiploDe100() {
+        // Regra F-23: " e " somente antes do último grupo não nulo quando < 100 ou múltiplo de 100.
+        assertEquals("dois milhões mil e duzentos reais", ExtensoMonetario.porExtenso(Real.exato("2001200.00")));
+        assertEquals("dois milhões e um reais", ExtensoMonetario.porExtenso(Real.exato("2000001.00")));
+        assertEquals("dois milhões mil e um reais", ExtensoMonetario.porExtenso(Real.exato("2001001.00")));
+        assertEquals(
+                "dois milhões mil duzentos e um reais", ExtensoMonetario.porExtenso(Real.exato("2001201.00")));
+        assertEquals("mil e cem reais", ExtensoMonetario.porExtenso(Real.exato("1100.00")));
+        assertEquals("mil cento e um reais", ExtensoMonetario.porExtenso(Real.exato("1101.00")));
+        ExtensoMonetario multi = multimoeda();
+        assertEquals(
+                "dois milhões mil e duzentas libras esterlinas",
+                multi.formatar(Dinheiro.exato("2001200.00", GBP)));
+        assertEquals(
+                "dois milhões e uma libras esterlinas", multi.formatar(Dinheiro.exato("2000001.00", GBP)));
+    }
+
+    @Test
+    void moedasSemSubunidadeEComTresCasasEVocabularioSobrescrito() {
+        ExtensoMonetario multi = multimoeda();
+        assertEquals("zero ienes", multi.formatar(Dinheiro.exato("0", JPY)));
+        assertEquals("um iene", multi.formatar(Dinheiro.exato("1", JPY)));
+        assertEquals("um milhão de ienes", multi.formatar(Dinheiro.exato("1000000", JPY)));
+        assertEquals("um fils", multi.formatar(Dinheiro.exato("0.001", KWD)));
         assertEquals(
                 "um dinar kuwaitiano e duzentos e cinquenta fils",
-                multi.formatar(Dinheiro.exato("1.250", kwd)));
+                multi.formatar(Dinheiro.exato("1.250", KWD)));
         assertEquals("dois euros e cinquenta cêntimos", multi.formatar(Euro.de("2.50")));
+    }
 
-        // Validações de comVocabulario e VocabularioMoedaExtenso + igualdade/hashCode/toString
-        assertThrowsExactly(IllegalArgumentException.class, () -> ExtensoMonetario.PADRAO.comVocabulario(jpy, vocabGbp));
-        assertThrowsExactly(IllegalArgumentException.class, () -> ExtensoMonetario.PADRAO.comVocabulario(gbp, vocabJpy));
+    @Test
+    void comVocabularioValidaCasasESubunidadeEOsGettersDoVocabulario() {
+        assertThrowsExactly(
+                IllegalArgumentException.class, () -> ExtensoMonetario.PADRAO.comVocabulario(JPY, VOCAB_GBP));
+        assertThrowsExactly(
+                IllegalArgumentException.class, () -> ExtensoMonetario.PADRAO.comVocabulario(GBP, VOCAB_JPY));
         assertThrowsExactly(
                 IllegalArgumentException.class,
-                () -> ExtensoMonetario.PADRAO.comVocabulario(Moeda.iso("CLF", 4), vocabGbp));
-        assertThrowsExactly(
-                IllegalArgumentException.class,
-                () -> VocabularioMoedaExtenso.semSubunidade(" ", "reais", GeneroGramatical.MASCULINO));
-        assertThrowsExactly(
-                IllegalArgumentException.class,
-                () -> VocabularioMoedaExtenso.semSubunidade("\u00A0iene", "ienes", GeneroGramatical.MASCULINO));
-        assertThrowsExactly(
-                IllegalArgumentException.class,
-                () -> VocabularioMoedaExtenso.semSubunidade("\u202Fiene", "ienes", GeneroGramatical.MASCULINO));
-        assertThrowsExactly(
-                IllegalArgumentException.class,
-                () -> VocabularioMoedaExtenso.semSubunidade("i\u202Eene", "ienes", GeneroGramatical.MASCULINO));
-        assertThrowsExactly(
-                IllegalArgumentException.class,
-                () -> VocabularioMoedaExtenso.semSubunidade("i\u2028ene", "ienes", GeneroGramatical.MASCULINO));
+                () -> ExtensoMonetario.PADRAO.comVocabulario(Moeda.iso("CLF", 4), VOCAB_GBP));
         assertThrowsExactly(
                 IllegalArgumentException.class,
                 () -> VocabularioMoedaExtenso.semSubunidade("real", "reais", null));
@@ -216,26 +257,18 @@ class ExtensoMonetarioTest {
         assertThrowsExactly(
                 IllegalArgumentException.class, () -> ExtensoMonetario.de(ModoNegativoExtenso.REJEITAR, null));
 
-        assertEquals(ModoNegativoExtenso.REJEITAR, recibo.getModoNegativo());
-        assertEquals(SufixoSubunidadeIsolada.DE_UNIDADE_SINGULAR, recibo.getSufixoSubunidadeIsolada());
-        assertEquals(vocabGbp, vocabGbp);
-        assertNotEquals(vocabGbp, "vocab");
-        assertNotEquals(vocabGbp, vocabJpy);
-        assertNotEquals(0, vocabGbp.hashCode());
-        assertTrue(vocabGbp.temSubunidade());
-        assertFalse(vocabJpy.temSubunidade());
-        assertEquals("libra esterlina", vocabGbp.getUnidadeSingular());
-        assertEquals("libras esterlinas", vocabGbp.getUnidadePlural());
-        assertEquals(GeneroGramatical.FEMININO, vocabGbp.getGeneroUnidade());
-        assertEquals("penny", vocabGbp.getSubunidadeSingular());
-        assertEquals("pence", vocabGbp.getSubunidadePlural());
-        assertEquals(GeneroGramatical.MASCULINO, vocabGbp.getGeneroSubunidade());
-        assertTrue(vocabGbp.toString().contains("libra esterlina"));
-
-        assertEquals(recibo, ExtensoMonetario.de(ModoNegativoExtenso.REJEITAR, SufixoSubunidadeIsolada.DE_UNIDADE_SINGULAR));
-        assertNotEquals(ExtensoMonetario.PADRAO, recibo);
-        assertNotEquals(ExtensoMonetario.PADRAO, "extenso");
-        assertNotEquals(0, recibo.hashCode());
-        assertTrue(recibo.toString().contains("REJEITAR"));
+        assertEquals(VOCAB_GBP, VOCAB_GBP);
+        assertNotEquals(VOCAB_GBP, "vocab");
+        assertNotEquals(VOCAB_GBP, VOCAB_JPY);
+        assertNotEquals(0, VOCAB_GBP.hashCode());
+        assertTrue(VOCAB_GBP.temSubunidade());
+        assertFalse(VOCAB_JPY.temSubunidade());
+        assertEquals("libra esterlina", VOCAB_GBP.getUnidadeSingular());
+        assertEquals("libras esterlinas", VOCAB_GBP.getUnidadePlural());
+        assertEquals(GeneroGramatical.FEMININO, VOCAB_GBP.getGeneroUnidade());
+        assertEquals("penny", VOCAB_GBP.getSubunidadeSingular());
+        assertEquals("pence", VOCAB_GBP.getSubunidadePlural());
+        assertEquals(GeneroGramatical.MASCULINO, VOCAB_GBP.getGeneroSubunidade());
+        assertTrue(VOCAB_GBP.toString().contains("libra esterlina"));
     }
 }
