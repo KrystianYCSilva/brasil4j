@@ -46,9 +46,13 @@ public final class VocabularioMoedaExtenso {
     /**
      * Cria um vocabulário completo para moedas com {@code 1..3} casas decimais.
      *
-     * <p>Cada nome deve possuir entre {@code 1} e {@code 48} caracteres, sem espaços nas bordas e
-     * sem caracteres de controle, formatação invisível/bidirecional ({@code FORMAT}), quebras de
-     * linha ou separadores de espaço diferentes do espaço ASCII {@code 0x20}.
+     * <p>Cada nome deve possuir entre {@code 1} e {@code 48} caracteres, sem espaço ASCII nas bordas, e
+     * usar somente o repertório portável definido no código (idêntico em JDK 8 e JDK 21): letras
+     * ASCII {@code A-Z a-z}, letras do Latim-1 Suplemento ({@code U+00C0..U+00FF}, exceto
+     * {@code U+00D7} e {@code U+00F7}), letras do Latim Estendido-A ({@code U+0100..U+017F}), espaço
+     * ASCII {@code 0x20}, hífen {@code '-'} e apóstrofo {@code U+0027}. Dígitos, pontuação, símbolos,
+     * combinantes, controles, espaços Unicode, formatação invisível/bidirecional e pontos de código
+     * suplementares são rejeitados.
      *
      * @param unidadeSingular nome singular da unidade principal ({@code 1..48} caracteres, ex.: {@code "real"})
      * @param unidadePlural nome plural da unidade principal ({@code 1..48} caracteres, ex.: {@code "reais"})
@@ -57,7 +61,7 @@ public final class VocabularioMoedaExtenso {
      * @param subunidadePlural nome plural da subunidade ({@code 1..48} caracteres, ex.: {@code "centavos"})
      * @param generoSubunidade gênero gramatical da subunidade
      * @return instância imutável
-     * @throws IllegalArgumentException se qualquer argumento for nulo, vazio, exceder 48 caracteres ou contiver pontos de código proibidos
+     * @throws IllegalArgumentException se qualquer argumento for nulo, vazio, exceder 48 caracteres ou contiver caracteres fora do repertório
      */
     public static VocabularioMoedaExtenso comSubunidade(
             String unidadeSingular,
@@ -66,11 +70,11 @@ public final class VocabularioMoedaExtenso {
             String subunidadeSingular,
             String subunidadePlural,
             GeneroGramatical generoSubunidade) {
-        validarTextoVisivelSemBordaEspaco(unidadeSingular, TAMANHO_MAXIMO_NOME);
-        validarTextoVisivelSemBordaEspaco(unidadePlural, TAMANHO_MAXIMO_NOME);
+        validarNome(unidadeSingular);
+        validarNome(unidadePlural);
         exigirGenero(generoUnidade);
-        validarTextoVisivelSemBordaEspaco(subunidadeSingular, TAMANHO_MAXIMO_NOME);
-        validarTextoVisivelSemBordaEspaco(subunidadePlural, TAMANHO_MAXIMO_NOME);
+        validarNome(subunidadeSingular);
+        validarNome(subunidadePlural);
         exigirGenero(generoSubunidade);
         return new VocabularioMoedaExtenso(
                 unidadeSingular, unidadePlural, generoUnidade, subunidadeSingular, subunidadePlural, generoSubunidade);
@@ -83,42 +87,58 @@ public final class VocabularioMoedaExtenso {
      * @param unidadePlural nome plural da unidade principal ({@code 1..48} caracteres, ex.: {@code "ienes"})
      * @param generoUnidade gênero gramatical da unidade principal
      * @return instância imutável
-     * @throws IllegalArgumentException se qualquer argumento for nulo, exceder 48 caracteres ou contiver pontos de código proibidos
+     * @throws IllegalArgumentException se qualquer argumento for nulo, exceder 48 caracteres ou contiver caracteres fora do repertório
      */
     public static VocabularioMoedaExtenso semSubunidade(
             String unidadeSingular, String unidadePlural, GeneroGramatical generoUnidade) {
-        validarTextoVisivelSemBordaEspaco(unidadeSingular, TAMANHO_MAXIMO_NOME);
-        validarTextoVisivelSemBordaEspaco(unidadePlural, TAMANHO_MAXIMO_NOME);
+        validarNome(unidadeSingular);
+        validarNome(unidadePlural);
         exigirGenero(generoUnidade);
         return new VocabularioMoedaExtenso(unidadeSingular, unidadePlural, generoUnidade, null, null, null);
     }
 
-    static void validarTextoVisivelSemBordaEspaco(String texto, int tamanhoMaximo) {
-        if (texto == null || texto.isEmpty() || texto.length() > tamanhoMaximo) {
+    private static void validarNome(String texto) {
+        validarComprimento(texto);
+        validarBordas(texto);
+        validarRepertorio(texto);
+    }
+
+    private static void validarComprimento(String texto) {
+        if (texto == null || texto.isEmpty() || texto.length() > TAMANHO_MAXIMO_NOME) {
             throw new IllegalArgumentException("O texto monetário informado possui comprimento inválido.");
         }
-        int primeiroCp = texto.codePointAt(0);
-        int ultimoCp = texto.codePointBefore(texto.length());
-        if (primeiroCp == ' ' || ultimoCp == ' ' || Character.isWhitespace(primeiroCp) || Character.isWhitespace(ultimoCp)) {
+    }
+
+    private static void validarBordas(String texto) {
+        if (texto.charAt(0) == ' ' || texto.charAt(texto.length() - 1) == ' ') {
             throw new IllegalArgumentException("O texto monetário não pode conter espaços no início ou no fim.");
         }
-        for (int i = 0; i < texto.length(); ) {
-            int cp = texto.codePointAt(i);
-            int tipo = Character.getType(cp);
-            if (Character.isISOControl(cp)
-                    || (Character.isWhitespace(cp) && cp != ' ')
-                    || (tipo == Character.SPACE_SEPARATOR && cp != ' ')
-                    || tipo == Character.LINE_SEPARATOR
-                    || tipo == Character.PARAGRAPH_SEPARATOR
-                    || tipo == Character.FORMAT
-                    || tipo == Character.SURROGATE
-                    || tipo == Character.PRIVATE_USE
-                    || tipo == Character.UNASSIGNED) {
+    }
+
+    private static void validarRepertorio(String texto) {
+        for (int i = 0; i < texto.length(); i++) {
+            if (!ehCaractereDoRepertorio(texto.charAt(i))) {
                 throw new IllegalArgumentException(
-                        "O texto monetário contém ponto de código invisível, de controle ou separador proibido.");
+                        "O texto monetário contém caractere fora do repertório permitido (letras latinas, espaço, hífen e apóstrofo).");
             }
-            i += Character.charCount(cp);
         }
+    }
+
+    /**
+     * Repertório fixo definido no código (sem {@code Character.getType}, cujas tabelas variam entre JDKs):
+     * letras ASCII, letras do Latim-1 Suplemento ({@code U+00C0..U+00FF} exceto {@code U+00D7} e
+     * {@code U+00F7}), Latim Estendido-A ({@code U+0100..U+017F}), espaço ASCII, hífen e apóstrofo.
+     * Cada {@code char} é testado isoladamente; qualquer {@code surrogate} (par suplementar) fica fora.
+     */
+    private static boolean ehCaractereDoRepertorio(char c) {
+        return ehLetraDoRepertorio(c) || c == ' ' || c == '-' || c == '\'';
+    }
+
+    private static boolean ehLetraDoRepertorio(char c) {
+        return (c >= 'a' && c <= 'z')
+                || (c >= 'A' && c <= 'Z')
+                || (c >= '\u00C0' && c <= '\u00FF' && c != '\u00D7' && c != '\u00F7')
+                || (c >= '\u0100' && c <= '\u017F');
     }
 
     private static void exigirGenero(GeneroGramatical genero) {
