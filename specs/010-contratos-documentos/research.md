@@ -11,7 +11,7 @@
   - Chain of Responsibility com Null Object, em `ValidationRule.and` e `accept`, para regras em sequência sem `null`.
   - Builder, em `DocumentParsers`, para montar documentos novos sem editar a biblioteca.
   - Métodos de fábrica estáticos, em `Cpf.parser(mode)`.
-  - Command, em `DocumentCheck`, como item executável.
+  - Command, em `DocumentCheck`, como item executável (removido antes da v0.3.0).
   - Facade, nos utilitários deprecados.
   - Adapter, no módulo Kotlin.
 - **Motivo.** A constituição v0.5.0 pede contratos e extensão pelo consumidor. Os três tipos repetem estado e comportamento, e os utilitários estáticos impedem substituição. ISP: o NIS não tem DV por padrão nem máscara publicada, então implementa só `Document`.
@@ -27,10 +27,10 @@
 
 - **Decisão.**
   - `parseOrThrow` lança `IllegalArgumentException` exata, com a mensagem configurada no builder ("CPF inválido.", "CNPJ inválido.", "NIS inválido.").
-  - `Cpf.parser(null)` e `Cnpj.parser(null)` lançam IAE, como as fábricas atuais. `DocumentCheck.cpf/cnpj` mantêm NPE.
+  - `Cpf.parser(null)` e `Cnpj.parser(null)` lançam IAE, como as fábricas atuais. `DocumentCheck.cpf/cnpj` mantinham NPE (removido antes da v0.3.0).
   - Nenhuma sobrecarga nova nas fachadas.
   - `validatedCanonical` fica como ponte package-private até migrar os testes internos.
-  - `DocumentCheck<T>` continua sem limite na classe.
+  - `DocumentCheck<T>` continuava sem limite na classe (removido antes da v0.3.0).
 - **Motivo.**
   - Cinco testes usam `assertThrowsExactly(IllegalArgumentException.class)`.
   - `NisValidator.isValid(null, null)` ficaria ambíguo com uma sobrecarga de modo.
@@ -69,7 +69,9 @@
   | 20 | 22 | 0 | rejeita | rejeita |
   | 21 | 49 | 5 | aceita | aceita |
 
-## D7 · `DocumentCheck` sobre interpretadores
+## D7 · `DocumentCheck` sobre interpretadores (removido antes da v0.3.0)
+
+> **Remoção antes da v0.3.0.** O `DocumentCheck` da Spec 007 foi removido antes do lançamento e substituído por `DocumentParser`, `ValidationResult` e `DocumentFormatter`. A decisão abaixo é registro histórico; o caso é coberto por `parse`, `withPolicy` e `ValidationResult`. Ver [analysis.md](analysis.md#remoção-da-composição-da-spec-007-antes-da-v030).
 
 - **Decisão.**
   - `of(input, DocumentParser<D>)` como fábrica genérica. `cpf`, `cnpj` e `nis` delegam a ela.

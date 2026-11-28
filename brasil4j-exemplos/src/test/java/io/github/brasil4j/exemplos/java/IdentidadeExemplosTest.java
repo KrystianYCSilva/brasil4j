@@ -1,12 +1,12 @@
 package io.github.brasil4j.exemplos.java;
 
+import io.github.brasil4j.identidade.Document;
 import io.github.brasil4j.identidade.DocumentFormatter;
 import io.github.brasil4j.identidade.DocumentParser;
+import io.github.brasil4j.identidade.ValidationResult;
 import io.github.brasil4j.identidade.cnpj.Cnpj;
 import io.github.brasil4j.identidade.cnpj.CnpjType;
 import io.github.brasil4j.identidade.cnpj.CnpjValidationMode;
-import io.github.brasil4j.identidade.composicao.DocumentCheck;
-import io.github.brasil4j.identidade.composicao.DocumentCheckResult;
 import io.github.brasil4j.identidade.cpf.Cpf;
 import io.github.brasil4j.identidade.cpf.CpfValidationMode;
 import io.github.brasil4j.identidade.nis.Nis;
@@ -207,32 +207,33 @@ class IdentidadeExemplosTest {
     }
 
     @Test
-    @DisplayName("Composição heterogênea (Spec 007): lote de CPF, CNPJ e NIS avaliado uniformemente com DocumentCheck")
-    void exemploComposicaoDeConferenciaEmLoteHeterogeneo() {
-        List<DocumentCheck<?>> filaImportacao = Arrays.asList(
-                DocumentCheck.cpf("28001238938", CpfValidationMode.NUMERIC).withFormatter(Cpf::applyMask),
-                DocumentCheck.cnpj("12ABC34501DE35", CnpjValidationMode.ALPHANUMERIC)
-                        .withPolicy(c -> "01DE".equals(c.getBranch()))
-                        .withFormatter(Cnpj::applyMask),
-                DocumentCheck.nis("00000000000")
-                        .withPolicy(n -> n.getCanonicalValue().chars().distinct().count() > 1),
-                DocumentCheck.cpf("cpf-invalido", CpfValidationMode.NUMERIC)
+    @DisplayName("Lote heterogêneo (Spec 010): CPF, CNPJ e NIS avaliados uniformemente com DocumentParser e ValidationResult")
+    void exemploLoteHeterogeneoComParsersEResultados() {
+        DocumentParser<Cnpj> cnpjDaMatriz = Cnpj.parser(CnpjValidationMode.ALPHANUMERIC)
+                .withPolicy(c -> "01DE".equals(c.getBranch()));
+        DocumentParser<Nis> nisNaoRepetido = Nis.parser()
+                .withPolicy(n -> n.getCanonicalValue().chars().distinct().count() > 1);
+
+        List<ValidationResult<? extends Document>> filaImportacao = Arrays.<ValidationResult<? extends Document>>asList(
+                Cpf.parser(CpfValidationMode.NUMERIC).parse("28001238938"),
+                cnpjDaMatriz.parse("12ABC34501DE35"),
+                nisNaoRepetido.parse("00000000000"),
+                Cpf.parser(CpfValidationMode.NUMERIC).parse("cpf-invalido")
         );
 
-        List<DocumentCheckResult> resultados = new ArrayList<>();
-        for (DocumentCheck<?> item : filaImportacao) {
-            resultados.add(item.evaluate());
+        List<String> decisoes = new ArrayList<>();
+        for (ValidationResult<? extends Document> resultado : filaImportacao) {
+            decisoes.add(resultado.fold(
+                    documento -> "ACCEPTED",
+                    rejeicao -> "REJECTED(" + rejeicao.getReason() + ")"));
         }
+        assertEquals(Arrays.asList("ACCEPTED", "ACCEPTED", "REJECTED(POLICY)", "REJECTED(INVALID_FORMAT)"), decisoes);
 
-        assertEquals(DocumentCheckResult.Status.ACCEPTED, resultados.get(0).getStatus());
-        assertEquals("280.012.389-38", resultados.get(0).getFormattedValue().orElse(""));
-
-        assertEquals(DocumentCheckResult.Status.ACCEPTED, resultados.get(1).getStatus());
-        assertEquals("12.ABC.345/01DE-35", resultados.get(1).getFormattedValue().orElse(""));
-
-        assertEquals(DocumentCheckResult.Status.REJECTED_BY_POLICY, resultados.get(2).getStatus());
-        assertFalse(resultados.get(2).getFormattedValue().isPresent());
-
-        assertEquals(DocumentCheckResult.Status.REJECTED_BY_VALIDATION, resultados.get(3).getStatus());
+        // A apresentação só é pedida para o que foi aceito, com os formatadores reutilizáveis.
+        assertEquals("280.012.389-38", Cpf.parser(CpfValidationMode.NUMERIC).parse("28001238938")
+                .map(DocumentFormatter.<Cpf>masked()).getDocument().orElse(""));
+        assertEquals("12.ABC.345/01DE-35", cnpjDaMatriz.parse("12ABC34501DE35")
+                .map(DocumentFormatter.<Cnpj>masked()).getDocument().orElse(""));
+        assertFalse(filaImportacao.get(2).getDocument().isPresent());
     }
 }

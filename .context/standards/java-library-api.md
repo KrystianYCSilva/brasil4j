@@ -18,7 +18,7 @@ Sources: JLS 8 ch. 13 (binary compatibility); Eclipse "Evolving Java-based APIs"
 - **JA-9** Breaking (never in a minor release): removing or renaming a public member; making a class or method `final` or `abstract` (japicmp `METHOD_NOW_FINAL`); narrowing visibility; adding an abstract method to a type clients implement; changing generic parameters; removing or reordering enum constants clients rely on.
 - **JA-10** Compatible: adding classes, overloads, static methods and enum constants; widening visibility; inserting a superclass that loses no members.
 - **JA-11** `default` methods on published interfaces need a stated reason; they can conflict with another inherited default.
-- **JA-12** Generics are designed once: bound type parameters only where needed (`DocumentCheck<T>` stays unbounded for compatibility).
+- **JA-12** Generics are designed once: bound type parameters only where needed (a type parameter that carries no document behavior stays unbounded).
 - **JA-13** Deprecation: `@Deprecated` plus `@deprecated` Javadoc naming the replacement; behavior unchanged; removal only in a major release (1.0 for current facades).
 - **JA-14** Module name: `Automatic-Module-Name` is fixed per artifact (`io.github.brasil4j.core`, `io.github.brasil4j.kotlin`) and never changes.
 

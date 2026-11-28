@@ -65,7 +65,7 @@ class ArchitectureTest {
     void documentosNaoSeConhecem() {
         slices().matching("io.github.brasil4j.identidade.(cpf|cnpj|nis)..")
                 .should().notDependOnEachOther()
-                .because("AR-6: só a composicao conhece todos os documentos")
+                .because("AR-6: cpf, cnpj e nis não dependem uns dos outros")
                 .check(producao);
     }
 

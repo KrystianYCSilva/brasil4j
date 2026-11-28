@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Num produto que é uma biblioteca, os stakeholders são integradores. Como nas Specs 006 e 007, a spec cita os modos públicos existentes, o `DocumentCheck` e o `withPolicy` da 007, e fontes (`F-05`, `docs/fontes.md`), porque esses nomes fazem parte do contrato observável preservado. Assinaturas, pacotes e nomes dos novos tipos ficam no plano.
+- Num produto que é uma biblioteca, os stakeholders são integradores. Como nas Specs 006 e 007, a spec cita os modos públicos existentes, o `withPolicy` da 007 (o `DocumentCheck` foi removido antes da v0.3.0), e fontes (`F-05`, `docs/fontes.md`), porque esses nomes fazem parte do contrato observável preservado. Assinaturas, pacotes e nomes dos novos tipos ficam no plano.
 - A clarificação da US3, cenário 5, foi resolvida em 2026-11-27: a guarda de algarismos repetidos é uma regra opcional com fonte SIPREV RV_03.

@@ -6,9 +6,10 @@
 
 ### NIS e composição de documentos (Specs 006 e 007)
 
+> A composição `DocumentCheck` da Spec 007 foi substituída pelos contratos da Spec 010 (`DocumentParser`, `ValidationResult`, `DocumentFormatter`) antes de ser lançada. Ela não consta da v0.2.0 nem da v0.3.0.
+
 - Inscrição estrutural de NIS, PIS, Pasep e NIT em Java e Kotlin. A API confere exatamente 11 dígitos ASCII, preserva zeros iniciais e oculta o valor na saída padrão. A verificação de arquivos históricos cobre o campo `nisTrab` do S-2200 v2.5.
 - `NisValidator` oferece verificação estrutural booleana e política opcional do consumidor. `NisFormatter` usa uma função de apresentação explícita. Kotlin delega aos mesmos contratos.
-- `DocumentCheck` compõe conferência nativa, política do consumidor e apresentação explícita para CPF, CNPJ e NIS em listas heterogêneas.
 
 ### Núcleo monetário (Spec 008)
 
@@ -34,7 +35,7 @@
 - `ValidationRule.checkDigits` converte base fora do domínio em `INVALID_FORMAT` tanto com `InvalidBaseException` quanto com qualquer `IllegalArgumentException`, pela convenção de argumento inadequado. Defeitos de configuração sinalizados com `IllegalStateException` se propagam.
 - Máscara de segurança em CPF (`***.345.678-**`), CNPJ (`**.ABC.345/01DE-**`) e NIS (`***3456789*`), com `*` padrão e caractere configurável, e apresentações reutilizáveis em `DocumentFormatter`. A representação textual padrão não muda.
 - NIS com validadores de DV opcionais nomeados pela fonte: `CAIXA_FGTS_V016` (fórmula publicada pela Caixa para PIS/Pasep no FGTS), `LEGACY_MOD11` (convenção de Declarações/UEM) e a guarda `NisRules.repeatedDigits()` (SIPREV RV_03). O padrão continua estrutural.
-- `DocumentCheck.of(input, parser)` aceita qualquer interpretador, e `DocumentCheckResult.getRejection()` expõe o motivo.
+- Listas heterogêneas de CPF, CNPJ, NIS e documentos do consumidor usam o contrato `Document` e `ValidationResult<? extends Document>`. A política do negócio entra por `withPolicy`/`withRule` e a apresentação por `DocumentFormatter`. Isso substitui a composição `DocumentCheck` da Spec 007, removida antes do lançamento.
 - Kotlin: `toCpfOrNull`, `toCnpjOrNull`, `toNisOrNull`, `DocumentParser.parseOrNull`, `toNis(mode)`, `hasValidCheckDigits()` em `Cpf` e `Cnpj` e `applySecurityMask()`.
 
 ### Calculadora financeira, percentuais e tabela progressiva (Spec 011)

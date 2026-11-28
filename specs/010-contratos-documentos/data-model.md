@@ -54,7 +54,9 @@ Cada etapa roda no máximo uma vez por interpretação. Regras decoradas por `wi
 
 A ordem das regras preserva o comportamento atual. No CNPJ `NUMERIC`, a base é conferida antes do DV. No NIS, a guarda pode ser encadeada a qualquer modo por `withRule(NisRules.repeatedDigits())`.
 
-## `DocumentCheck`
+## `DocumentCheck` (removido antes da v0.3.0)
+
+> **Remoção antes da v0.3.0.** O `DocumentCheck` da Spec 007 foi removido antes do lançamento e substituído por `DocumentParser`, `ValidationResult` e `DocumentFormatter`. A tabela abaixo é mantida como registro histórico. Hoje o mesmo fluxo é `parse` (com `withPolicy`/`withRule` e o motivo `POLICY`), `ValidationResult.fold` e `DocumentFormatter`. Ver [analysis.md](analysis.md#remoção-da-composição-da-spec-007-antes-da-v030).
 
 | Desfecho do interpretador | Política do item | Status | Saída |
 | --- | --- | --- | --- |

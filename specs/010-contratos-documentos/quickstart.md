@@ -40,9 +40,12 @@ final class Matricula extends AbstractDocument implements MaskedDocument {
     public String applyMask() { return MASK.apply(getCanonicalValue()); }
 }
 
-List<DocumentCheck<?>> itens = Arrays.asList(
-        DocumentCheck.of("123.456-789", Matricula.PARSER),   // base 12345678, soma 156, resto 2, DV 9
-        DocumentCheck.cpf("01234567898", CpfValidationMode.FORMAT_ONLY));
+// Lista heterogênea: o contrato Document dispensa casts. (O DocumentCheck da Spec 007 foi
+// removido antes da v0.3.0 e substituído por parser + ValidationResult + DocumentFormatter.)
+List<ValidationResult<? extends Document>> itens = Arrays.<ValidationResult<? extends Document>>asList(
+        Matricula.PARSER.parse("123.456-789"),   // base 12345678, soma 156, resto 2, DV 9
+        Cpf.parser(CpfValidationMode.FORMAT_ONLY).parse("01234567898"));
+String situacao = itens.get(0).fold(doc -> "ACEITO", rejeicao -> "REJEITADO " + rejeicao.getReason());
 ```
 
 ## Kotlin

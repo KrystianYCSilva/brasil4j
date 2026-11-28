@@ -189,3 +189,22 @@ Com a garantia do build, as conferências de `IllegalStateException` em `compute
 Os testes `digitoIntermediarioForaDoAlfabetoLancaErroDeConfiguracao` e `digitoFinalPodeEstarForaDoAlfabetoDaBase` da PR #14 e a parte de `recusaValoresDeCaractereOuDvForaDoIntervalo` que esperava `IllegalStateException` ou `NullPointerException` no cálculo foram substituídos: o defeito agora aparece no build. O caso "último DV fora do alfabeto com vários DVs" deixou de ser aceito, porque o mesmo mapeamento gera todos os DVs e os anteriores ao último voltam à base. Esse caso passou a ser recusado no build, e o de um único DV com alfabeto reduzido continua aceito. Os testes congelados dos presets seguiram verdes.
 
 Resultados do `clean verify`: em Corretto 8u512 e 21.0.13, 20.671 testes no core, 57 no Kotlin e 51 nos exemplos, sem falhas, erros ou pulos, e a checagem de bytecode Java 8 passou nos dois. O PIT matou 1.145 de 1.284 mutantes (89%), dentro do gate. Os três sobreviventes de `Modulus11` são equivalentes: o limite de `digits(int)` e o laço do último DV, cujo acréscimo à base não é lido depois.
+
+## Remoção da composição da Spec 007 antes da v0.3.0
+
+**Decisão do mantenedor.** O pacote `io.github.brasil4j.identidade.composicao` (`DocumentCheck` e `DocumentCheckResult`, Spec 007) foi removido antes do lançamento da v0.3.0. A Spec 010 substitui a Spec 007.
+
+**Motivo.**
+
+- O pacote nunca foi publicado. A `v0.2.0`, baseline do japicmp, não o contém, então a remoção não quebra nenhum consumidor publicado.
+- Os contratos da 010 já cobrem o caso: `DocumentParser.parse` devolve `ValidationResult` com `Rejection` e `RejectionReason` (inclusive `POLICY`), `withRule` e `withPolicy` acrescentam regras do negócio, `DocumentFormatter` oferece as apresentações canônica, mascarada, de segurança e parcial, e o contrato `Document` permite listas heterogêneas (`List<ValidationResult<? extends Document>>`) sem casts.
+- Manter a composição criaria uma segunda API com a mesma função e um pacote que enxerga CPF, CNPJ e NIS (AR-6).
+
+**Mudanças.** Removidos o pacote e seus testes (incluindo os `DocumentCheckJarIT` de Java e Kotlin). O `ContratosJarIT` passou a usar `ValidationResult<? extends Document>`. A AR-6 passou a dizer apenas que `cpf`, `cnpj` e `nis` não dependem entre si. Os exemplos de `brasil4j-exemplos` (Java e Kotlin) foram reescritos com `DocumentParser` + `withPolicy`, `ValidationResult.fold` e `DocumentFormatter`, preservando o lote heterogêneo. README, CHANGELOG, `docs/arquitetura.md`, RF-07 e F-12 registram a substituição; as specs 007 e 010 ganharam notas históricas.
+
+**Verificação** (2026-11-28).
+
+- `clean verify` em Corretto 21.0.13 e 8u512: 20.636 testes do núcleo, 101 de JARs do núcleo, 57 no Kotlin, 99 de JARs do Kotlin e 51 nos exemplos, sem falhas, erros ou pulos. A checagem de bytecode Java 8 passou nos dois JARs.
+- PIT no núcleo: 1128 de 1264 mutantes mortos (89%), dentro do gate de 89%.
+- japicmp contra a `v0.2.0` (núcleo e Kotlin): sem incompatibilidade binária ou de código-fonte. As únicas remoções são `equals` e `hashCode` herdados de `AbstractDocument`.
+- `git grep "DocumentCheck\|identidade.composicao"`: restam apenas menções históricas nas specs 007 e 010, na descoberta e neste registro.
