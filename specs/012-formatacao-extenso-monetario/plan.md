@@ -51,6 +51,8 @@ Implementar a terceira entrega do contexto `financas` (`Spec 012`): os contratos
 
 ## Design Decisions
 
+> Revisão 5 (Codex e Claude): `SPED` sem sinal, repertório portável em `VocabularioMoedaExtenso`, validação do tipo nos atalhos de `LeitorMonetario`, escala posicional documentada e `"zero reais"` como convenção da biblioteca. Ver `analysis.md`, seção 5.
+
 | Topic | Decision | Alternatives rejected and why | Rule IDs |
 | --- | --- | --- | --- |
 | Clean code | 7 enums semânticos; verificação ASCII manual `'0' <= c && c <= '9'`; mensagens estáticas sem ecoar entrada (`V.4`) | Booleanos de modo; `Character.isDigit` (aceita dígitos não ASCII); `String.format` dependente de `Locale` | `DQ-1…DQ-6`, `V.4` |

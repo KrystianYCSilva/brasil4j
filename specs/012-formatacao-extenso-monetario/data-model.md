@@ -25,7 +25,7 @@
   - `BRL` (`("BRL", 2)`): `("real", "reais", MASCULINO, "centavo", "centavos", MASCULINO)`.
   - `USD` (`("USD", 2)`): `("dólar", "dólares", MASCULINO, "centavo", "centavos", MASCULINO)`.
   - `EUR` (`("EUR", 2)`): `("euro", "euros", MASCULINO, "centavo", "centavos", MASCULINO)`.
-  - Strings limpas (sem controle/espaços nas bordas, `1..48` caracteres).
+  - Nomes de `1..48` caracteres, sem espaço ASCII nas bordas, restritos ao repertório portável definido no código (letras ASCII, Latim-1 Suplemento `U+00C0..U+00FF` exceto `U+00D7`/`U+00F7`, Latim Estendido-A `U+0100..U+017F`, espaço, hífen e apóstrofo), idêntico em JDK 8 e JDK 21.
 - `ExtensoMonetario` (`final` imutável, implementa `ApresentacaoMonetaria`):
   - Mapa imutável indexado por `(codigo, casasDecimais)` (permitindo sobrescrever `BRL`/`USD`/`EUR` ou registrar novas moedas com `casasDecimais` em `0..3`).
   - Constantes: `PADRAO` (`REJEITAR`, `SufixoSubunidadeIsolada.NENHUM`) e `COM_SINAL_MENOS` (`PREFIXO_MENOS`, `SufixoSubunidadeIsolada.NENHUM`).

@@ -14,7 +14,7 @@ Real estorno = Real.de("-1234.56");
 // 1. Perfis determinísticos em JDK 8 e JDK 21 (espaço ASCII 0x20, sem NBSP):
 String ptBr = FormatadorMonetario.PT_BR.formatar(valor);                 // "R$ 1.234,56"
 String contabil = FormatadorMonetario.CONTABIL_PT_BR.formatar(estorno);  // "(R$ 1.234,56)"
-String sped = FormatadorMonetario.SPED.formatar(valor);                  // "1234,56"
+String sped = FormatadorMonetario.SPED.formatar(valor);                  // "1234,56" (SPED não admite sinal: negativos lançam IllegalArgumentException; use valor.abs() com IND_DC)
 Real lido = FormatadorMonetario.PT_BR.lerReais("R$ 1.234,56");           // BRL 1234.56
 
 // 2. Campo posicional inteiro em unidades mínimas (CNAB 240/400):
@@ -37,7 +37,7 @@ import io.github.brasil4j.kotlin.financas.*
 val valor = "1234.56".reais()
 valor.formatarPtBr()          // "R$ 1.234,56"
 (-valor).formatarContabilPtBr() // "(R$ 1.234,56)"
-valor.formatarSped()          // "1234,56"
+valor.formatarSped()          // "1234,56" (negativos são rejeitados: SPED não admite sinal)
 valor.formatarPosicional(15)  // "000000000123456"
 valor.porExtenso()            // "mil duzentos e trinta e quatro reais e cinquenta e seis centavos"
 
