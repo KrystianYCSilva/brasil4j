@@ -62,7 +62,7 @@ class FormatadorMonetarioTest {
                 "0.00 | R$ 0,00 | R$ 0,00 | 0,00 | 0,00 | 0.00",
                 "0.05 | R$ 0,05 | R$ 0,05 | 0,05 | 0,05 | 0.05",
                 "1234.56 | R$ 1.234,56 | R$ 1.234,56 | 1.234,56 | 1234,56 | 1234.56",
-                "-1234.56 | -R$ 1.234,56 | (R$ 1.234,56) | -1.234,56 | -1234,56 | -1234.56",
+                "-1234.56 | -R$ 1.234,56 | (R$ 1.234,56) | -1.234,56 | SEM_SINAL | -1234.56",
                 "1000000.00 | R$ 1.000.000,00 | R$ 1.000.000,00 | 1.000.000,00 | 1000000,00 | 1000000.00"
             })
     void perfisPreConfiguradosGarantemEspacoAscii0x20EBijecaoEstrita(
@@ -82,14 +82,70 @@ class FormatadorMonetarioTest {
 
         assertEquals(contabil, FormatadorMonetario.CONTABIL_PT_BR.formatar(valor));
         assertEquals(numeroPtBr, FormatadorMonetario.NUMERO_PT_BR.formatar(valor));
-        assertEquals(sped, FormatadorMonetario.SPED.formatar(valor));
+        if (!"SEM_SINAL".equals(sped)) {
+            assertEquals(sped, FormatadorMonetario.SPED.formatar(valor));
+        }
         assertEquals(decimalPonto, FormatadorMonetario.DECIMAL_PONTO.formatar(valor));
 
         assertEquals(valor, FormatadorMonetario.PT_BR.lerReais(ptBr));
         assertEquals(valor, FormatadorMonetario.CONTABIL_PT_BR.lerReais(contabil));
         assertEquals(valor, FormatadorMonetario.NUMERO_PT_BR.lerReais(numeroPtBr));
-        assertEquals(valor, FormatadorMonetario.SPED.lerReais(sped));
+        if (!"SEM_SINAL".equals(sped)) {
+            assertEquals(valor, FormatadorMonetario.SPED.lerReais(sped));
+        }
         assertEquals(valor, FormatadorMonetario.DECIMAL_PONTO.lerReais(decimalPonto));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"X\u00A0Y", "X\u1680Y", "X\u2000Y", "X\u2003Y", "X\u200AY", "X\u202FY", "X\u205FY", "X\u3000Y", " X", "X "})
+    void simboloComEspacoUnicodeNaoAsciiOuNasBordasERejeitadoDeFormaPortavelEntreJdks(String simbolo) {
+        // Lista explícita de espaços (sem Character.getType): idêntica em JDK 8 e 21 (IV.1).
+        Moeda moeda = Moeda.of("ESP", 2, simbolo);
+        assertThrowsExactly(
+                IllegalArgumentException.class,
+                () -> FormatadorMonetario.PT_BR.formatar(Dinheiro.exato("42.10", moeda)));
+        assertThrowsExactly(
+                IllegalArgumentException.class, () -> FormatadorMonetario.PT_BR.lerMoeda("X 42,10", moeda));
+        assertEquals("42,10", FormatadorMonetario.NUMERO_PT_BR.formatar(Dinheiro.exato("42.10", moeda)));
+    }
+
+    @Test
+    void spedRejeitaValoresNegativosNaFormatacaoSemEcoarOValor() {
+        // Guia Prático da EFD-ICMS/IPI: campos numéricos com decimais não admitem sinal (Spec 012, revisão 5, achado 1).
+        Real negativo = Real.exato("-1234.56");
+        IllegalArgumentException ex = assertThrowsExactly(
+                IllegalArgumentException.class, () -> FormatadorMonetario.SPED.formatar(negativo));
+        assertFalse(ex.getMessage().contains("1234"));
+        assertThrowsExactly(
+                IllegalArgumentException.class,
+                () -> FormatadorMonetario.SPED.formatar(Dinheiro.exato("-1", Moeda.iso("JPY", 0))));
+        assertThrowsExactly(IllegalArgumentException.class, () -> FormatadorMonetario.SPED.formatar(null));
+        assertEquals("0,00", FormatadorMonetario.SPED.formatar(Real.exato("0.00")));
+    }
+
+    @Test
+    void spedRejeitaSinalNaLeituraInclusiveMenosEMais() {
+        for (String comSinal : new String[] {"-1234,56", "+1234,56", "-0,00", "(1234,56)"}) {
+            assertThrowsExactly(
+                    IllegalArgumentException.class, () -> FormatadorMonetario.SPED.lerReais(comSinal));
+        }
+        assertEquals(Real.exato("1234.56"), FormatadorMonetario.SPED.lerReais("1234,56"));
+    }
+
+    @Test
+    void sinalAlgebricoPermaneceDisponivelNosPerfisGenericosEPeloBuilder() {
+        Real negativo = Real.exato("-1234.56");
+        FormatadorMonetario semMilharComVirgula = FormatadorMonetario.builder()
+                .exibicaoSimbolo(ExibicaoSimboloMonetario.NENHUM)
+                .agrupamentoMilhar(AgrupamentoMilharMonetario.NENHUM)
+                .build();
+        assertEquals("-1234,56", semMilharComVirgula.formatar(negativo));
+        assertEquals(negativo, semMilharComVirgula.lerReais("-1234,56"));
+        assertEquals("-1234.56", FormatadorMonetario.DECIMAL_PONTO.formatar(negativo));
+        assertEquals("-1.234,56", FormatadorMonetario.NUMERO_PT_BR.formatar(negativo));
+        assertNotEquals(FormatadorMonetario.SPED, semMilharComVirgula);
+        assertTrue(FormatadorMonetario.SPED.toString().contains("semSinal=true"));
+        assertTrue(semMilharComVirgula.toString().contains("semSinal=false"));
     }
 
     @Test

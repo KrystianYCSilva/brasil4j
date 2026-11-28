@@ -35,12 +35,24 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
             SeparadorDecimalMonetario.VIRGULA,
             FormatoNegativoMonetario.SINAL_ANTES_DO_SIMBOLO);
 
-    /** Perfil fiscal SPED sem símbolo e sem separador de milhar, com vírgula decimal ({@code "1234,56"} / {@code "-1234,56"}). */
+    /**
+     * Perfil fiscal SPED <b>sem sinal</b>, sem símbolo e sem separador de milhar, com vírgula decimal
+     * ({@code "1234,56"}).
+     *
+     * <p>A regra geral do Guia Prático da EFD-ICMS/IPI veda sinal em campos numéricos com casas decimais
+     * (fonte {@code F-22} em {@code docs/fontes.md}). Por isso este perfil rejeita valores negativos em
+     * {@link #formatar(Dinheiro)} e qualquer sinal ({@code '-'}, {@code '+'} ou parênteses) em
+     * {@link #lerMoeda(String, Moeda, MetodoArredondamento)}, com {@link IllegalArgumentException} de
+     * mensagem estática. Para registros que carregam o sinal em campo próprio (por exemplo
+     * {@code IND_DC}), formate {@code valor.abs()}. Para sinal algébrico use {@link #NUMERO_PT_BR},
+     * {@link #DECIMAL_PONTO} ou um {@link Builder} (o resultado de um {@link Builder} nunca é igual a este perfil).
+     */
     public static final FormatadorMonetario SPED = new FormatadorMonetario(
             ExibicaoSimboloMonetario.NENHUM,
             AgrupamentoMilharMonetario.NENHUM,
             SeparadorDecimalMonetario.VIRGULA,
-            FormatoNegativoMonetario.SINAL_ANTES_DO_SIMBOLO);
+            FormatoNegativoMonetario.SINAL_ANTES_DO_SIMBOLO,
+            true);
 
     /** Perfil técnico com ponto decimal e sem separador de milhar ({@code "1234.56"} / {@code "-1234.56"}). */
     public static final FormatadorMonetario DECIMAL_PONTO = new FormatadorMonetario(
@@ -53,16 +65,27 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
     private final AgrupamentoMilharMonetario agrupamentoMilhar;
     private final SeparadorDecimalMonetario separadorDecimal;
     private final FormatoNegativoMonetario formatoNegativo;
+    private final boolean semSinal;
 
-    FormatadorMonetario(
+    private FormatadorMonetario(
             ExibicaoSimboloMonetario exibicaoSimbolo,
             AgrupamentoMilharMonetario agrupamentoMilhar,
             SeparadorDecimalMonetario separadorDecimal,
             FormatoNegativoMonetario formatoNegativo) {
+        this(exibicaoSimbolo, agrupamentoMilhar, separadorDecimal, formatoNegativo, false);
+    }
+
+    private FormatadorMonetario(
+            ExibicaoSimboloMonetario exibicaoSimbolo,
+            AgrupamentoMilharMonetario agrupamentoMilhar,
+            SeparadorDecimalMonetario separadorDecimal,
+            FormatoNegativoMonetario formatoNegativo,
+            boolean semSinal) {
         this.exibicaoSimbolo = exibicaoSimbolo;
         this.agrupamentoMilhar = agrupamentoMilhar;
         this.separadorDecimal = separadorDecimal;
         this.formatoNegativo = formatoNegativo;
+        this.semSinal = semSinal;
     }
 
     /**
@@ -118,6 +141,9 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
         Moeda moeda = valor.getMoeda();
         int casas = moeda.getCasasDecimais();
         boolean negativo = valor.isNegativo();
+        if (negativo && semSinal) {
+            throw new IllegalArgumentException("Este perfil não admite sinal: valores negativos são rejeitados.");
+        }
         String digitosBrutos = valor.getValor().unscaledValue().abs().toString();
 
         String digitosAlinhados;
@@ -161,7 +187,7 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
 
         String negPref = prefixoNegativo(m);
         String negSuf = formatoNegativo == FormatoNegativoMonetario.PARENTESES_CONTABIL ? ")" : "";
-        if (possuiMoldura(texto, negPref, negSuf)) {
+        if (!semSinal && possuiMoldura(texto, negPref, negSuf)) {
             String corpo = extrairCorpo(texto, negPref, negSuf);
             BigInteger unscaled = extrairUnscaledValidado(corpo, m.getCasasDecimais());
             if (unscaled != null) {
@@ -188,7 +214,7 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
         switch (exibicaoSimbolo) {
             case SIMBOLO_COM_ESPACO:
                 String simbolo = moeda.getSimbolo();
-                VocabularioMoedaExtenso.validarTextoVisivelSemBordaEspaco(simbolo, 16);
+                exigirSimboloSemEspacoAmbiguo(simbolo);
                 return simbolo + " ";
             case CODIGO_COM_ESPACO:
                 return moeda.getCodigo() + " ";
@@ -196,6 +222,34 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
             default:
                 return "";
         }
+    }
+
+    /**
+     * Garante a moldura exata {@code símbolo + ' '}: o símbolo (já validado por {@link Moeda} na criação)
+     * não pode começar ou terminar com espaço ASCII nem conter espaços Unicode não ASCII. A lista é
+     * explícita (e não derivada de {@code Character.getType}) para manter paridade entre JDK 8 e 21.
+     */
+    private static void exigirSimboloSemEspacoAmbiguo(String simbolo) {
+        boolean invalido = simbolo.charAt(0) == ' ' || simbolo.charAt(simbolo.length() - 1) == ' ';
+        for (int i = 0; !invalido && i < simbolo.length(); i++) {
+            invalido = ehEspacoUnicodeNaoAscii(simbolo.charAt(i));
+        }
+        if (invalido) {
+            throw new IllegalArgumentException(
+                    "O símbolo da moeda não pode ter espaços nas bordas nem espaços Unicode não ASCII.");
+        }
+    }
+
+    private static boolean ehEspacoUnicodeNaoAscii(char c) {
+        return c == '\u0085'
+                || c == '\u00A0'
+                || c == '\u1680'
+                || (c >= '\u2000' && c <= '\u200A')
+                || c == '\u2028'
+                || c == '\u2029'
+                || c == '\u202F'
+                || c == '\u205F'
+                || c == '\u3000';
     }
 
     private String prefixoNegativo(Moeda moeda) {
@@ -360,12 +414,13 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
         return exibicaoSimbolo == outro.exibicaoSimbolo
                 && agrupamentoMilhar == outro.agrupamentoMilhar
                 && separadorDecimal == outro.separadorDecimal
-                && formatoNegativo == outro.formatoNegativo;
+                && formatoNegativo == outro.formatoNegativo
+                && semSinal == outro.semSinal;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(exibicaoSimbolo, agrupamentoMilhar, separadorDecimal, formatoNegativo);
+        return Objects.hash(exibicaoSimbolo, agrupamentoMilhar, separadorDecimal, formatoNegativo, semSinal);
     }
 
     @Override
@@ -378,6 +433,8 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
                 + separadorDecimal
                 + ", negativo="
                 + formatoNegativo
+                + ", semSinal="
+                + semSinal
                 + "]";
     }
 
