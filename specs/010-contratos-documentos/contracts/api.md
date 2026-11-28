@@ -1,6 +1,6 @@
 # Contrato público planejado · Spec 010
 
-Todas as adições são públicas e compatíveis com Java 8. As assinaturas existentes de CPF, CNPJ, NIS e `DocumentCheck` são preservadas.
+Todas as adições são públicas e compatíveis com Java 8. As assinaturas existentes de CPF, CNPJ e NIS são preservadas. O `DocumentCheck` da Spec 007 foi removido antes da v0.3.0 e não faz parte da API.
 
 ## `io.github.brasil4j.identidade`
 
@@ -161,8 +161,7 @@ public final class DocumentMask {
 | `Nis` | `extends AbstractDocument`. `parser()` e `parser(NisValidationMode)`. `toString` continua `[NIS oculto]`. |
 | `NisValidationMode` | `FORMAT_ONLY`, `CAIXA_FGTS_V016`, `LEGACY_MOD11`. O JavaDoc cita fonte e alcance. |
 | `NisRules` | `static ValidationRule<Nis> repeatedDigits()` rejeita onze algarismos iguais com `Rejection.of(INVALID_CHECK_DIGITS, "REPEATED_DIGITS")`. A fonte é a RV_03 do SIPREV, com alcance no SIPREV. `static ValidationRule<Nis> checkDigits(CheckDigitAlgorithm)` aplica qualquer algoritmo ao canônico. As duas regras são encadeáveis por `withRule`. |
-| `DocumentCheck<T>` | `static <D extends Document> DocumentCheck<D> of(String input, DocumentParser<D> parser)`. NPE para parser nulo. |
-| `DocumentCheckResult` | `Optional<Rejection> getRejection()`, presente nas duas rejeições. Uma rejeição pela política do item usa `Rejection.of(POLICY)`. |
+| `DocumentCheck<T>`, `DocumentCheckResult` | Removidos antes da v0.3.0, nunca publicados. Substituídos por `DocumentParser.parse` (com `withPolicy`/`withRule`, motivo `POLICY`), `ValidationResult.fold`/`getRejection` e `DocumentFormatter`. |
 
 ## Fachadas deprecadas
 

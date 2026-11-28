@@ -82,7 +82,7 @@ Como mantenedor de um sistema que já usa a biblioteca, quero atualizar a versã
 - A interpretação estrita continua lançando o erro de argumento exato, com a mensagem atual, que não contém a entrada.
 - Um documento do consumidor que não personalize a representação textual tem saída oculta por padrão. Apenas o CNPJ mantém a representação canônica atual.
 - Um algoritmo de DV que recebe caracteres fora do domínio configurado, comprimento incorreto ou nulo falha de forma explícita, sem produzir DV inválido.
-- `DocumentCheck` mantém a semântica da 007: `withPolicy` substitui a política anterior do item. No interpretador, as regras se encadeiam.
+- O `DocumentCheck` da 007 foi removido antes da v0.3.0 e substituído por `DocumentParser`, `ValidationResult` e `DocumentFormatter`. No interpretador, `withPolicy` e `withRule` se encadeiam.
 
 ## Requirements *(mandatory)*
 
