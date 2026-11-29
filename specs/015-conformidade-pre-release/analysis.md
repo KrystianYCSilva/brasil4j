@@ -75,6 +75,44 @@ O Codex deu o veredito **REPROVA**. Cada ponto foi verificado no código e incor
 
 Todos os requisitos FR-001 a FR-026 têm ao menos uma tarefa, e todos os critérios SC-001 a SC-006 têm tarefa de verificação. Toda tarefa de código tem um teste RED antes dela, e todo refactor tem um teste de caracterização antes dele.
 
-## 4. Evidência de execução
+## 4. Evidência de execução (2026-11-29)
 
-Fica para a implementação, nas tarefas T073 a T077: `clean verify` em JDK 8 e 21, bytecode 52, PIT, japicmp contra a v0.2.0 e paridade dos vetores de símbolo e Unicode.
+**Ciclos TDD:** o RED de cada comportamento está registrado no corpo dos commits.
+- **Caracterização** (`ae4d446`): 135 testes no núcleo e 9 em Kotlin, verdes contra o código antigo em JDK 8 e 21.
+- **US2** (`3c960dc`):
+  - RED: `EcoDiagnosticoTest` falhou em 7 de 7 casos (a mensagem ecoava `ZZZ`/`BRL` e o número de casas) e `PoliticaNuloTest` falhou em 158 de 164 (lançava IAE onde se esperava NPE).
+  - GREEN: 171 de 171.
+- **US1** (`078424d`):
+  - RED: `MoedaDeterminismoTest` (101 vetores) teve 60 falhas no JDK 21 e 57 no JDK 8. Reproduziu a divergência do símbolo de USD (`US$` no 21, `USD` no 8) e a do `U+20C0` (aceito no 21, rejeitado no 8).
+  - GREEN: 101 de 101 nos dois JDKs.
+- **US3** (`a83336d`, `76a5e32`, `000f383`, `9dc5b50`): RED nos getters `Optional`, em `REJEITADO` (falha de compilação) e nas sobrecargas Kotlin (6 de 7).
+- **US4** (`173dd0b`): RED por compilação (68 erros). A caracterização de resíduo T009 continuou verde com o laço novo.
+- **US5** (`f8ba4ea`): RED em `igualdadeDaBibliotecaIncluiOSimboloECasas`. Os testes de coleção da D-18 servem de guarda de regressão.
+- **US7** (`f817bb2`): RED por compilação (`fromSigla`).
+- **Revisão de código** (`c37f2b7`, `40adff4`): RED em cada MUST FIX:
+  - `RegraDominio.e`: NPE no lugar de IAE;
+  - atalhos de `LeitorMonetario`: 3 falhas;
+  - Kotlin: `BRL 999.00` no lugar de `BRL 1.00`;
+  - `PoliticaResiduo`: NPE sem mensagem;
+  - conversão com moeda mutável.
+
+**Gates em `40adff4`:**
+
+| Gate | Resultado |
+| --- | --- |
+| `clean verify` JDK 21 e JDK 8 | BUILD SUCCESS e contagens idênticas: core 21.467 unitários + 103 ITs, Kotlin 77 + 100 ITs, exemplos 64 |
+| Bytecode | 52 nos dois JARs, nos dois JDKs |
+| JaCoCo (JDK 21) | core 99,5% de linhas e 95,3% de branches. Kotlin 98,3% e 100% |
+| PIT | global 1.566 de 1.717 (91,2%), força dos testes 92%. `financas` 1.163 de 1.295 (89,8%), contra 87,4% na linha de base. O limiar subiu de 89 para 90 |
+| japicmp 0.26.1 vs v0.2.0 | exit 0, sem incompatibilidade. Em `geografia`, só `Uf.fromSigla` (METHOD_ADDED). `financas` é inteiramente novo |
+
+**Revisão independente de código (T077):**
+- **Claude Sonnet:** APROVA, sem MUST FIX. Quatro sugestões, todas aplicadas.
+- **Codex:** REPROVA, com 4 MUST FIX:
+  - resultado nulo de `RegraDominio.e`;
+  - argumentos e retorno nos atalhos de `LeitorMonetario`;
+  - delegação das sobrecargas Kotlin com arredondamento explícito;
+  - validação de `PoliticaResiduo.escolher`.
+  Os quatro foram corrigidos com TDD em `c37f2b7`. Dos 2 SHOULD FIX, o instantâneo da moeda de destino na conversão foi aplicado e a F-13 separada das invariantes (`40adff4`). A edição ISO 4217:2015 citada pelo revisor não foi registrada como fato, por não ter sido confirmada em fonte lida (V.5). Nenhum ponto foi rejeitado.
+
+**Seguimento entre specs (T080):** a Spec 013 deve renumerar as fontes para F-25/F-26 e implementar sobre `RegraDominio` e `LimitesMonetarios`, já publicados pela 015.
