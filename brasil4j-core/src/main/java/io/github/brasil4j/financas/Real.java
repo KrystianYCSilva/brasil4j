@@ -3,6 +3,7 @@ package io.github.brasil4j.financas;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Quantia imutável em Real brasileiro ({@code BRL}, escala fixa {@code 2}).
@@ -23,6 +24,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      *
      * @param valor texto decimal canônico
      * @return quantia em Reais
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se o texto for inválido
      */
     public static Real de(String valor) {
@@ -35,6 +37,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      * @param valor texto decimal canônico
      * @param arredondamento política de arredondamento
      * @return quantia em Reais
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Real de(String valor, MetodoArredondamento arredondamento) {
@@ -47,6 +50,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      *
      * @param valor valor decimal
      * @return quantia em Reais
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se o valor for inválido
      */
     public static Real de(BigDecimal valor) {
@@ -59,6 +63,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      * @param valor valor decimal
      * @param arredondamento política de arredondamento
      * @return quantia em Reais
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Real de(BigDecimal valor, MetodoArredondamento arredondamento) {
@@ -71,6 +76,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      *
      * @param valor texto decimal sem casas excedentes
      * @return quantia em Reais
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se inválido ou com mais de 2 casas decimais
      */
     public static Real exato(String valor) {
@@ -83,6 +89,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      * @param valor texto decimal sem casas excedentes
      * @param arredondamento política retida
      * @return quantia em Reais
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Real exato(String valor, MetodoArredondamento arredondamento) {
@@ -96,6 +103,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      *
      * @param valor valor decimal sem casas excedentes
      * @return quantia em Reais
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se inválido ou com escala superior a 2
      */
     public static Real exato(BigDecimal valor) {
@@ -108,6 +116,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      * @param valor valor decimal sem casas excedentes
      * @param arredondamento política retida
      * @return quantia em Reais
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Real exato(BigDecimal valor, MetodoArredondamento arredondamento) {
@@ -131,7 +140,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      * @param reaisInteiros valor inteiro em Reais
      * @param arredondamento política retida
      * @return quantia em Reais
-     * @throws IllegalArgumentException se {@code arredondamento} for nulo
+     * @throws NullPointerException se {@code arredondamento} for nulo
      */
     public static Real deInteiro(long reaisInteiros, MetodoArredondamento arredondamento) {
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
@@ -154,7 +163,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      * @param centavos quantidade inteira de centavos
      * @param arredondamento política retida
      * @return quantia em Reais
-     * @throws IllegalArgumentException se {@code arredondamento} for nulo
+     * @throws NullPointerException se {@code arredondamento} for nulo
      */
     public static Real deCentavos(long centavos, MetodoArredondamento arredondamento) {
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
@@ -176,12 +185,11 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      *
      * @param outro parcela em Reais não nula
      * @return soma em Reais
-     * @throws IllegalArgumentException se {@code outro} for nulo ou exceder a precisão máxima
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se o resultado exceder a precisão máxima
      */
     public Real somar(Real outro) {
-        if (outro == null) {
-            throw new IllegalArgumentException("O operando em Real não pode ser nulo.");
-        }
+        Objects.requireNonNull(outro, "O operando em Real não pode ser nulo.");
         return new Real(AritmeticaMonetaria.somarEscalado(valor, outro.valor, ESCALA), arredondamento);
     }
 
@@ -190,12 +198,11 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      *
      * @param outro subtraendo em Reais não nulo
      * @return diferença em Reais
-     * @throws IllegalArgumentException se {@code outro} for nulo ou exceder a precisão máxima
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se o resultado exceder a precisão máxima
      */
     public Real subtrair(Real outro) {
-        if (outro == null) {
-            throw new IllegalArgumentException("O operando em Real não pode ser nulo.");
-        }
+        Objects.requireNonNull(outro, "O operando em Real não pode ser nulo.");
         return new Real(AritmeticaMonetaria.subtrairEscalado(valor, outro.valor, ESCALA), arredondamento);
     }
 
@@ -249,14 +256,31 @@ public final class Real extends Dinheiro implements Comparable<Real> {
     }
 
     @Override
-    public List<Real> ratear(int parcelas, PoliticaResiduo politica) {
-        BigDecimal[] fatias = AritmeticaMonetaria.ratearEscalado(valor, ESCALA, parcelas, politica);
+    public List<Real> ratear(int parcelas, CriterioResiduo criterio) {
+        return ratear(parcelas, criterio, LimitesMonetarios.REGRA_ITENS_DISTRIBUICAO_PADRAO);
+    }
+
+    @Override
+    public List<Real> ratear(int parcelas, CriterioResiduo criterio, RegraDominio<Integer> regraParcelas) {
+        BigDecimal[] fatias =
+                AritmeticaMonetaria.ratearEscalado(valor, ESCALA, parcelas, criterio, regraParcelas);
         return mapearFatias(fatias, f -> new Real(f, arredondamento));
     }
 
     @Override
     public List<Real> alocar(List<BigDecimal> pesos) {
-        BigDecimal[] fatias = AritmeticaMonetaria.alocarHamiltonEscalado(valor, ESCALA, pesos);
+        return alocar(pesos, PoliticaResiduo.PRIMEIRAS_PARCELAS);
+    }
+
+    @Override
+    public List<Real> alocar(List<BigDecimal> pesos, CriterioResiduo criterio) {
+        return alocar(pesos, criterio, LimitesMonetarios.REGRA_ITENS_DISTRIBUICAO_PADRAO);
+    }
+
+    @Override
+    public List<Real> alocar(List<BigDecimal> pesos, CriterioResiduo criterio, RegraDominio<Integer> regraPesos) {
+        BigDecimal[] fatias =
+                AritmeticaMonetaria.alocarHamiltonEscalado(valor, ESCALA, pesos, criterio, regraPesos);
         return mapearFatias(fatias, f -> new Real(f, arredondamento));
     }
 
@@ -265,7 +289,8 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      *
      * @param taxa taxa do par {@code BRL/USD}
      * @return valor convertido em Dólar
-     * @throws IllegalArgumentException se {@code taxa} for nula ou de outro par de moedas
+     * @throws NullPointerException se {@code taxa} for nula
+     * @throws IllegalArgumentException se {@code taxa} for de outro par de moedas
      */
     public Dolar paraDolar(TaxaCambio taxa) {
         return paraDolar(taxa, arredondamento);
@@ -277,6 +302,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      * @param taxa taxa do par {@code BRL/USD}
      * @param novoArredondamento política a aplicar e reter
      * @return valor convertido em Dólar
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou de outro par
      */
     public Dolar paraDolar(TaxaCambio taxa, MetodoArredondamento novoArredondamento) {
@@ -289,7 +315,8 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      *
      * @param taxa taxa do par {@code BRL/EUR}
      * @return valor convertido em Euro
-     * @throws IllegalArgumentException se {@code taxa} for nula ou de outro par de moedas
+     * @throws NullPointerException se {@code taxa} for nula
+     * @throws IllegalArgumentException se {@code taxa} for de outro par de moedas
      */
     public Euro paraEuro(TaxaCambio taxa) {
         return paraEuro(taxa, arredondamento);
@@ -301,6 +328,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
      * @param taxa taxa do par {@code BRL/EUR}
      * @param novoArredondamento política a aplicar e reter
      * @return valor convertido em Euro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou de outro par
      */
     public Euro paraEuro(TaxaCambio taxa, MetodoArredondamento novoArredondamento) {
@@ -315,9 +343,7 @@ public final class Real extends Dinheiro implements Comparable<Real> {
 
     @Override
     public int compareTo(Real outro) {
-        if (outro == null) {
-            throw new IllegalArgumentException("O operando em Real não pode ser nulo.");
-        }
+        Objects.requireNonNull(outro, "O operando em Real não pode ser nulo.");
         return valor.compareTo(outro.valor);
     }
 }

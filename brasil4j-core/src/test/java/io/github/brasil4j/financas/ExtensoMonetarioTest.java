@@ -2,6 +2,7 @@ package io.github.brasil4j.financas;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,8 +39,8 @@ class ExtensoMonetarioTest {
             return Arrays.asList(
                     Real.de("-0.01"),
                     Real.exato("1000000000000000000.00"),
-                    Dinheiro.exato("10.00", Moeda.iso("CHF", 2)),
-                    Dinheiro.exato("1.0000", Moeda.iso("CLF", 4)));
+                    Dinheiro.exato("10.00", Moeda.deIso("CHF", 2)),
+                    Dinheiro.exato("1.0000", Moeda.deIso("CLF", 4)));
         }
     }
 
@@ -100,9 +101,9 @@ class ExtensoMonetarioTest {
         assertEquals(esperado, ExtensoMonetario.porExtenso(Real.exato(valor)));
     }
 
-    private static final Moeda GBP = Moeda.iso("GBP", 2);
-    private static final Moeda JPY = Moeda.iso("JPY", 0);
-    private static final Moeda KWD = Moeda.iso("KWD", 3);
+    private static final Moeda GBP = Moeda.deIso("GBP", 2);
+    private static final Moeda JPY = Moeda.deIso("JPY", 0);
+    private static final Moeda KWD = Moeda.deIso("KWD", 3);
 
     private static final VocabularioMoedaExtenso VOCAB_GBP = VocabularioMoedaExtenso.comSubunidade(
             "libra esterlina",
@@ -168,7 +169,7 @@ class ExtensoMonetarioTest {
 
     @Test
     void chaveCompostaCodigoECasasNaoCasaBrlComTresCasas() {
-        Moeda brl3 = Moeda.iso("BRL", 3);
+        Moeda brl3 = Moeda.deIso("BRL", 3);
         assertThrowsExactly(
                 IllegalArgumentException.class,
                 () -> ExtensoMonetario.PADRAO.formatar(Dinheiro.exato("0.250", brl3)));
@@ -249,13 +250,13 @@ class ExtensoMonetarioTest {
                 IllegalArgumentException.class, () -> ExtensoMonetario.PADRAO.comVocabulario(GBP, VOCAB_JPY));
         assertThrowsExactly(
                 IllegalArgumentException.class,
-                () -> ExtensoMonetario.PADRAO.comVocabulario(Moeda.iso("CLF", 4), VOCAB_GBP));
+                () -> ExtensoMonetario.PADRAO.comVocabulario(Moeda.deIso("CLF", 4), VOCAB_GBP));
         assertThrowsExactly(
-                IllegalArgumentException.class,
+                NullPointerException.class,
                 () -> VocabularioMoedaExtenso.semSubunidade("real", "reais", null));
-        assertThrowsExactly(IllegalArgumentException.class, () -> ExtensoMonetario.de(null));
+        assertThrowsExactly(NullPointerException.class, () -> ExtensoMonetario.de(null));
         assertThrowsExactly(
-                IllegalArgumentException.class, () -> ExtensoMonetario.de(ModoNegativoExtenso.REJEITAR, null));
+                NullPointerException.class, () -> ExtensoMonetario.de(ModoNegativoExtenso.REJEITAR, null));
 
         assertEquals(VOCAB_GBP, VOCAB_GBP);
         assertNotEquals(VOCAB_GBP, "vocab");
@@ -266,9 +267,12 @@ class ExtensoMonetarioTest {
         assertEquals("libra esterlina", VOCAB_GBP.getUnidadeSingular());
         assertEquals("libras esterlinas", VOCAB_GBP.getUnidadePlural());
         assertEquals(GeneroGramatical.FEMININO, VOCAB_GBP.getGeneroUnidade());
-        assertEquals("penny", VOCAB_GBP.getSubunidadeSingular());
-        assertEquals("pence", VOCAB_GBP.getSubunidadePlural());
-        assertEquals(GeneroGramatical.MASCULINO, VOCAB_GBP.getGeneroSubunidade());
+        assertEquals(Optional.of("penny"), VOCAB_GBP.getSubunidadeSingular());
+        assertEquals(Optional.of("pence"), VOCAB_GBP.getSubunidadePlural());
+        assertEquals(Optional.of(GeneroGramatical.MASCULINO), VOCAB_GBP.getGeneroSubunidade());
+        assertEquals(Optional.empty(), VOCAB_JPY.getSubunidadeSingular());
+        assertEquals(Optional.empty(), VOCAB_JPY.getSubunidadePlural());
+        assertEquals(Optional.empty(), VOCAB_JPY.getGeneroSubunidade());
         assertTrue(VOCAB_GBP.toString().contains("libra esterlina"));
     }
 }

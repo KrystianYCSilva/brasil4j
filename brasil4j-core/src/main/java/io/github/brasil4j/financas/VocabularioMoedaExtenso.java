@@ -1,14 +1,13 @@
 package io.github.brasil4j.financas;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Vocabulário imutável (nomes no singular/plural e gênero gramatical da unidade principal e da
  * eventual subunidade) utilizado por {@link ExtensoMonetario}.
  */
 public final class VocabularioMoedaExtenso {
-    private static final int TAMANHO_MAXIMO_NOME = 48;
-
     /** Vocabulário padrão do Real brasileiro ({@code "real"}/{@code "reais"}, {@code "centavo"}/{@code "centavos"}). */
     public static final VocabularioMoedaExtenso BRL = comSubunidade(
             "real", "reais", GeneroGramatical.MASCULINO, "centavo", "centavos", GeneroGramatical.MASCULINO);
@@ -61,7 +60,8 @@ public final class VocabularioMoedaExtenso {
      * @param subunidadePlural nome plural da subunidade ({@code 1..48} caracteres, ex.: {@code "centavos"})
      * @param generoSubunidade gênero gramatical da subunidade
      * @return instância imutável
-     * @throws IllegalArgumentException se qualquer argumento for nulo, vazio, exceder 48 caracteres ou contiver caracteres fora do repertório
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se algum texto for vazio, exceder 48 caracteres ou contiver caracteres fora do repertório
      */
     public static VocabularioMoedaExtenso comSubunidade(
             String unidadeSingular,
@@ -87,7 +87,8 @@ public final class VocabularioMoedaExtenso {
      * @param unidadePlural nome plural da unidade principal ({@code 1..48} caracteres, ex.: {@code "ienes"})
      * @param generoUnidade gênero gramatical da unidade principal
      * @return instância imutável
-     * @throws IllegalArgumentException se qualquer argumento for nulo, exceder 48 caracteres ou contiver caracteres fora do repertório
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se algum texto exceder 48 caracteres ou contiver caracteres fora do repertório
      */
     public static VocabularioMoedaExtenso semSubunidade(
             String unidadeSingular, String unidadePlural, GeneroGramatical generoUnidade) {
@@ -104,7 +105,8 @@ public final class VocabularioMoedaExtenso {
     }
 
     private static void validarComprimento(String texto) {
-        if (texto == null || texto.isEmpty() || texto.length() > TAMANHO_MAXIMO_NOME) {
+        Objects.requireNonNull(texto, "O texto monetário não pode ser nulo.");
+        if (texto.isEmpty() || texto.length() > LimitesMonetarios.TAMANHO_MAXIMO_NOME_EXTENSO) {
             throw new IllegalArgumentException("O texto monetário informado possui comprimento inválido.");
         }
     }
@@ -142,9 +144,7 @@ public final class VocabularioMoedaExtenso {
     }
 
     private static void exigirGenero(GeneroGramatical genero) {
-        if (genero == null) {
-            throw new IllegalArgumentException("O gênero gramatical não pode ser nulo.");
-        }
+        Objects.requireNonNull(genero, "O gênero gramatical não pode ser nulo.");
     }
 
     /**
@@ -184,29 +184,39 @@ public final class VocabularioMoedaExtenso {
     }
 
     /**
-     * Retorna nome singular da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}.
+     * Retorna o nome singular da subunidade.
      *
-     * @return nome singular da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}
+     * @return nome singular da subunidade; vazio quando {@link #temSubunidade()} for {@code false} (nunca {@code null})
      */
-    public String getSubunidadeSingular() {
-        return subunidadeSingular;
+    public Optional<String> getSubunidadeSingular() {
+        return Optional.ofNullable(subunidadeSingular);
     }
 
     /**
-     * Retorna nome plural da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}.
+     * Retorna o nome plural da subunidade.
      *
-     * @return nome plural da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}
+     * @return nome plural da subunidade; vazio quando {@link #temSubunidade()} for {@code false} (nunca {@code null})
      */
-    public String getSubunidadePlural() {
-        return subunidadePlural;
+    public Optional<String> getSubunidadePlural() {
+        return Optional.ofNullable(subunidadePlural);
     }
 
     /**
-     * Retorna gênero gramatical da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}.
+     * Retorna o gênero gramatical da subunidade.
      *
-     * @return gênero gramatical da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}
+     * @return gênero gramatical da subunidade; vazio quando {@link #temSubunidade()} for {@code false} (nunca {@code null})
      */
-    public GeneroGramatical getGeneroSubunidade() {
+    public Optional<GeneroGramatical> getGeneroSubunidade() {
+        return Optional.ofNullable(generoSubunidade);
+    }
+
+    /** Nome da subunidade para {@code quantidade}; só chamado quando {@link #temSubunidade()} for {@code true}. */
+    String nomeDaSubunidadePara(int quantidade) {
+        return quantidade == 1 ? subunidadeSingular : subunidadePlural;
+    }
+
+    /** Gênero da subunidade; só chamado quando {@link #temSubunidade()} for {@code true}. */
+    GeneroGramatical generoDaSubunidade() {
         return generoSubunidade;
     }
 

@@ -49,7 +49,7 @@ class CalculadoraPercentualExemplosTest {
                 new BigDecimal("499.00").divide(new BigDecimal("12"), mc).multiply(new BigDecimal("5"), mc));
         Euro servicoEur = calcTruncada.calcularEuros(mc ->
                 new BigDecimal("310.00").multiply(new BigDecimal("0.3333333333"), mc));
-        Dinheiro servicoKwd = calcTruncada.calcularMoeda(Moeda.iso("KWD", 3), mc ->
+        Dinheiro servicoKwd = calcTruncada.calcularMoeda(Moeda.deIso("KWD", 3), mc ->
                 new BigDecimal("10.000").divide(new BigDecimal("3"), mc));
 
         assertEquals(Dolar.de("207.91"), servicoUsd);

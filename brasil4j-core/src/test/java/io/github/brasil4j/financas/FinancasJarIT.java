@@ -33,7 +33,7 @@ class FinancasJarIT {
         Dolar emDolar = Real.de("548.32", MetodoArredondamento.TRUNCAMENTO).paraDolar(ptax);
         assertEquals(Dolar.de("100.00"), emDolar);
 
-        Moeda jpy = Moeda.iso("JPY", 0);
+        Moeda jpy = Moeda.deIso("JPY", 0);
         Dinheiro ienes = Dinheiro.de("100", jpy);
         assertEquals(
                 Arrays.asList(
@@ -154,5 +154,33 @@ class FinancasJarIT {
                 }
             }
         }
+    }
+
+    @Test
+    void consomeExtensoesDeConversaoResiduoEReglasPeloJarEmpacotado() {
+        for (Class<?> tipo : Arrays.<Class<?>>asList(
+                ConversaoMonetaria.class, CriterioResiduo.class, RegraDominio.class, LimitesMonetarios.class)) {
+            URL origem = tipo.getProtectionDomain().getCodeSource().getLocation();
+            assertTrue(origem.getPath().endsWith(".jar"), () -> "Esperado JAR empacotado, obtido: " + origem);
+        }
+        TaxaCambio ptax = TaxaCambio.umDolarEmReais("5.00");
+        ConversaoMonetaria comSpread = (valor, destino, arr) ->
+                ptax.converter(valor, arr).multiplicar(new BigDecimal("0.99"), arr);
+        assertEquals(Real.de("49.50"), Dolar.de("10.00").converter(comSpread, Moeda.BRL));
+
+        CriterioResiduo ultimo = (restos, unidades) -> {
+            int[] escolhidos = new int[unidades];
+            for (int i = 0; i < unidades; i++) {
+                escolhidos[i] = restos.length - 1 - i;
+            }
+            return escolhidos;
+        };
+        assertEquals(
+                Arrays.asList(Real.de("33.33"), Real.de("33.33"), Real.de("33.34")),
+                Real.de("100.00").ratear(3, ultimo));
+        RegraDominio<Integer> ate2 = RegraDominio.de(n -> n <= 2, "Muitos itens.");
+        assertEquals(2, Real.de("1.00").ratear(2, PoliticaResiduo.PRIMEIRAS_PARCELAS, ate2).size());
+        Moeda emoji = Moeda.de("XCN", 2, new String(Character.toChars(0x1FA99)), RegraDominio.aceitarTudo());
+        assertEquals("XCN", emoji.getCodigo());
     }
 }

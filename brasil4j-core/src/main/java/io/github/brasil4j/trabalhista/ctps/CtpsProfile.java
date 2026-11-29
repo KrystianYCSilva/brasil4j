@@ -1,11 +1,7 @@
 package io.github.brasil4j.trabalhista.ctps;
 
 import io.github.brasil4j.geografia.Uf;
-import java.util.Arrays;
 import java.util.EnumSet;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static io.github.brasil4j.trabalhista.ctps.CtpsCheckResult.Field;
 import static io.github.brasil4j.trabalhista.ctps.CtpsCheckResult.Status;
@@ -14,9 +10,6 @@ import static io.github.brasil4j.trabalhista.ctps.CtpsCheckResult.Status;
 public enum CtpsProfile {
     /** Grupo CTPS do evento de admissão S-2200 v2.5. */
     ESOCIAL_S2200_V2_5;
-
-    private static final Map<String, Uf> UFS_BY_SIGLA = Arrays.stream(Uf.values())
-            .collect(Collectors.toMap(Uf::getSigla, Function.identity()));
 
     /**
      * Confere os campos já extraídos do grupo histórico.
@@ -50,7 +43,7 @@ public enum CtpsProfile {
         if (lengthOutOfRange(series, 1, 5)) {
             affected.add(Field.SERIES);
         }
-        Uf uf = UFS_BY_SIGLA.get(ufCode);
+        Uf uf = Uf.fromSigla(ufCode).orElse(null);
         if (uf == null) {
             affected.add(Field.UF);
         }

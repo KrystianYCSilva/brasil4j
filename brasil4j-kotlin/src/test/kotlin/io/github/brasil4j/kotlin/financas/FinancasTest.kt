@@ -76,7 +76,7 @@ class FinancasTest {
         assertEquals("60.00".euros(), BigDecimal("60").euros())
         assertEquals(listOf("30.00".euros(), "30.00".euros()), eur.alocarPorPesos(1, 1))
 
-        val jpy = Moeda.iso("JPY", 0)
+        val jpy = Moeda.deIso("JPY", 0)
         val q1 = QuantiaMonetaria.de("100", jpy)
         val q2 = QuantiaMonetaria.de("50", jpy)
         assertEquals(QuantiaMonetaria.de("150", jpy), q1 + q2)
@@ -145,7 +145,7 @@ class FinancasTest {
         assertEquals("566.67".reais(), proRataBrl)
         assertEquals("33.33".dolares(), calcularDolares { mc -> BigDecimal("100").divide(BigDecimal("3"), mc) })
         assertEquals("33.34".euros(), calcularEuros(MetodoArredondamento.TETO) { mc -> BigDecimal("100").divide(BigDecimal("3"), mc) })
-        val kwd = Moeda.iso("KWD", 3)
+        val kwd = Moeda.deIso("KWD", 3)
         assertEquals("1.235".emMoeda(kwd), calcularEmMoeda(kwd, MetodoArredondamento.FINANCEIRO) { BigDecimal("1.2345") })
 
         // 3. DSL de TabelaProgressiva (BRL, USD, EUR, Moeda) e erro se faltar faixaAcima
@@ -225,7 +225,7 @@ class FinancasTest {
         assertEquals(negativo, "(R$ 1.234,56)".lerReais(FormatadorMonetario.CONTABIL_PT_BR))
         assertEquals("50.00".dolares(), "US$ 50,00".lerDolares())
         assertEquals("80.00".euros(), "€ 80,00".lerEuros())
-        val jpy = Moeda.iso("JPY", 0)
+        val jpy = Moeda.deIso("JPY", 0)
         assertEquals("1250".emMoeda(jpy), "JPY 1.250".lerMoeda(jpy))
         assertEquals(valor, "1234,56".lerReaisSped())
 
@@ -237,6 +237,31 @@ class FinancasTest {
         // Largura incorreta no posicional DEVE falhar (M8)
         assertThrows(IllegalArgumentException::class.java) {
             "00000000012345".lerReaisPosicional(15)
+        }
+    }
+
+    @Test
+    fun `lambdas SAM de ConversaoMonetaria e CriterioResiduo e regra compartilhada`() {
+        val ptax = io.github.brasil4j.financas.TaxaCambio.umDolarEmReais("5.00")
+        val comSpread = io.github.brasil4j.financas.ConversaoMonetaria { valor, _, arredondamento ->
+            ptax.converter(valor, arredondamento).multiplicar(BigDecimal("0.99"), arredondamento)
+        }
+        assertEquals("49.50".reais(), "10.00".dolares().converter(comSpread, io.github.brasil4j.financas.Moeda.BRL))
+
+        val ultimo = io.github.brasil4j.financas.CriterioResiduo { restos, unidades ->
+            IntArray(unidades) { restos.size - 1 - it }
+        }
+        assertEquals(
+            listOf("33.33".reais(), "33.33".reais(), "33.34".reais()),
+            "100.00".reais().ratear(3, ultimo)
+        )
+        val limite = io.github.brasil4j.financas.RegraDominio.de<Int>({ it <= 4 }, "Muitos itens.")
+        assertEquals(
+            4,
+            "100.00".reais().ratear(4, io.github.brasil4j.financas.PoliticaResiduo.PRIMEIRAS_PARCELAS, limite).size
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            "100.00".reais().ratear(5, io.github.brasil4j.financas.PoliticaResiduo.PRIMEIRAS_PARCELAS, limite)
         }
     }
 }

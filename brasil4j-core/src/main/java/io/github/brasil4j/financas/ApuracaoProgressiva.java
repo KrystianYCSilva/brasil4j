@@ -105,13 +105,14 @@ public final class ApuracaoProgressiva<T extends Dinheiro> {
      * @param casasPercentuais casas decimais nos pontos percentuais ({@code 0..18})
      * @param arredondamentoAliquota política de arredondamento para a divisão
      * @return alíquota efetiva resultante
-     * @throws IllegalArgumentException se {@code casasPercentuais} estiver fora de {@code 0..18} ou política nula/inválida
+     * @throws NullPointerException se {@code arredondamentoAliquota} for nulo
+     * @throws IllegalArgumentException se {@code casasPercentuais} estiver fora de {@code 0..18}
      */
     public Percentual getAliquotaEfetiva(
             int casasPercentuais, MetodoArredondamento arredondamentoAliquota) {
         if (casasPercentuais < 0 || casasPercentuais > 18) {
             throw new IllegalArgumentException(
-                    "A quantidade de casas percentuais deve estar entre 0 e 18: " + casasPercentuais);
+                    "A quantidade de casas percentuais deve estar entre 0 e 18.");
         }
         AritmeticaMonetaria.exigirArredondamento(arredondamentoAliquota);
         if (baseCalculo.isZero() || valorTotal.isZero()) {

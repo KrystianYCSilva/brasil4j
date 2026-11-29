@@ -1,13 +1,13 @@
 package io.github.brasil4j.financas;
 
+import java.util.Objects;
+
 /**
  * Validações e fábricas de {@link Moeda} isoladas em classe sem supertipos, garantindo um grafo
  * acíclico estrito de inicialização de classes ({@code ValidacaoMoeda -> Moeda -> MoedaPadrao})
  * sem possibilidade de deadlock entre múltiplas threads (JLS §12.4.2).
  */
 final class ValidacaoMoeda {
-    private static final int TAMANHO_MAXIMO_TEXTO = 16;
-    private static final int CASAS_DECIMAIS_MAXIMAS = 18;
     private static final int CASAS_DECIMAIS_PADRAO = 2;
 
     private ValidacaoMoeda() {
@@ -15,12 +15,14 @@ final class ValidacaoMoeda {
 
     static Moeda criarConstanteInicial(String codigo, String simbolo) {
         validarCodigoAsciiVisivel(codigo);
-        validarSimbolo(simbolo);
+        validarInvariantesSimbolo(simbolo);
+        aplicarRegraSimbolo(RepertorioSimbolo.PADRAO, simbolo);
         return new MoedaPadrao(codigo, CASAS_DECIMAIS_PADRAO, simbolo);
     }
 
     static Moeda criarIso(String codigo, int casasDecimais) {
-        if (codigo == null || codigo.length() != 3) {
+        Objects.requireNonNull(codigo, "O código da moeda não pode ser nulo.");
+        if (codigo.length() != 3) {
             throw new IllegalArgumentException(
                     "O código ISO 4217 deve conter exatamente 3 letras maiúsculas ASCII.");
         }
@@ -49,18 +51,23 @@ final class ValidacaoMoeda {
     }
 
     static MoedaPadrao criarGeral(String codigo, int casasDecimais, String simbolo) {
+        return criarGeral(codigo, casasDecimais, simbolo, RepertorioSimbolo.PADRAO);
+    }
+
+    static MoedaPadrao criarGeral(
+            String codigo, int casasDecimais, String simbolo, RegraDominio<String> regraSimbolo) {
+        Objects.requireNonNull(regraSimbolo, "A regra de símbolo não pode ser nula.");
         validarCodigoAsciiVisivel(codigo);
         validarCasasDecimais(casasDecimais);
-        validarSimbolo(simbolo);
+        validarInvariantesSimbolo(simbolo);
+        aplicarRegraSimbolo(regraSimbolo, simbolo);
         @SuppressWarnings("unused")
         Moeda init = Moeda.BRL;
         return new MoedaPadrao(codigo, casasDecimais, simbolo);
     }
 
     static MoedaPadrao capturarSnapshot(Moeda moeda) {
-        if (moeda == null) {
-            throw new IllegalArgumentException("A moeda não pode ser nula.");
-        }
+        Objects.requireNonNull(moeda, "A moeda não pode ser nula.");
         @SuppressWarnings("unused")
         Moeda init = Moeda.BRL;
         if (moeda instanceof MoedaPadrao) {
@@ -69,6 +76,9 @@ final class ValidacaoMoeda {
         String cod = moeda.getCodigo();
         int casas = moeda.getCasasDecimais();
         String simb = moeda.getSimbolo();
+        if (cod == null || simb == null) {
+            throw new IllegalArgumentException("A moeda informada devolveu código ou símbolo nulo.");
+        }
         return criarGeral(cod, casas, simb);
     }
 
@@ -87,6 +97,16 @@ final class ValidacaoMoeda {
             }
         }
         return snap;
+    }
+
+    /** Compatibilidade aritmética de instantâneos: mesmo {@code (código, casas)}, símbolo ignorado (D-18). */
+    static boolean mesmaMoeda(MoedaPadrao a, MoedaPadrao b) {
+        return a.getCasasDecimais() == b.getCasasDecimais() && a.getCodigo().equals(b.getCodigo());
+    }
+
+    /** {@code hashCode} coerente com {@link #mesmaMoeda(MoedaPadrao, MoedaPadrao)}. */
+    static int hashMoeda(MoedaPadrao moeda) {
+        return 31 * moeda.getCodigo().hashCode() + moeda.getCasasDecimais();
     }
 
     static boolean mesmaMoeda(Moeda a, Moeda b) {
@@ -113,11 +133,11 @@ final class ValidacaoMoeda {
     }
 
     private static boolean casasDecimaisInvalidas(int casasDecimais) {
-        return casasDecimais < 0 || casasDecimais > CASAS_DECIMAIS_MAXIMAS;
+        return casasDecimais < 0 || casasDecimais > LimitesMonetarios.CASAS_DECIMAIS_MAXIMAS;
     }
 
     private static boolean codigoAsciiVisivelInvalido(String codigo) {
-        if (codigo == null || codigo.isEmpty() || codigo.length() > TAMANHO_MAXIMO_TEXTO) {
+        if (codigo == null || codigo.isEmpty() || codigo.length() > LimitesMonetarios.TAMANHO_MAXIMO_CODIGO) {
             return true;
         }
         for (int i = 0; i < codigo.length(); i++) {
@@ -130,38 +150,35 @@ final class ValidacaoMoeda {
     }
 
     private static void validarCodigoAsciiVisivel(String codigo) {
+        Objects.requireNonNull(codigo, "O código da moeda não pode ser nulo.");
         if (codigoAsciiVisivelInvalido(codigo)) {
             throw new IllegalArgumentException(
                     "O código da moeda deve conter entre 1 e 16 caracteres ASCII visíveis sem espaços.");
         }
     }
 
-    private static void validarSimbolo(String simbolo) {
-        if (simbolo == null || simbolo.isEmpty() || simbolo.length() > TAMANHO_MAXIMO_TEXTO) {
+    /** Invariantes de representação do símbolo, aplicadas antes de qualquer regra (padrão ou injetada). */
+    private static void validarInvariantesSimbolo(String simbolo) {
+        Objects.requireNonNull(simbolo, "O símbolo da moeda não pode ser nulo.");
+        if (simbolo.isEmpty() || simbolo.length() > LimitesMonetarios.TAMANHO_MAXIMO_SIMBOLO) {
             throw new IllegalArgumentException("O símbolo da moeda deve conter entre 1 e 16 caracteres.");
         }
         for (int i = 0; i < simbolo.length(); ) {
             char ch = simbolo.charAt(i);
             if (Character.isSurrogate(ch)) {
-                if (!Character.isHighSurrogate(ch)
-                        || i + 1 >= simbolo.length()
-                        || !Character.isLowSurrogate(simbolo.charAt(i + 1))) {
+                boolean parValido = Character.isHighSurrogate(ch)
+                        && i + 1 < simbolo.length()
+                        && Character.isLowSurrogate(simbolo.charAt(i + 1));
+                if (!parValido) {
                     throw new IllegalArgumentException("O símbolo da moeda contém surrogate Unicode isolado inválido.");
                 }
             }
-            int cp = simbolo.codePointAt(i);
-            int tipo = Character.getType(cp);
-            if (Character.isISOControl(cp)
-                    || tipo == Character.CONTROL
-                    || tipo == Character.FORMAT
-                    || tipo == Character.LINE_SEPARATOR
-                    || tipo == Character.PARAGRAPH_SEPARATOR
-                    || tipo == Character.SURROGATE
-                    || tipo == Character.UNASSIGNED) {
-                throw new IllegalArgumentException(
-                        "O símbolo da moeda não pode conter caracteres de controle ou formatação invisível.");
-            }
-            i += Character.charCount(cp);
+            i += Character.charCount(simbolo.codePointAt(i));
         }
+    }
+
+    /** Aplica a regra de símbolo: rejeição vira {@link IllegalArgumentException} com a mensagem da regra. */
+    private static void aplicarRegraSimbolo(RegraDominio<String> regra, String simbolo) {
+        AplicacaoRegra.exigir(regra, simbolo, "A regra de símbolo devolveu um resultado nulo.");
     }
 }

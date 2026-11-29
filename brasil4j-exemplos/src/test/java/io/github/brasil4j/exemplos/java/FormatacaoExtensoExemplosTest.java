@@ -97,7 +97,7 @@ class FormatacaoExtensoExemplosTest {
         assertEquals("cinquenta centavos de real", extensoRecibo.formatar(Real.de("0.50")));
 
         // Extensão imutável pelo consumidor para Libra Esterlina (gênero feminino):
-        Moeda gbp = Moeda.iso("GBP", 2);
+        Moeda gbp = Moeda.deIso("GBP", 2);
         ApresentacaoMonetaria extensoComLibra = ExtensoMonetario.PADRAO.comVocabulario(
                 gbp,
                 VocabularioMoedaExtenso.comSubunidade(

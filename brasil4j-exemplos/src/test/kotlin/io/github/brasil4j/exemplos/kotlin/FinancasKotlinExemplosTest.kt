@@ -61,7 +61,7 @@ class FinancasKotlinExemplosTest {
         val comoBrl: Dinheiro = "99.90".emMoeda(Moeda.BRL)
         assertTrue(comoBrl is Real)
 
-        val kwd = Moeda.iso("KWD", 3)
+        val kwd = Moeda.deIso("KWD", 3)
         val comoKwd = BigDecimal("1.250").emMoeda(kwd, MetodoArredondamento.FINANCEIRO)
         assertTrue(comoKwd is QuantiaMonetaria)
         assertEquals("KWD 1.250", "$comoKwd")
@@ -92,7 +92,7 @@ class FinancasKotlinExemplosTest {
         val eur = 2 * "30.00".euros() + 15.eurosInteiros()
         assertEquals("25.00".euros(), eur / 3L)
 
-        val jpy = Moeda.iso("JPY", 0)
+        val jpy = Moeda.deIso("JPY", 0)
         val ienes = QuantiaMonetaria.de("1000", jpy)
         assertEquals(QuantiaMonetaria.de("2500", jpy), 3 * ienes - QuantiaMonetaria.de("500", jpy))
 
@@ -135,7 +135,7 @@ class FinancasKotlinExemplosTest {
         // alocarPorPesos(vararg) também está disponível em Dolar, Euro, QuantiaMonetaria e Dinheiro:
         assertEquals(listOf("60.00".dolares(), "40.00".dolares()), "100.00".dolares().alocarPorPesos(3, 2))
         assertEquals(listOf("70.00".euros(), "30.00".euros()), "100.00".euros().alocarPorPesos(7, 3))
-        val iene = Moeda.iso("JPY", 0)
+        val iene = Moeda.deIso("JPY", 0)
         assertEquals(
             listOf(QuantiaMonetaria.de("500", iene), QuantiaMonetaria.de("500", iene)),
             QuantiaMonetaria.de("1000", iene).alocarPorPesos(1, 1)
@@ -149,7 +149,7 @@ class FinancasKotlinExemplosTest {
     fun exemploConsolidacaoDeCarteiraMultimoedaComWhenPolimorfico() {
         val ptaxUsd = TaxaCambio.umDolarEmReais("5.4832")
         val ptaxEur = TaxaCambio.umEuroEmReais("6.1000")
-        val iene = Moeda.iso("JPY", 0)
+        val iene = Moeda.deIso("JPY", 0)
         val jpyBrl = TaxaCambio.de(iene, Moeda.BRL, "0.0365")
 
         val posicoes: List<Dinheiro> = listOf(
@@ -185,8 +185,8 @@ class FinancasKotlinExemplosTest {
         assertThrows<IllegalArgumentException> { emBrl + emUsd }
         assertThrows<IllegalArgumentException> { emBrl - emUsd }
 
-        val jpy = QuantiaMonetaria.de("100", Moeda.iso("JPY", 0))
-        val kwd = QuantiaMonetaria.de("1.000", Moeda.iso("KWD", 3))
+        val jpy = QuantiaMonetaria.de("100", Moeda.deIso("JPY", 0))
+        val kwd = QuantiaMonetaria.de("1.000", Moeda.deIso("KWD", 3))
         assertThrows<IllegalArgumentException> { jpy.compareTo(kwd) }
     }
 }

@@ -13,7 +13,7 @@
 
 ### Núcleo monetário (Spec 008)
 
-- Pacote `financas` com moedas abertas (`Moeda`, `BRL`, `USD`, `EUR`, `Moeda.iso`) e `Dinheiro` imutável em hierarquia selada (`Real`, `Dolar`, `Euro`, `QuantiaMonetaria`).
+- Pacote `financas` com moedas abertas (`Moeda`, `BRL`, `USD`, `EUR`, `Moeda.deIso`) e `Dinheiro` imutável em hierarquia selada (`Real`, `Dolar`, `Euro`, `QuantiaMonetaria`).
 - Políticas de arredondamento explícitas (`MetodoArredondamento`: `ABNT_NBR_5891`, `FINANCEIRO`, `TRUNCAMENTO`, `PARA_CIMA`, `TETO`, `PISO`), sem arredondamento implícito.
 - Parcelamento sem perda de centavos (`ratear`, com `PoliticaResiduo`) e alocação proporcional por pesos (`alocar`, maiores restos).
 - `TaxaCambio` exata e involutiva (`inverter()`).
@@ -58,6 +58,19 @@
 
 - Perfil de CTPS histórica do S-2200 v2.5 (`trabalhista.ctps`, `CtpsProfile.ESOCIAL_S2200_V2_5`) em Java e Kotlin (`checkCtps`), com validação estrutural, proveniência declarada e diagnósticos que ocultam número, série e UF.
 - A vitrine inclui exemplos de registros físicos, projeções legadas e identificação digital via CPF.
+
+### Conformidade de contratos antes da v0.3.0 (Spec 015)
+
+> O pacote `financas` nunca foi publicado (ausente da v0.2.0): as mudanças abaixo compõem a superfície nova da v0.3.0 e não quebram usuários de versões publicadas. `geografia` recebe só uma adição.
+
+- **Determinismo JDK 8 e 21:** `Moeda.deJdk` usa símbolo fixo (as constantes canônicas de `BRL`, `USD` e `EUR` a 2 casas, senão o código) e o símbolo é validado por um repertório explícito de pontos de código, sem `Character.getType`. O repertório é substituível por uma `RegraDominio<String>` em `Moeda.de(código, casas, símbolo, regra)`. `RegraDominio<T>` e `LimitesMonetarios` (invariantes públicas, teto absoluto e regras padrão) são novos.
+- **Nomes `deX`:** `Moeda.of` virou `Moeda.de`, `Moeda.iso` virou `Moeda.deIso`, `fromJdkCurrency` virou `deJdk` e `MetodoArredondamento.fromRoundingMode` virou `deModoJdk`.
+- **Nulos e diagnósticos:** todo parâmetro de referência nulo da superfície pública de `financas` lança `NullPointerException` de mensagem estática; as demais violações seguem `IllegalArgumentException`. As mensagens deixam de ecoar códigos de moeda e inteiros do chamador. O retorno nulo de um callback do consumidor continua `IllegalArgumentException`.
+- **Extensibilidade:** `ConversaoMonetaria` (câmbio do consumidor; `TaxaCambio` a implementa; `Dinheiro.converter(conversao, destino[, política])`), `CriterioResiduo` (quem recebe o resíduo em `ratear`, `alocar` e na reconciliação da tabela progressiva; `PoliticaResiduo` o implementa) e limites substituíveis: `ratear` e `alocar` aceitam uma `RegraDominio<Integer>` de quantidade (padrão `1..10.000`) e `TabelaProgressiva.Builder.regraFaixas` (padrão `1..999`), sempre com o teto absoluto de `1.000.000`.
+- **Assinaturas:** getters de subunidade de `VocabularioMoedaExtenso` devolvem `Optional`; `FormatoNegativoMonetario.REJEITADO` substitui o booleano interno do perfil `SPED`; `AnalisadorMonetario` (interno) separa a gramática do `FormatadorMonetario`; `Moeda` documenta que a igualdade é da implementação (a da biblioteca inclui o símbolo) e a compatibilidade aritmética é por código e casas.
+- **Kotlin:** as funções de extensão de `financas` usam sobrecargas explícitas no lugar de argumentos padrão. Chamadas que omitem o primeiro argumento opcional e informam o segundo por nome passam a informar ambos.
+- **Geografia:** `Uf.fromSigla` busca pela sigla exata; `CtpsProfile` o utiliza, sem mudança de comportamento.
+- **Proveniência:** o Javadoc de `ABNT_NBR_5891` descreve o desempate para o par "conforme descrito na NBR 5891 (citação pendente)"; `docs/fontes.md` ganha escopo e edição das fichas F-08, F-09 e F-13 e a ficha F-24 para a relação UF e DDD.
 
 ### Build e CI
 

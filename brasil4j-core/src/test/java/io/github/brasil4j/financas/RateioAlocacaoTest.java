@@ -38,8 +38,8 @@ class RateioAlocacaoTest {
 
     @Test
     void rateioExaustivoDe1A120ParcelasEm0_2_E3CasasDecimaisConservaSomaExata() {
-        Moeda jpy = Moeda.iso("JPY", 0);
-        Moeda kwd = Moeda.iso("KWD", 3);
+        Moeda jpy = Moeda.deIso("JPY", 0);
+        Moeda kwd = Moeda.deIso("KWD", 3);
 
         Dinheiro[] amostras = new Dinheiro[] {
             Real.de("100.00"),
@@ -97,11 +97,11 @@ class RateioAlocacaoTest {
         Real base = Real.de("10.00");
         assertThrows(IllegalArgumentException.class, () -> base.ratear(0));
         assertThrows(IllegalArgumentException.class, () -> base.ratear(-2));
-        assertThrows(IllegalArgumentException.class, () -> base.ratear(2, null));
+        assertThrows(NullPointerException.class, () -> base.ratear(2, null));
 
-        assertThrows(IllegalArgumentException.class, () -> base.alocar(null));
+        assertThrows(NullPointerException.class, () -> base.alocar(null));
         assertThrows(IllegalArgumentException.class, () -> base.alocar(Collections.emptyList()));
-        assertThrows(IllegalArgumentException.class, () -> base.alocar(Arrays.asList(BigDecimal.ONE, null)));
+        assertThrows(NullPointerException.class, () -> base.alocar(Arrays.asList(BigDecimal.ONE, null)));
         assertThrows(
                 IllegalArgumentException.class,
                 () -> base.alocar(Arrays.asList(BigDecimal.ONE, new BigDecimal("-1"))));

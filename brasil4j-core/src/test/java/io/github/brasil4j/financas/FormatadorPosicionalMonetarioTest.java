@@ -102,7 +102,7 @@ class FormatadorPosicionalMonetarioTest {
         assertThrowsExactly(IllegalArgumentException.class, () -> cnab5.formatar(Real.de("1234.56")));
 
         // Moeda de 0 casas (JPY) e 3 casas (KWD)
-        Moeda jpy = Moeda.iso("JPY", 0);
+        Moeda jpy = Moeda.deIso("JPY", 0);
         assertEquals("00125", cnab5.formatar(Dinheiro.exato("125", jpy)));
         assertEquals(Dinheiro.exato("125", jpy), cnab5.lerMoeda("00125", jpy));
     }
@@ -131,7 +131,7 @@ class FormatadorPosicionalMonetarioTest {
         // não do formatador. Um valor com 3 casas cabe na mesma largura e seria lido 10x maior com 2 casas
         // (Spec 012, revisão 5, achado 7). Este teste documenta e fixa o comportamento.
         FormatadorPosicionalMonetario cnab = FormatadorPosicionalMonetario.deLargura(15);
-        Moeda tresCasas = Moeda.iso("KWD", 3);
+        Moeda tresCasas = Moeda.deIso("KWD", 3);
         Dinheiro tresDecimais = Dinheiro.exato("12.340", tresCasas);
 
         String campo = cnab.formatar(tresDecimais);

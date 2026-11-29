@@ -71,7 +71,7 @@
         <profile>
             <id>mutation</id>
             <properties>
-                <pitest.mutationThreshold>89</pitest.mutationThreshold>
+                <pitest.mutationThreshold>90</pitest.mutationThreshold>
             </properties>
             <build>
                 <plugins>

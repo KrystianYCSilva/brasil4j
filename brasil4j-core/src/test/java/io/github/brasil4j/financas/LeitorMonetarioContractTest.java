@@ -2,7 +2,8 @@ package io.github.brasil4j.financas;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.EmptySource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,9 +42,15 @@ public abstract class LeitorMonetarioContractTest {
     }
 
     @ParameterizedTest
-    @NullAndEmptySource
-    void rejeitaAusenciaComIllegalArgumentException(String ausente) {
-        assertThrowsExactly(IllegalArgumentException.class, () -> leitor().lerReais(ausente));
+    @NullSource
+    void rejeitaTextoNuloComNullPointerException(String ausente) {
+        assertThrowsExactly(NullPointerException.class, () -> leitor().lerReais(ausente));
+    }
+
+    @ParameterizedTest
+    @EmptySource
+    void rejeitaTextoVazioComIllegalArgumentException(String vazio) {
+        assertThrowsExactly(IllegalArgumentException.class, () -> leitor().lerReais(vazio));
     }
 
     @ParameterizedTest
@@ -58,12 +65,12 @@ public abstract class LeitorMonetarioContractTest {
     @Test
     void rejeitaMoedaOuPoliticaNula() {
         assertThrowsExactly(
-                IllegalArgumentException.class, () -> leitor().lerMoeda(entradaReaisValida(), null));
+                NullPointerException.class, () -> leitor().lerMoeda(entradaReaisValida(), null));
         assertThrowsExactly(
-                IllegalArgumentException.class,
+                NullPointerException.class,
                 () -> leitor().lerMoeda(entradaReaisValida(), Moeda.BRL, null));
         assertThrowsExactly(
-                IllegalArgumentException.class,
+                NullPointerException.class,
                 () -> leitor().lerReais(entradaReaisValida(), null));
     }
 }

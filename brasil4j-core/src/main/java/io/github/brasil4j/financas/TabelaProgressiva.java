@@ -15,8 +15,6 @@ import java.util.function.BiFunction;
  * @param <T> subtipo monetário da tabela
  */
 public final class TabelaProgressiva<T extends Dinheiro> {
-    private static final int MAXIMO_FAIXAS_LIMITADAS = 999;
-
     private final MoedaPadrao moeda;
     private final BiFunction<BigDecimal, MetodoArredondamento, T> construtorTipo;
     private final List<FaixaProgressiva<T>> faixas;
@@ -64,7 +62,8 @@ public final class TabelaProgressiva<T extends Dinheiro> {
      *
      * @param moeda moeda alvo não nula
      * @return builder de uso único para {@link Dinheiro}
-     * @throws IllegalArgumentException se a moeda for nula ou inválida
+     * @throws NullPointerException se a moeda for nula
+     * @throws IllegalArgumentException se a moeda for inválida
      */
     public static Builder<Dinheiro> paraMoeda(Moeda moeda) {
         MoedaPadrao m = ValidacaoMoeda.normalizarMoedaCanonica(moeda);
@@ -95,7 +94,8 @@ public final class TabelaProgressiva<T extends Dinheiro> {
      *
      * @param baseCalculo base não negativa ({@code >= 0}) na moeda desta tabela
      * @return resultado auditável da apuração
-     * @throws IllegalArgumentException se a base for nula, negativa ou de moeda divergente
+     * @throws NullPointerException se a base for nula
+     * @throws IllegalArgumentException se a base for negativa ou de moeda divergente
      */
     public ApuracaoProgressiva<T> apurar(T baseCalculo) {
         exigirBaseValida(baseCalculo);
@@ -108,6 +108,7 @@ public final class TabelaProgressiva<T extends Dinheiro> {
      * @param baseCalculo base não negativa ({@code >= 0}) na moeda desta tabela
      * @param modo modo de arredondamento progressivo
      * @return resultado auditável da apuração
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public ApuracaoProgressiva<T> apurar(T baseCalculo, ModoApuracaoProgressiva modo) {
@@ -122,15 +123,36 @@ public final class TabelaProgressiva<T extends Dinheiro> {
      * @param modo modo de arredondamento progressivo ({@code NO_TOTAL} ou {@code POR_FAIXA})
      * @param arredondamento política de arredondamento a aplicar e reter nos montantes resultantes
      * @return resultado auditável da apuração
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public ApuracaoProgressiva<T> apurar(
             T baseCalculo, ModoApuracaoProgressiva modo, MetodoArredondamento arredondamento) {
+        return apurar(baseCalculo, modo, arredondamento, PoliticaResiduo.PRIMEIRAS_PARCELAS);
+    }
+
+    /**
+     * Apura o imposto progressivo com o {@link CriterioResiduo} da reconciliação. {@code POR_FAIXA} não invoca o
+     * critério (soma dos arredondamentos individuais), mas um critério nulo continua sendo
+     * {@link NullPointerException}.
+     *
+     * @param baseCalculo base de cálculo não negativa, da moeda da tabela
+     * @param modo modo de apuração
+     * @param arredondamento política de arredondamento
+     * @param reconciliacao critério que escolhe quem recebe o resíduo da reconciliação {@code NO_TOTAL}
+     * @return apuração imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
+     * @throws IllegalArgumentException se a base for negativa ou de moeda divergente, ou o critério devolver uma escolha inválida
+     */
+    public ApuracaoProgressiva<T> apurar(
+            T baseCalculo,
+            ModoApuracaoProgressiva modo,
+            MetodoArredondamento arredondamento,
+            CriterioResiduo reconciliacao) {
         exigirBaseValida(baseCalculo);
-        if (modo == null) {
-            throw new IllegalArgumentException("O modo de apuração progressiva não pode ser nulo.");
-        }
+        Objects.requireNonNull(modo, "O modo de apuração progressiva não pode ser nulo.");
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
+        AritmeticaMonetaria.exigirCriterio(reconciliacao);
 
         int n = faixas.size();
         int casas = moeda.getCasasDecimais();
@@ -183,7 +205,7 @@ public final class TabelaProgressiva<T extends Dinheiro> {
                     valorExatoTotal, casas, arredondamento);
             valorTotal = construtorTipo.apply(totalEscalado, arredondamento);
             BigDecimal[] reconciliados =
-                    AritmeticaMonetaria.reconciliarFaixasMaioresRestos(totalEscalado, casas, valoresExatos);
+                    AritmeticaMonetaria.reconciliarFaixas(totalEscalado, casas, valoresExatos, reconciliacao);
             for (int i = 0; i < n; i++) {
                 valoresApurados.add(construtorTipo.apply(reconciliados[i], arredondamento));
             }
@@ -213,12 +235,9 @@ public final class TabelaProgressiva<T extends Dinheiro> {
     }
 
     private void exigirBaseValida(T baseCalculo) {
-        if (baseCalculo == null) {
-            throw new IllegalArgumentException("A base de cálculo não pode ser nula.");
-        }
-        if (!moeda.equals(baseCalculo.moeda)) {
-            throw new IllegalArgumentException(
-                    "A moeda da base (" + baseCalculo.moeda + ") diverge da moeda da tabela (" + moeda + ").");
+        Objects.requireNonNull(baseCalculo, "A base de cálculo não pode ser nula.");
+        if (!ValidacaoMoeda.mesmaMoeda(moeda, baseCalculo.moeda)) {
+            throw new IllegalArgumentException("A moeda da base diverge da moeda da tabela.");
         }
         if (baseCalculo.isNegativo()) {
             throw new IllegalArgumentException("A base de cálculo da tabela progressiva não pode ser negativa.");
@@ -234,12 +253,12 @@ public final class TabelaProgressiva<T extends Dinheiro> {
             return false;
         }
         TabelaProgressiva<?> outra = (TabelaProgressiva<?>) obj;
-        return Objects.equals(moeda, outra.moeda) && Objects.equals(faixas, outra.faixas);
+        return ValidacaoMoeda.mesmaMoeda(moeda, outra.moeda) && Objects.equals(faixas, outra.faixas);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(moeda, faixas);
+        return 31 * ValidacaoMoeda.hashMoeda(moeda) + faixas.hashCode();
     }
 
     @Override
@@ -259,12 +278,34 @@ public final class TabelaProgressiva<T extends Dinheiro> {
         private T ultimoLimite;
         private BigDecimal impostoMaximoAcumuladoExato = BigDecimal.ZERO;
         private boolean encerrado;
+        private RegraDominio<Integer> regraFaixas = LimitesMonetarios.REGRA_FAIXAS_PADRAO;
 
         Builder(MoedaPadrao moeda, BiFunction<BigDecimal, MetodoArredondamento, T> construtorTipo) {
             this.moeda = moeda;
             this.construtorTipo = construtorTipo;
             this.ultimoLimite =
                     construtorTipo.apply(BigDecimal.ZERO.setScale(moeda.getCasasDecimais(), RoundingMode.UNNECESSARY), MetodoArredondamento.ABNT_NBR_5891);
+        }
+
+        /**
+         * Substitui a regra de quantidade de faixas <b>limitadas</b> (padrão
+         * {@link LimitesMonetarios#REGRA_FAIXAS_PADRAO}, {@code 1..999}); a faixa aberta de {@code faixaAcima} não
+         * conta. A regra recebe a quantidade <b>proposta</b> ({@code faixas atuais + 1}) e é avaliada antes de
+         * alterar o estado, de modo que uma rejeição deixa o builder reutilizável. Depois da regra vale o teto
+         * absoluto {@link LimitesMonetarios#TETO_ABSOLUTO_ITENS}.
+         *
+         * @param regra regra de quantidade de faixas; a mensagem de rejeição é usada como está
+         * @return este builder
+         * @throws NullPointerException se {@code regra} for nula
+         * @throws IllegalStateException se já houver faixa ou se o builder estiver encerrado
+         */
+        public Builder<T> regraFaixas(RegraDominio<Integer> regra) {
+            Objects.requireNonNull(regra, "A regra de faixas não pode ser nula.");
+            if (encerrado || !acumulador.isEmpty()) {
+                throw new IllegalStateException("A regra de faixas deve ser definida antes da primeira faixa.");
+            }
+            this.regraFaixas = regra;
+            return this;
         }
 
         /**
@@ -275,6 +316,7 @@ public final class TabelaProgressiva<T extends Dinheiro> {
          * @param aliquota alíquota não negativa ({@code >= 0%})
          * @return este builder
          * @throws IllegalStateException se o builder já tiver sido encerrado com {@link #faixaAcima(Percentual)}
+         * @throws NullPointerException se qualquer argumento de referência for nulo
          * @throws IllegalArgumentException se o limite ou a alíquota forem inválidos
          */
         public Builder<T> faixaAte(String limiteSuperior, Percentual aliquota) {
@@ -292,19 +334,15 @@ public final class TabelaProgressiva<T extends Dinheiro> {
          * @param aliquota alíquota não negativa ({@code >= 0%})
          * @return este builder
          * @throws IllegalStateException se o builder já tiver sido encerrado com {@link #faixaAcima(Percentual)}
+         * @throws NullPointerException se qualquer argumento de referência for nulo
          * @throws IllegalArgumentException se o limite, a moeda, a ordem ou a alíquota forem inválidos
          */
         public Builder<T> faixaAte(T limiteSuperior, Percentual aliquota) {
             exigirAberto();
-            if (acumulador.size() >= MAXIMO_FAIXAS_LIMITADAS) {
-                throw new IllegalArgumentException("A tabela progressiva suporta no máximo 999 faixas limitadas.");
-            }
-            if (limiteSuperior == null) {
-                throw new IllegalArgumentException("O limite superior da faixa não pode ser nulo.");
-            }
-            if (!moeda.equals(limiteSuperior.moeda)) {
-                throw new IllegalArgumentException(
-                        "A moeda do limite (" + limiteSuperior.moeda + ") diverge da moeda da tabela (" + moeda + ").");
+            AritmeticaMonetaria.exigirQuantidadeDeItens(acumulador.size() + 1, regraFaixas);
+            Objects.requireNonNull(limiteSuperior, "O limite superior da faixa não pode ser nulo.");
+            if (!ValidacaoMoeda.mesmaMoeda(moeda, limiteSuperior.moeda)) {
+                throw new IllegalArgumentException("A moeda do limite diverge da moeda da tabela.");
             }
             if (limiteSuperior.valor.compareTo(ultimoLimite.valor) <= 0) {
                 throw new IllegalArgumentException(
@@ -333,18 +371,19 @@ public final class TabelaProgressiva<T extends Dinheiro> {
          * @param aliquotaFinal alíquota não negativa ({@code >= 0%}; use {@link Percentual#ZERO} para tabelas com teto)
          * @return tabela progressiva imutável pronta para uso
          * @throws IllegalStateException se o builder já tiver sido encerrado
-         * @throws IllegalArgumentException se {@code aliquotaFinal} for nula ou negativa
+         * @throws NullPointerException se {@code aliquotaFinal} for nula
+         * @throws IllegalArgumentException se {@code aliquotaFinal} for negativa
          */
         public TabelaProgressiva<T> faixaAcima(Percentual aliquotaFinal) {
             exigirAberto();
             validarAliquotaNaoNegativa(aliquotaFinal);
-            encerrado = true;
 
             BigDecimal parcelaDeduzir = AritmeticaMonetaria.normalizarDecimalPlano(
                     ultimoLimite.valor.multiply(aliquotaFinal.getFator()).subtract(impostoMaximoAcumuladoExato));
             acumulador.add(new FaixaProgressiva<>(
                     acumulador.size() + 1, ultimoLimite, null, aliquotaFinal, parcelaDeduzir));
 
+            encerrado = true;
             return new TabelaProgressiva<>(
                     moeda, construtorTipo, Collections.unmodifiableList(new ArrayList<>(acumulador)));
         }
@@ -357,9 +396,10 @@ public final class TabelaProgressiva<T extends Dinheiro> {
         }
 
         private static void validarAliquotaNaoNegativa(Percentual aliquota) {
-            if (aliquota == null || aliquota.isNegativo()) {
+            Objects.requireNonNull(aliquota, "A alíquota da faixa progressiva não pode ser nula.");
+            if (aliquota.isNegativo()) {
                 throw new IllegalArgumentException(
-                        "A alíquota de uma faixa progressiva deve ser não nula e não negativa (>= 0%).");
+                        "A alíquota de uma faixa progressiva deve ser não negativa (>= 0%).");
             }
         }
     }

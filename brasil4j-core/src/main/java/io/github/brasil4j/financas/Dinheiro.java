@@ -51,6 +51,7 @@ public abstract class Dinheiro {
      * @param valor texto decimal ({@code [+-]?[0-9]+(\.[0-9]+)?}, até 64 caracteres)
      * @param moeda moeda alvo
      * @return instância canônica imutável ({@link Real}, {@link Dolar}, {@link Euro} ou {@link QuantiaMonetaria})
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Dinheiro de(String valor, Moeda moeda) {
@@ -64,6 +65,7 @@ public abstract class Dinheiro {
      * @param moeda moeda alvo
      * @param arredondamento política de arredondamento
      * @return instância canônica imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Dinheiro de(String valor, Moeda moeda, MetodoArredondamento arredondamento) {
@@ -80,6 +82,7 @@ public abstract class Dinheiro {
      * @param valor valor decimal (precisão {@code <= 38}, escala {@code -18..38})
      * @param moeda moeda alvo
      * @return instância canônica imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Dinheiro de(BigDecimal valor, Moeda moeda) {
@@ -93,6 +96,7 @@ public abstract class Dinheiro {
      * @param moeda moeda alvo
      * @param arredondamento política de arredondamento
      * @return instância canônica imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Dinheiro de(BigDecimal valor, Moeda moeda, MetodoArredondamento arredondamento) {
@@ -108,6 +112,7 @@ public abstract class Dinheiro {
      * @param valor texto decimal sem casas excedentes
      * @param moeda moeda alvo
      * @return instância canônica imutável com {@link MetodoArredondamento#ABNT_NBR_5891}
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se o texto for inválido ou exceder as casas da moeda
      */
     public static Dinheiro exato(String valor, Moeda moeda) {
@@ -121,6 +126,7 @@ public abstract class Dinheiro {
      * @param moeda moeda alvo
      * @param arredondamento política retida para operações futuras
      * @return instância canônica imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou exceder as casas da moeda
      */
     public static Dinheiro exato(String valor, Moeda moeda, MetodoArredondamento arredondamento) {
@@ -137,6 +143,7 @@ public abstract class Dinheiro {
      * @param valor valor decimal sem casas excedentes
      * @param moeda moeda alvo
      * @return instância canônica imutável com {@link MetodoArredondamento#ABNT_NBR_5891}
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se o valor for inválido ou exceder as casas da moeda
      */
     public static Dinheiro exato(BigDecimal valor, Moeda moeda) {
@@ -150,6 +157,7 @@ public abstract class Dinheiro {
      * @param moeda moeda alvo
      * @param arredondamento política retida para operações futuras
      * @return instância canônica imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou exceder as casas da moeda
      */
     public static Dinheiro exato(BigDecimal valor, Moeda moeda, MetodoArredondamento arredondamento) {
@@ -165,6 +173,7 @@ public abstract class Dinheiro {
      * @param unidadesPrincipais quantidade inteira de unidades principais
      * @param moeda moeda alvo
      * @return instância canônica imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se a moeda for inválida ou o valor exceder os limites
      */
     public static Dinheiro deInteiro(long unidadesPrincipais, Moeda moeda) {
@@ -178,6 +187,7 @@ public abstract class Dinheiro {
      * @param moeda moeda alvo
      * @param arredondamento política retida
      * @return instância canônica imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Dinheiro deInteiro(
@@ -194,6 +204,7 @@ public abstract class Dinheiro {
      * @param unidadesMinimas quantidade inteira na menor subunidade da moeda
      * @param moeda moeda alvo
      * @return instância canônica imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se a moeda for inválida
      */
     public static Dinheiro deUnidadesMinimas(long unidadesMinimas, Moeda moeda) {
@@ -207,6 +218,7 @@ public abstract class Dinheiro {
      * @param moeda moeda alvo
      * @param arredondamento política retida
      * @return instância canônica imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Dinheiro deUnidadesMinimas(
@@ -222,6 +234,7 @@ public abstract class Dinheiro {
      *
      * @param moeda moeda alvo
      * @return instância canônica representando zero
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se a moeda for inválida
      */
     public static Dinheiro zero(Moeda moeda) {
@@ -324,7 +337,7 @@ public abstract class Dinheiro {
      *
      * @param novoArredondamento nova política não nula
      * @return instância com a nova política
-     * @throws IllegalArgumentException se {@code novoArredondamento} for nulo
+     * @throws NullPointerException se {@code novoArredondamento} for nulo
      */
     public abstract Dinheiro comArredondamento(MetodoArredondamento novoArredondamento);
 
@@ -333,7 +346,8 @@ public abstract class Dinheiro {
      *
      * @param outro operando de mesma moeda
      * @return soma monetária
-     * @throws IllegalArgumentException se {@code outro} for nulo, de moeda divergente ou estourar precisão
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se {@code outro} for de moeda divergente ou o resultado estourar a precisão
      */
     public final Dinheiro somarMesmaMoeda(Dinheiro outro) {
         exigirMesmaMoeda(outro);
@@ -346,7 +360,8 @@ public abstract class Dinheiro {
      *
      * @param outro subtraendo de mesma moeda
      * @return diferença monetária
-     * @throws IllegalArgumentException se {@code outro} for nulo, de moeda divergente ou estourar precisão
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se {@code outro} for de moeda divergente ou o resultado estourar a precisão
      */
     public final Dinheiro subtrairMesmaMoeda(Dinheiro outro) {
         exigirMesmaMoeda(outro);
@@ -368,6 +383,7 @@ public abstract class Dinheiro {
      *
      * @param fator fator decimal não nulo
      * @return produto arredondado
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se o fator ou o resultado violar os limites
      */
     public abstract Dinheiro multiplicar(BigDecimal fator);
@@ -378,6 +394,7 @@ public abstract class Dinheiro {
      * @param fator fator decimal não nulo
      * @param novoArredondamento política a aplicar e reter
      * @return produto arredondado
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public abstract Dinheiro multiplicar(BigDecimal fator, MetodoArredondamento novoArredondamento);
@@ -397,7 +414,8 @@ public abstract class Dinheiro {
      * @param divisor divisor diferente de zero
      * @param novoArredondamento política a aplicar e reter
      * @return quociente arredondado
-     * @throws IllegalArgumentException se {@code divisor == 0} ou política nula/inválida
+     * @throws NullPointerException se {@code novoArredondamento} for nulo
+     * @throws IllegalArgumentException se {@code divisor == 0}
      */
     public abstract Dinheiro dividir(long divisor, MetodoArredondamento novoArredondamento);
 
@@ -406,7 +424,8 @@ public abstract class Dinheiro {
      *
      * @param outro valor de mesma moeda
      * @return inteiro negativo, zero ou positivo conforme este valor seja menor, igual ou maior
-     * @throws IllegalArgumentException se {@code outro} for nulo ou de moeda diferente
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se {@code outro} for de moeda diferente
      */
     public final int compararMesmaMoeda(Dinheiro outro) {
         exigirMesmaMoeda(outro);
@@ -414,39 +433,86 @@ public abstract class Dinheiro {
     }
 
     /**
-     * Divide o valor em {@code parcelas} cotas alocando eventuais unidades mínimas residuais nas primeiras parcelas.
+     * Divide o valor em {@code parcelas} cotas, creditando as unidades mínimas residuais pelo método dos maiores
+     * restos com desempate pela primeira parcela ({@link PoliticaResiduo#PRIMEIRAS_PARCELAS}).
      *
-     * @param parcelas quantidade de parcelas ({@code >= 1})
+     * @param parcelas quantidade de parcelas, de {@code 1} a {@code 10.000} (regra padrão)
      * @return lista imutável cuja soma é idêntica a este valor
-     * @throws IllegalArgumentException se {@code parcelas < 1}
+     * @throws IllegalArgumentException se {@code parcelas} estiver fora do limite permitido
      */
     public abstract List<? extends Dinheiro> ratear(int parcelas);
 
     /**
-     * Divide o valor em {@code parcelas} cotas segundo a {@link PoliticaResiduo} informada.
+     * Divide o valor em {@code parcelas} cotas segundo o {@link CriterioResiduo} informado, com a regra padrão
+     * de quantidade ({@link LimitesMonetarios#REGRA_ITENS_DISTRIBUICAO_PADRAO}).
      *
-     * @param parcelas quantidade de parcelas ({@code >= 1})
-     * @param politica regra de distribuição das unidades residuais
+     * @param parcelas quantidade de parcelas, de {@code 1} a {@code 10.000}
+     * @param criterio critério que escolhe quem recebe as unidades residuais
      * @return lista imutável cuja soma é idêntica a este valor
-     * @throws IllegalArgumentException se {@code parcelas < 1} ou {@code politica == null}
+     * @throws NullPointerException se {@code criterio} for nulo
+     * @throws IllegalArgumentException se {@code parcelas} estiver fora do limite permitido ou o critério
+     *     devolver uma escolha inválida
      */
-    public abstract List<? extends Dinheiro> ratear(int parcelas, PoliticaResiduo politica);
+    public abstract List<? extends Dinheiro> ratear(int parcelas, CriterioResiduo criterio);
 
     /**
-     * Aloca o valor proporcionalmente aos {@code pesos} pelo método exato dos maiores restos (Hamilton).
+     * Divide o valor em {@code parcelas} cotas com uma regra de quantidade do consumidor. A regra é avaliada com
+     * {@code parcelas}; depois dela, o núcleo impõe {@code 1..}{@link LimitesMonetarios#TETO_ABSOLUTO_ITENS}.
+     *
+     * @param parcelas quantidade de parcelas
+     * @param criterio critério que escolhe quem recebe as unidades residuais
+     * @param regraParcelas regra de quantidade de parcelas; a mensagem de rejeição é usada como está
+     * @return lista imutável cuja soma é idêntica a este valor
+     * @throws NullPointerException se {@code criterio} ou {@code regraParcelas} for nulo
+     * @throws IllegalArgumentException se a regra, o teto absoluto ou a validação do critério rejeitarem
+     */
+    public abstract List<? extends Dinheiro> ratear(
+            int parcelas, CriterioResiduo criterio, RegraDominio<Integer> regraParcelas);
+
+    /**
+     * Aloca o valor proporcionalmente aos {@code pesos} pelo método dos maiores restos (Hamilton), com desempate
+     * pela primeira posição.
      *
      * @param pesos lista não vazia de pesos {@code >= 0} com soma {@code > 0} (até 10.000 itens)
      * @return lista imutável cuja soma é idêntica a este valor
+     * @throws NullPointerException se {@code pesos} ou algum peso for nulo
      * @throws IllegalArgumentException se a lista ou qualquer peso for inválido
      */
     public abstract List<? extends Dinheiro> alocar(List<BigDecimal> pesos);
+
+    /**
+     * Aloca o valor proporcionalmente aos {@code pesos}; o {@link CriterioResiduo} escolhe quem recebe as
+     * unidades residuais entre os itens de resto positivo (peso zero nunca é creditado).
+     *
+     * @param pesos lista de pesos {@code >= 0} com soma {@code > 0}
+     * @param criterio critério de distribuição do resíduo
+     * @return lista imutável cuja soma é idêntica a este valor
+     * @throws NullPointerException se qualquer argumento de referência ou algum peso for nulo
+     * @throws IllegalArgumentException se a lista ou qualquer peso for inválido
+     */
+    public abstract List<? extends Dinheiro> alocar(List<BigDecimal> pesos, CriterioResiduo criterio);
+
+    /**
+     * Aloca o valor com uma regra de quantidade do consumidor, avaliada com {@code pesos.size()} antes de copiar
+     * a lista; depois dela, o núcleo impõe {@code 1..}{@link LimitesMonetarios#TETO_ABSOLUTO_ITENS}.
+     *
+     * @param pesos lista de pesos {@code >= 0} com soma {@code > 0}
+     * @param criterio critério de distribuição do resíduo
+     * @param regraPesos regra de quantidade de pesos; a mensagem de rejeição é usada como está
+     * @return lista imutável cuja soma é idêntica a este valor
+     * @throws NullPointerException se qualquer argumento de referência ou algum peso for nulo
+     * @throws IllegalArgumentException se a regra, o teto absoluto ou algum peso rejeitarem
+     */
+    public abstract List<? extends Dinheiro> alocar(
+            List<BigDecimal> pesos, CriterioResiduo criterio, RegraDominio<Integer> regraPesos);
 
     /**
      * Converte este valor usando {@code taxa} e preservando a política de arredondamento atual.
      *
      * @param taxa taxa de câmbio cuja moeda de origem coincide com {@link #getMoeda()}
      * @return valor convertido na moeda de destino
-     * @throws IllegalArgumentException se {@code taxa} for nula ou de origem incompatível
+     * @throws NullPointerException se {@code taxa} for nula
+     * @throws IllegalArgumentException se a moeda do valor divergir da origem da taxa
      */
     public final Dinheiro converter(TaxaCambio taxa) {
         return converter(taxa, arredondamento);
@@ -458,13 +524,54 @@ public abstract class Dinheiro {
      * @param taxa taxa de câmbio cuja moeda de origem coincide com {@link #getMoeda()}
      * @param novoArredondamento política a aplicar e reter
      * @return valor convertido na moeda de destino
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou origem incompatível
      */
     public final Dinheiro converter(TaxaCambio taxa, MetodoArredondamento novoArredondamento) {
-        if (taxa == null) {
-            throw new IllegalArgumentException("A taxa de câmbio não pode ser nula.");
-        }
+        Objects.requireNonNull(taxa, "A taxa de câmbio não pode ser nula.");
         return taxa.converter(this, novoArredondamento);
+    }
+
+    /**
+     * Converte este valor com {@code conversao} para a moeda {@code destino}, preservando a política de
+     * arredondamento atual.
+     *
+     * <p>Passe uma referência tipada: com o literal {@code null} no segundo argumento a chamada é ambígua
+     * entre esta sobrecarga e {@link #converter(TaxaCambio, MetodoArredondamento)}.
+     *
+     * @param conversao estratégia de conversão
+     * @param destino moeda de destino
+     * @return valor convertido, na moeda {@code destino}
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se a estratégia rejeitar o par ou devolver resultado nulo ou de outra moeda
+     */
+    public final Dinheiro converter(ConversaoMonetaria conversao, Moeda destino) {
+        return converter(conversao, destino, arredondamento);
+    }
+
+    /**
+     * Converte este valor com {@code conversao} para {@code destino}. O núcleo valida os argumentos, confere que o
+     * resultado é da moeda {@code destino} por {@code (código, casas)} e reaplica {@code novoArredondamento}.
+     *
+     * @param conversao estratégia de conversão
+     * @param destino moeda de destino
+     * @param novoArredondamento política a aplicar e reter
+     * @return valor convertido, na moeda {@code destino}
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se a estratégia rejeitar o par ou devolver resultado nulo ou de outra moeda
+     */
+    public final Dinheiro converter(ConversaoMonetaria conversao, Moeda destino, MetodoArredondamento novoArredondamento) {
+        Objects.requireNonNull(conversao, "A conversão monetária não pode ser nula.");
+        Objects.requireNonNull(destino, "A moeda de destino não pode ser nula.");
+        AritmeticaMonetaria.exigirArredondamento(novoArredondamento);
+        // Instantâneo antes da estratégia: uma Moeda mutável do consumidor não muda o alvo no meio da conversão.
+        MoedaPadrao alvo = ValidacaoMoeda.capturarSnapshot(destino);
+        Dinheiro convertido = conversao.converter(this, alvo, novoArredondamento);
+        if (convertido == null || !ValidacaoMoeda.mesmaMoeda(alvo, convertido.moeda)) {
+            throw new IllegalArgumentException(
+                    "A conversão devolveu um resultado nulo ou de moeda diferente da de destino.");
+        }
+        return convertido.comArredondamento(novoArredondamento);
     }
 
     static <T extends Dinheiro> List<T> mapearFatias(BigDecimal[] fatias, Function<BigDecimal, T> construtor) {
@@ -476,18 +583,17 @@ public abstract class Dinheiro {
     }
 
     final void exigirMesmaMoeda(Dinheiro outro) {
-        if (outro == null) {
-            throw new IllegalArgumentException("O operando monetário não pode ser nulo.");
-        }
-        if (!moeda.equals(outro.moeda)) {
-            throw new IllegalArgumentException(
-                    "Operação inválida entre moedas distintas: " + moeda + " e " + outro.moeda + ".");
+        Objects.requireNonNull(outro, "O operando monetário não pode ser nulo.");
+        if (!ValidacaoMoeda.mesmaMoeda(moeda, outro.moeda)) {
+            throw new IllegalArgumentException("Operação inválida entre moedas distintas.");
         }
     }
 
     /**
      * Compara igualdade contábil por {@code (moeda.codigo, moeda.casasDecimais, valor)}.
-     * Nota: {@link #getArredondamento()} não integra a igualdade contábil.
+     * Nota: {@link #getArredondamento()} não integra a igualdade contábil, nem o símbolo da moeda: dois
+     * valores de mesmo código e casas com símbolos diferentes são iguais, ainda que {@link #getMoeda()}
+     * devolva moedas distintas ({@code Moeda.equals} inclui o símbolo).
      */
     @Override
     public final boolean equals(Object outro) {
@@ -498,13 +604,13 @@ public abstract class Dinheiro {
             return false;
         }
         Dinheiro d = (Dinheiro) outro;
-        return moeda.equals(d.moeda) && valor.equals(d.valor);
+        return ValidacaoMoeda.mesmaMoeda(moeda, d.moeda) && valor.equals(d.valor);
     }
 
     /** {@inheritDoc} */
     @Override
     public final int hashCode() {
-        return Objects.hash(moeda, valor);
+        return 31 * ValidacaoMoeda.hashMoeda(moeda) + valor.hashCode();
     }
 
     abstract Dinheiro criarMesmoSubtipo(BigDecimal valorEscalado, MetodoArredondamento novoArredondamento);

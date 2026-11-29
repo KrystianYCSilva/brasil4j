@@ -3,6 +3,7 @@ package io.github.brasil4j.financas;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Quantia imutável em Euro ({@code EUR}, escala fixa {@code 2}).
@@ -23,6 +24,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      *
      * @param valor texto decimal canônico
      * @return quantia em Euro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se o texto for inválido
      */
     public static Euro de(String valor) {
@@ -35,6 +37,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      * @param valor texto decimal canônico
      * @param arredondamento política de arredondamento
      * @return quantia em Euro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Euro de(String valor, MetodoArredondamento arredondamento) {
@@ -47,6 +50,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      *
      * @param valor valor decimal
      * @return quantia em Euro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se o valor for inválido
      */
     public static Euro de(BigDecimal valor) {
@@ -59,6 +63,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      * @param valor valor decimal
      * @param arredondamento política de arredondamento
      * @return quantia em Euro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Euro de(BigDecimal valor, MetodoArredondamento arredondamento) {
@@ -71,6 +76,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      *
      * @param valor texto decimal sem casas excedentes
      * @return quantia em Euro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se inválido ou com mais de 2 casas decimais
      */
     public static Euro exato(String valor) {
@@ -83,6 +89,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      * @param valor texto decimal sem casas excedentes
      * @param arredondamento política retida
      * @return quantia em Euro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Euro exato(String valor, MetodoArredondamento arredondamento) {
@@ -96,6 +103,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      *
      * @param valor valor decimal sem casas excedentes
      * @return quantia em Euro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se inválido ou com escala superior a 2
      */
     public static Euro exato(BigDecimal valor) {
@@ -108,6 +116,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      * @param valor valor decimal sem casas excedentes
      * @param arredondamento política retida
      * @return quantia em Euro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     public static Euro exato(BigDecimal valor, MetodoArredondamento arredondamento) {
@@ -131,7 +140,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      * @param eurosInteiros valor inteiro em Euro
      * @param arredondamento política retida
      * @return quantia em Euro
-     * @throws IllegalArgumentException se {@code arredondamento} for nulo
+     * @throws NullPointerException se {@code arredondamento} for nulo
      */
     public static Euro deInteiro(long eurosInteiros, MetodoArredondamento arredondamento) {
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
@@ -154,7 +163,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      * @param centavos quantidade inteira de centavos
      * @param arredondamento política retida
      * @return quantia em Euro
-     * @throws IllegalArgumentException se {@code arredondamento} for nulo
+     * @throws NullPointerException se {@code arredondamento} for nulo
      */
     public static Euro deCentavos(long centavos, MetodoArredondamento arredondamento) {
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
@@ -176,12 +185,11 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      *
      * @param outro operando em Euro não nulo
      * @return soma em Euro
-     * @throws IllegalArgumentException se {@code outro} for nulo ou estourar precisão
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se o resultado estourar a precisão
      */
     public Euro somar(Euro outro) {
-        if (outro == null) {
-            throw new IllegalArgumentException("O operando em Euro não pode ser nulo.");
-        }
+        Objects.requireNonNull(outro, "O operando em Euro não pode ser nulo.");
         return new Euro(AritmeticaMonetaria.somarEscalado(valor, outro.valor, ESCALA), arredondamento);
     }
 
@@ -190,12 +198,11 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      *
      * @param outro subtraendo em Euro não nulo
      * @return diferença em Euro
-     * @throws IllegalArgumentException se {@code outro} for nulo ou estourar precisão
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se o resultado estourar a precisão
      */
     public Euro subtrair(Euro outro) {
-        if (outro == null) {
-            throw new IllegalArgumentException("O operando em Euro não pode ser nulo.");
-        }
+        Objects.requireNonNull(outro, "O operando em Euro não pode ser nulo.");
         return new Euro(AritmeticaMonetaria.subtrairEscalado(valor, outro.valor, ESCALA), arredondamento);
     }
 
@@ -249,14 +256,31 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
     }
 
     @Override
-    public List<Euro> ratear(int parcelas, PoliticaResiduo politica) {
-        BigDecimal[] fatias = AritmeticaMonetaria.ratearEscalado(valor, ESCALA, parcelas, politica);
+    public List<Euro> ratear(int parcelas, CriterioResiduo criterio) {
+        return ratear(parcelas, criterio, LimitesMonetarios.REGRA_ITENS_DISTRIBUICAO_PADRAO);
+    }
+
+    @Override
+    public List<Euro> ratear(int parcelas, CriterioResiduo criterio, RegraDominio<Integer> regraParcelas) {
+        BigDecimal[] fatias =
+                AritmeticaMonetaria.ratearEscalado(valor, ESCALA, parcelas, criterio, regraParcelas);
         return mapearFatias(fatias, f -> new Euro(f, arredondamento));
     }
 
     @Override
     public List<Euro> alocar(List<BigDecimal> pesos) {
-        BigDecimal[] fatias = AritmeticaMonetaria.alocarHamiltonEscalado(valor, ESCALA, pesos);
+        return alocar(pesos, PoliticaResiduo.PRIMEIRAS_PARCELAS);
+    }
+
+    @Override
+    public List<Euro> alocar(List<BigDecimal> pesos, CriterioResiduo criterio) {
+        return alocar(pesos, criterio, LimitesMonetarios.REGRA_ITENS_DISTRIBUICAO_PADRAO);
+    }
+
+    @Override
+    public List<Euro> alocar(List<BigDecimal> pesos, CriterioResiduo criterio, RegraDominio<Integer> regraPesos) {
+        BigDecimal[] fatias =
+                AritmeticaMonetaria.alocarHamiltonEscalado(valor, ESCALA, pesos, criterio, regraPesos);
         return mapearFatias(fatias, f -> new Euro(f, arredondamento));
     }
 
@@ -265,7 +289,8 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      *
      * @param taxa taxa do par {@code EUR/BRL}
      * @return valor convertido em Real
-     * @throws IllegalArgumentException se {@code taxa} for nula ou de outro par
+     * @throws NullPointerException se {@code taxa} for nula
+     * @throws IllegalArgumentException se {@code taxa} for de outro par
      */
     public Real paraReal(TaxaCambio taxa) {
         return paraReal(taxa, arredondamento);
@@ -277,6 +302,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      * @param taxa taxa do par {@code EUR/BRL}
      * @param novoArredondamento política a aplicar e reter
      * @return valor convertido em Real
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou de outro par
      */
     public Real paraReal(TaxaCambio taxa, MetodoArredondamento novoArredondamento) {
@@ -289,7 +315,8 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      *
      * @param taxa taxa do par {@code EUR/USD}
      * @return valor convertido em Dólar
-     * @throws IllegalArgumentException se {@code taxa} for nula ou de outro par
+     * @throws NullPointerException se {@code taxa} for nula
+     * @throws IllegalArgumentException se {@code taxa} for de outro par
      */
     public Dolar paraDolar(TaxaCambio taxa) {
         return paraDolar(taxa, arredondamento);
@@ -301,6 +328,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
      * @param taxa taxa do par {@code EUR/USD}
      * @param novoArredondamento política a aplicar e reter
      * @return valor convertido em Dólar
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou de outro par
      */
     public Dolar paraDolar(TaxaCambio taxa, MetodoArredondamento novoArredondamento) {
@@ -315,9 +343,7 @@ public final class Euro extends Dinheiro implements Comparable<Euro> {
 
     @Override
     public int compareTo(Euro outro) {
-        if (outro == null) {
-            throw new IllegalArgumentException("O operando em Euro não pode ser nulo.");
-        }
+        Objects.requireNonNull(outro, "O operando em Euro não pode ser nulo.");
         return valor.compareTo(outro.valor);
     }
 }

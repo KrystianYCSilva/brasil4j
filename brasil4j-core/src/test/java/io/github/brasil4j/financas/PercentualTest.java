@@ -61,8 +61,8 @@ class PercentualTest {
         BigDecimal fatorEscala41 = new BigDecimal("1E-41");
         assertThrows(IllegalArgumentException.class, () -> Percentual.deFator(fatorEscala41));
         assertThrows(IllegalArgumentException.class, () -> Percentual.de("17,5")); // vírgula rejeitada
-        assertThrows(IllegalArgumentException.class, () -> Percentual.de((String) null));
-        assertThrows(IllegalArgumentException.class, () -> Percentual.de((BigDecimal) null));
+        assertThrows(NullPointerException.class, () -> Percentual.de((String) null));
+        assertThrows(NullPointerException.class, () -> Percentual.de((BigDecimal) null));
 
         // Álgebra pura e sinais
         Percentual neg = p1.negar();
@@ -118,13 +118,13 @@ class PercentualTest {
                         return 1;
                     }
                 }));
-        assertThrows(IllegalArgumentException.class, () -> p1.aplicarSobre(null));
-        assertThrows(IllegalArgumentException.class, () -> p1.aplicarSobre(null, MetodoArredondamento.FINANCEIRO));
-        assertThrows(IllegalArgumentException.class, () -> p1.acrescentarEm(null));
-        assertThrows(IllegalArgumentException.class, () -> p1.descontarDe(null));
-        assertThrows(IllegalArgumentException.class, () -> p1.calcularBasePorDentro(null));
+        assertThrows(NullPointerException.class, () -> p1.aplicarSobre(null));
+        assertThrows(NullPointerException.class, () -> p1.aplicarSobre(null, MetodoArredondamento.FINANCEIRO));
+        assertThrows(NullPointerException.class, () -> p1.acrescentarEm(null));
+        assertThrows(NullPointerException.class, () -> p1.descontarDe(null));
+        assertThrows(NullPointerException.class, () -> p1.calcularBasePorDentro(null));
         assertThrows(
-                IllegalArgumentException.class,
+                NullPointerException.class,
                 () -> p1.calcularBasePorDentro(null, MetodoArredondamento.FINANCEIRO));
     }
 
@@ -137,7 +137,7 @@ class PercentualTest {
                 MetodoArredondamento.PARA_CIMA,
                 MetodoArredondamento.TETO,
                 MetodoArredondamento.PISO,
-                MetodoArredondamento.fromRoundingMode(RoundingMode.HALF_DOWN));
+                MetodoArredondamento.deModoJdk(RoundingMode.HALF_DOWN));
 
         // Caso crítico de paridade ABNT: R$ 0,01 com 50% (0.01 * 0.5 = 0.005 -> ABNT = 0.00; 0.01 * 1.5 = 0.015 -> 0.02!)
         Percentual cinquentaPorCento = Percentual.de(50L);
@@ -165,8 +165,8 @@ class PercentualTest {
         Euro e = dezPorCento.descontarDe(Euro.de("80.00"));
         assertEquals(Euro.de("72.00"), e);
 
-        QuantiaMonetaria kwd = dezPorCento.aplicarSobre(QuantiaMonetaria.de("1.250", Moeda.iso("KWD", 3)));
-        assertEquals(QuantiaMonetaria.de("0.125", Moeda.iso("KWD", 3)), kwd);
+        QuantiaMonetaria kwd = dezPorCento.aplicarSobre(QuantiaMonetaria.de("1.250", Moeda.deIso("KWD", 3)));
+        assertEquals(QuantiaMonetaria.de("0.125", Moeda.deIso("KWD", 3)), kwd);
 
         Dinheiro polimorfico = dezPorCento.aplicarSobre((Dinheiro) Real.de("30.00"));
         assertEquals(Real.de("3.00"), polimorfico);
@@ -198,7 +198,7 @@ class PercentualTest {
         List<MetodoArredondamento> seteModos = Arrays.asList(
                 MetodoArredondamento.ABNT_NBR_5891,
                 MetodoArredondamento.FINANCEIRO,
-                MetodoArredondamento.fromRoundingMode(RoundingMode.HALF_DOWN),
+                MetodoArredondamento.deModoJdk(RoundingMode.HALF_DOWN),
                 MetodoArredondamento.TRUNCAMENTO,
                 MetodoArredondamento.PARA_CIMA,
                 MetodoArredondamento.TETO,

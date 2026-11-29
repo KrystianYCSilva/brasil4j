@@ -2,6 +2,7 @@ package io.github.brasil4j.financas;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Objects;
 
 /**
  * Política determinística de arredondamento decimal para valores monetários.
@@ -12,12 +13,19 @@ import java.math.RoundingMode;
  * Em divisões terminantes, o núcleo entrega o quociente decimal exato; em divisões não
  * terminantes, entrega um valor intermediário com 34 casas adicionais além de {@code casasDecimais}
  * mais um dígito <i>sticky</i> assinado.
+ *
+ * <p><b>Restrição de política customizada:</b> o resultado final tem no máximo {@code 38} dígitos, a política
+ * é chamada uma vez por operação e deve ser determinística e sem estado mutável. Em divisão não terminante o
+ * valor recebido é o quociente truncado com {@code 34} casas extras além de {@code casasDecimais}, acrescido do
+ * dígito <i>sticky</i> que preserva o sinal e a não exatidão.
  */
 @FunctionalInterface
 public interface MetodoArredondamento {
     /**
-     * Arredondamento conforme a norma ABNT NBR 5891: empate exato em {@code 5} arredonda para
-     * o algarismo par mais próximo ({@link RoundingMode#HALF_EVEN} sobre decimais exatos).
+     * Desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14 em {@code docs/fontes.md}):
+     * empate exato em {@code 5} arredonda para o algarismo par mais próximo ({@link RoundingMode#HALF_EVEN}
+     * sobre decimais exatos). O identificador é mantido por compatibilidade de nomes e não certifica
+     * conformidade com a norma.
      */
     MetodoArredondamento ABNT_NBR_5891 = ModoArredondamentoPadrao.ABNT_NBR_5891;
 
@@ -42,7 +50,8 @@ public interface MetodoArredondamento {
      * @param valor instância padrão não nula de {@link BigDecimal}
      * @param casasDecimais quantidade de casas decimais alvo ({@code 0..18})
      * @return valor arredondado com {@code scale() == casasDecimais}
-     * @throws IllegalArgumentException se {@code valor} for nulo, subclasse não confiável, fora dos limites ou {@code casasDecimais} fora de {@code 0..18}
+     * @throws NullPointerException se {@code valor} for nulo
+     * @throws IllegalArgumentException se {@code valor} for subclasse não confiável ou estiver fora dos limites, ou se {@code casasDecimais} estiver fora de {@code 0..18}
      */
     BigDecimal arredondar(BigDecimal valor, int casasDecimais);
 
@@ -51,12 +60,11 @@ public interface MetodoArredondamento {
      *
      * @param modo modo do JDK não nulo e diferente de {@code UNNECESSARY}
      * @return política correspondente de arredondamento
-     * @throws IllegalArgumentException se {@code modo} for nulo ou {@code UNNECESSARY}
+     * @throws NullPointerException se {@code modo} for nulo
+     * @throws IllegalArgumentException se {@code modo} for {@code UNNECESSARY}
      */
-    static MetodoArredondamento fromRoundingMode(RoundingMode modo) {
-        if (modo == null) {
-            throw new IllegalArgumentException("O modo de arredondamento não pode ser nulo.");
-        }
+    static MetodoArredondamento deModoJdk(RoundingMode modo) {
+        Objects.requireNonNull(modo, "O modo de arredondamento não pode ser nulo.");
         switch (modo) {
             case HALF_EVEN:
                 return ABNT_NBR_5891;

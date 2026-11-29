@@ -53,9 +53,7 @@ public final class FormatadorPosicionalMonetario implements ApresentacaoMonetari
 
     @Override
     public String formatar(Dinheiro valor) {
-        if (valor == null) {
-            throw new IllegalArgumentException("O valor monetário não pode ser nulo.");
-        }
+        Objects.requireNonNull(valor, "O valor monetário não pode ser nulo.");
         if (valor.isNegativo()) {
             throw new IllegalArgumentException(
                     "Campos posicionais sem sinal não suportam valores monetários negativos.");
@@ -78,9 +76,9 @@ public final class FormatadorPosicionalMonetario implements ApresentacaoMonetari
 
     @Override
     public Dinheiro lerMoeda(String campo, Moeda moeda, MetodoArredondamento arredondamento) {
-        if (campo == null || campo.length() != largura) {
-            throw new IllegalArgumentException(
-                    "O campo posicional deve ser não nulo e possuir exatamente a largura configurada.");
+        Objects.requireNonNull(campo, "O campo posicional não pode ser nulo.");
+        if (campo.length() != largura) {
+            throw new IllegalArgumentException("O campo posicional deve possuir exatamente a largura configurada.");
         }
         MoedaPadrao m = ValidacaoMoeda.normalizarMoedaCanonica(moeda);
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
@@ -88,7 +86,7 @@ public final class FormatadorPosicionalMonetario implements ApresentacaoMonetari
         int primeiroNaoZero = -1;
         for (int i = 0; i < largura; i++) {
             char c = campo.charAt(i);
-            if (!FormatadorMonetario.ehDigitoAscii(c)) {
+            if (!AnalisadorMonetario.ehDigitoAscii(c)) {
                 throw new IllegalArgumentException("O campo posicional deve conter apenas dígitos ASCII (0..9).");
             }
             if (primeiroNaoZero < 0 && c != '0') {
@@ -101,7 +99,7 @@ public final class FormatadorPosicionalMonetario implements ApresentacaoMonetari
         }
 
         int significativos = largura - primeiroNaoZero;
-        if (significativos > AritmeticaMonetaria.PRECISAO_MAXIMA) {
+        if (significativos > LimitesMonetarios.PRECISAO_MAXIMA) {
             throw new IllegalArgumentException(
                     "O campo posicional excede a precisão máxima suportada (38 dígitos significativos).");
         }

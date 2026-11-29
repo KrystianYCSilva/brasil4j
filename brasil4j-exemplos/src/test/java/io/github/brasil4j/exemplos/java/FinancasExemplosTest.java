@@ -69,7 +69,7 @@ class FinancasExemplosTest {
     @DisplayName("Catálogo completo de políticas de arredondamento (positivos, negativos, RoundingMode e política customizada)")
     void exemploCatalogoCompletoDePoliticasDeArredondamento() {
         // 1. Empate exato (.xx5): ABNT NBR 5891 vai para o par; FINANCEIRO afasta de zero; HALF_DOWN aproxima de zero
-        MetodoArredondamento meioParaBaixo = MetodoArredondamento.fromRoundingMode(RoundingMode.HALF_DOWN);
+        MetodoArredondamento meioParaBaixo = MetodoArredondamento.deModoJdk(RoundingMode.HALF_DOWN);
         assertEquals(Real.de("10.24"), Real.de("10.245", MetodoArredondamento.ABNT_NBR_5891));
         assertEquals(Real.de("10.26"), Real.de("10.255", MetodoArredondamento.ABNT_NBR_5891));
         assertEquals(Real.de("10.25"), Real.de("10.2450001", MetodoArredondamento.ABNT_NBR_5891));
@@ -77,7 +77,7 @@ class FinancasExemplosTest {
         assertEquals(Real.de("10.24"), Real.de("10.245", meioParaBaixo));
         assertThrows(
                 IllegalArgumentException.class,
-                () -> MetodoArredondamento.fromRoundingMode(RoundingMode.UNNECESSARY));
+                () -> MetodoArredondamento.deModoJdk(RoundingMode.UNNECESSARY));
 
         // 2. Diferença entre TRUNCAMENTO/PARA_CIMA (simétricos em módulo) e PISO/TETO (direcionados na reta real) em negativos:
         assertEquals(Real.de("-10.24"), Real.de("-10.241", MetodoArredondamento.TRUNCAMENTO)); // aproxima de zero
@@ -158,21 +158,21 @@ class FinancasExemplosTest {
         assertEquals("R$", Moeda.BRL.getSimbolo());
         assertEquals("US$", Moeda.USD.getSimbolo());
         assertEquals("€", Moeda.EUR.getSimbolo());
-        assertTrue(Moeda.mesmaMoeda(Moeda.BRL, Moeda.of("BRL", 2, "R$")));
+        assertTrue(Moeda.mesmaMoeda(Moeda.BRL, Moeda.de("BRL", 2, "R$")));
         assertFalse(Moeda.mesmaMoeda(Moeda.BRL, Moeda.USD));
 
         // 2. Moedas ISO com 0 casas (JPY) e 3 casas decimais (KWD — Dinar Kuwaitiano em milésimos/fils):
-        Moeda iene = Moeda.iso("JPY", 0);
+        Moeda iene = Moeda.deIso("JPY", 0);
         QuantiaMonetaria reservaJpy = QuantiaMonetaria.deInteiro(2500L, iene);
         assertEquals("JPY 2500", reservaJpy.toString());
         assertEquals(2500L, reservaJpy.emUnidadesMinimas());
 
-        Moeda dinarKuwaitiano = Moeda.iso("KWD", 3);
+        Moeda dinarKuwaitiano = Moeda.deIso("KWD", 3);
         QuantiaMonetaria remessaKwd = QuantiaMonetaria.deUnidadesMinimas(1250L, dinarKuwaitiano); // 1.250 KWD
         assertEquals("KWD 1.250", remessaKwd.toString());
 
         // 3. Ponte determinística com java.util.Currency (casas explícitas independentes da versão da JDK):
-        Moeda libra = Moeda.fromJdkCurrency(Currency.getInstance("GBP"), 2);
+        Moeda libra = Moeda.deJdk(Currency.getInstance("GBP"), 2);
         QuantiaMonetaria servicoUk = QuantiaMonetaria.de("85.40", libra);
         assertEquals("GBP 85.40", servicoUk.toString());
 
@@ -274,7 +274,7 @@ class FinancasExemplosTest {
         assertEquals(
                 Arrays.asList(Euro.de("60.00"), Euro.de("40.00")),
                 Euro.de("100.00").alocar(Arrays.asList(new BigDecimal("3"), new BigDecimal("2"))));
-        Moeda kwd = Moeda.iso("KWD", 3);
+        Moeda kwd = Moeda.deIso("KWD", 3);
         assertEquals(
                 Arrays.asList(
                         QuantiaMonetaria.de("0.334", kwd),
@@ -318,7 +318,7 @@ class FinancasExemplosTest {
         assertEquals(licencaEur, licencaEmUsd.paraEuro(eurUsd));
 
         // 3. Consolidação contábil de carteira polimórfica (BRL + USD + EUR + GBP) em Real:
-        Moeda gbp = Moeda.iso("GBP", 2);
+        Moeda gbp = Moeda.deIso("GBP", 2);
         TaxaCambio gbpBrl = TaxaCambio.de(gbp, Moeda.BRL, "7.1200");
 
         List<Dinheiro> carteira = Arrays.asList(
