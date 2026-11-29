@@ -42,6 +42,35 @@
 
 **Veredito pré-código:** não há achado crítico. O único alto (C12) está resolvido no plano, e nenhuma pergunta continua aberta para o mantenedor. A análise segue para a revisão independente do plano.
 
+## 2.1 Revisão independente do plano (Codex, 2026-11-29)
+
+O Codex deu o veredito **REPROVA**. Cada ponto foi verificado no código e incorporado em `6907044`, sem rejeição integral. A tabela ponto a ponto está em `research.md`, na seção "Revisão independente do plano (Codex)".
+
+**Pontos aceitos:**
+- **Igualdade:** `TaxaCambio.de` e os `hashCode` de `Dinheiro`, `TaxaCambio` e `TabelaProgressiva` entram na D-18. Os testes de coleções usam moeda não canônica. Com isso, C12 foi reaberto e voltou a ser resolvido no plano (T054/T056).
+- **Nulos:** inventário completo. Argumento nulo lança NPE. Retorno nulo de callback do consumidor continua lançando IAE estática (FR-027), com helpers separados.
+- **`ConversaoMonetaria` (D-08):** a SAM agora recebe a moeda de destino. O núcleo valida os nulos, o resultado e a moeda de destino. A estratégia valida o par.
+- **`CriterioResiduo`:**
+  - só recebe itens elegíveis, com fração positiva, e cópias defensivas;
+  - cada item ganha no máximo uma unidade;
+  - `POR_FAIXA` ignora o critério;
+  - só `PoliticaResiduo` garante a regra dos maiores restos.
+- **Limites (D-19):**
+  - seis constantes INV;
+  - a faixa aberta fica fora do teto;
+  - a regra recebe a quantidade proposta;
+  - a rejeição não altera o `Builder`;
+  - o tamanho é validado antes de `toArray()`.
+- **Commits e ciclos:** RED antes de cada mudança de símbolo e de limite. Ficam quatro commits verdes atômicos: renomeação, `Optional`, enum e igualdade.
+- **Proveniência:**
+  - F-14 e `docs/descoberta/financeiro/recorte.md:25` param de chamar a NBR 5891 de oficial;
+  - F-08, F-09 e F-13 ficam amarradas a escopo, edição e evidência;
+  - F-24 passa a registrar a relação UF→DDD.
+- **Numeração:** a 015 fica com F-24, e a 013 vai para F-25/F-26 (T080).
+- **japicmp:** a T076 replica a baseline do `verify.yml` e compara os dois módulos.
+
+**Veredito pós-revisão:** sem achado crítico ou alto em aberto e sem pergunta pendente para o mantenedor. O mantenedor foi informado de D-08 e D-19. O plano está liberado para a implementação.
+
 ## 3. Cobertura
 
 Todos os requisitos FR-001 a FR-026 têm ao menos uma tarefa, e todos os critérios SC-001 a SC-006 têm tarefa de verificação. Toda tarefa de código tem um teste RED antes dela, e todo refactor tem um teste de caracterização antes dele.
