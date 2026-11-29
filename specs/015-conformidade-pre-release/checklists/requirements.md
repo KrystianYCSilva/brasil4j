@@ -26,5 +26,5 @@
 - [x] Contrato público exato e tabela de renomeações em `contracts/api.md`
 - [x] `RegraDominio<T>` definida para reutilização pela Spec 013
 - [x] Impacto em testes, exemplos, Kotlin e documentação listado em `tasks.md`
-- [ ] Confirmação do mantenedor sobre `Dinheiro.equals` por `(código, casas)` (`D-18`)
+- [x] Confirmação do mantenedor sobre `Dinheiro.equals` por `(código, casas)` (`D-18`), em 2026-11-29
 - [ ] Revisão independente por outro modelo registrada (T077)

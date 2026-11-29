@@ -175,4 +175,4 @@ Verificação do código atual (`6dd2aef`):
 
 ## Clarificações do mantenedor (2026-11-29)
 
-Q1 a Q4 foram respondidas e estão registradas em `spec.md` e `plan.md` (seção Clarifications). Pendência nova: confirmar `Dinheiro.equals` pela noção `(código, casas)` (`D-18`).
+Q1 a Q4 foram respondidas e estão registradas em `spec.md` e `plan.md` (seção Clarifications). `D-18` (`Dinheiro.equals` por `(código, casas)`) foi confirmada pelo mantenedor em 2026-11-29.

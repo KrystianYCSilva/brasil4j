@@ -125,7 +125,7 @@ Ver `research.md` R11. Ordem: caracterização (T005–T015) → contratos abstr
 - **Q2** `RegraDominio<T>` adota o contrato da Spec 013 sem alteração (`D-05`); é usada para o símbolo (`Moeda.de(código, casas, símbolo, RegraDominio<String>)`) e, por consistência com `Juros.REGRA_*_PADRAO`, para os limites de itens e de faixas (`RegraDominio<Integer>`, justificativa em `D-10`).
 - **Q3** `MoedaPadrao` compara código, casas e símbolo; a interface `Moeda` documenta que a igualdade é da implementação; a compatibilidade aritmética permanece por `(código, casas)` (`D-14`, `D-18`). Verificação do estado atual: `Dinheiro.exigirMesmaMoeda` usa `MoedaPadrao.equals` (`Dinheiro.java:482`), não `Moeda.mesmaMoeda` (`Moeda.java:100`, já por código e casas); logo mudar `equals` exige trocar os pontos listados em `D-18`.
 - **Q4** Classificação de limites aceita (`research.md` R6).
-- **A confirmar (nova)**: `Dinheiro.equals`/`hashCode` por `(código, casas)` e valor (`D-18`); recomendado para manter `equals` coerente com `compararMesmaMoeda`.
+- **Confirmado pelo mantenedor (2026-11-29)**: `Dinheiro.equals`/`hashCode` por `(código, casas)` e valor (`D-18`), coerente com `compararMesmaMoeda`; o símbolo é apresentação.
 
 ## Complexity Tracking
 
