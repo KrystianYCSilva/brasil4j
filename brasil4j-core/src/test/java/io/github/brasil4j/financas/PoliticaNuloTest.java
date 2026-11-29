@@ -86,7 +86,7 @@ class PoliticaNuloTest {
                         () -> REAL.alocar(Arrays.asList(BigDecimal.ONE, null)),
                         "O peso de alocação não pode ser nulo."),
                 caso("Dinheiro.converter(taxa)", () -> REAL.converter((TaxaCambio) null), "A taxa de câmbio não pode ser nula."),
-                caso("Dinheiro.converter(taxa, arredondamento)", () -> Dolar.de("1").converter(TAXA, null), MSG_ARREDONDAMENTO),
+                caso("Dinheiro.converter(taxa, arredondamento)", () -> Dolar.de("1").converter(TAXA, (MetodoArredondamento) null), MSG_ARREDONDAMENTO),
                 caso("Dinheiro.converter(null, arredondamento)", () -> REAL.converter((TaxaCambio) null, MetodoArredondamento.TRUNCAMENTO), "A taxa de câmbio não pode ser nula."));
     }
 
