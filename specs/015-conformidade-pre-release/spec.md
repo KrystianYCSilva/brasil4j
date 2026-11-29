@@ -2,7 +2,7 @@
 
 - **Identificador da spec** `015-conformidade-pre-release`
 - **Criada em** 2026-11-28
-- **Status** Especificada (aguardando análise e implementação)
+- **Status** Especificada, com decisões do mantenedor aplicadas (2026-11-29); aguardando análise e implementação
 - **Base** [Spec 008](../008-nucleo-monetario/spec.md), [Spec 011](../011-calculadora-percentual-faixas/spec.md), [Spec 012](../012-formatacao-extenso-monetario/spec.md), [Spec 014](../014-ctps-historica/spec.md), [Constituição v0.6.0](../../.specify/memory/constitution.md) e a auditoria de arquitetura e design anterior à tag `v0.3.0`.
 
 ## Contexto e decisões vinculantes do mantenedor
@@ -14,6 +14,15 @@ A auditoria encontrou lacunas de arquitetura e de design em `io.github.brasil4j.
 3. **Todo limite ou política é um padrão seguro substituível pelo consumidor** quando for política (`DQ-16`, `DQ-8`); invariantes de representação ficam fixas e documentadas como constantes públicas.
 4. **Determinismo JDK 8/21 não pode reduzir a personalização do consumidor**: a validação de símbolo passa a ser um repertório amplo, explícito e documentado como padrão, mais uma regra injetável.
 5. **Fora de escopo (0.4.0)**: base package-private genérica para `Real`/`Dolar`/`Euro`/`QuantiaMonetaria`, `tentarLer`/`*OrNull`, divisão de `Financas.kt`, `CodigoMunicipio.tryParse`.
+
+## Clarifications
+
+### Session 2026-11-29 (decisões vinculantes do mantenedor)
+
+- **Q1 · `ABNT_NBR_5891`** → mantém o identificador; o Javadoc passa a dizer "desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)"; sem renomeação.
+- **Q2 · `RegraDominio<T>`** → adota o contrato da Spec 013 sem alteração: `Optional<String> verificar(T)` (vazio = aceito; presente = mensagem estática que quem aplica lança como `IllegalArgumentException`), `de(Predicate, String)`, `aceitarTudo()` e `e(...)` (primeira rejeição vence). Usada para o símbolo da `Moeda` e para as políticas de itens e de faixas.
+- **Q3 · Igualdade de `Moeda`** → a igualdade padrão da biblioteca **inclui o símbolo** (`MoedaPadrao`: código, casas, símbolo). A interface `Moeda` documenta que a igualdade é definida pela implementação. A compatibilidade aritmética continua por `(código, casas)` (`Moeda.mesmaMoeda`), de modo que `"R$"` e `"BRL"` com o mesmo código e casas permanecem compatíveis em soma, subtração e comparação.
+- **Q4 · Limites** → classificação INV/DER/POL aceita como proposta (`research.md` R6).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -29,7 +38,7 @@ Como desenvolvedor que roda a mesma aplicação em JDK 8 e JDK 21, quero que con
 
 1. **Given** `Currency.getInstance("USD")` e `2` casas, **When** `Moeda.deJdk(...)` roda em JDK 8 e em JDK 21, **Then** devolve `Moeda.USD` (símbolo `"US$"`) nos dois; para `JPY/0` e `KWD/3` o símbolo é o código (`"JPY"`, `"KWD"`); o texto não depende de `Locale` nem de dados do JDK.
 2. **Given** símbolos `"R$"`, `"US$"`, `"€"`, `"₺"`, `"₿"`, `"元"`, `"kr."` e `"﷼"`, **When** validados pelo repertório padrão, **Then** são aceitos nos dois JDKs; **Given** controle (`U+0000`), formatação invisível (`U+200B`, `U+202E`, `U+FEFF`), separadores de linha (`U+2028`), substitutos isolados e ponto de código privado, **When** validados, **Then** `IllegalArgumentException` com mensagem estática nos dois JDKs.
-3. **Given** uma `RegraDominio<String>` do consumidor que aceita emoji, **When** `Moeda.de("XCN", 2, "🪙", regra)`, **Then** a moeda é criada e circula por `Dinheiro`, `FormatadorMonetario` e `ExtensoMonetario` como qualquer outra; **Given** símbolo vazio, com mais de `16` unidades UTF-16 ou com substituto isolado, **When** qualquer regra (padrão ou do consumidor) é usada, **Then** a invariante de representação rejeita antes da regra.
+3. **Given** uma `RegraDominio<String>` do consumidor que aceita emoji (por exemplo `RegraDominio.aceitarTudo()`), **When** `Moeda.de("XCN", 2, "🪙", regra)`, **Then** a moeda é criada e circula por `Dinheiro`, `FormatadorMonetario` e `ExtensoMonetario` como qualquer outra; **Given** símbolo vazio, com mais de `16` unidades UTF-16 ou com substituto isolado, **When** qualquer regra (padrão ou do consumidor) é usada, **Then** a invariante de representação rejeita antes da regra; **Given** uma regra que devolve `Optional.of("mensagem")`, **Then** `IllegalArgumentException` com exatamente essa mensagem.
 
 ---
 
@@ -80,7 +89,7 @@ Como consumidor com regra própria de câmbio, de resíduo de rateio ou com volu
 
 1. **Given** uma `ConversaoMonetaria` do consumidor (taxa com *spread* por lambda), **When** `real.converter(conversao)`, **Then** o resultado é validado (não nulo) e devolvido; `TaxaCambio` implementa a mesma interface e `real.converter(taxa)` continua válido.
 2. **Given** um `CriterioResiduo` do consumidor, **When** `real.ratear(3, criterio)`, `real.alocar(pesos, criterio)` ou `tabela.apurar(base, NO_TOTAL, arredondamento, criterio)`, **Then** a soma das partes é exatamente o total, e um critério que devolve índices repetidos, fora de faixa ou em quantidade errada falha com `IllegalArgumentException` estática; `PoliticaResiduo` implementa `CriterioResiduo` e reproduz bit a bit o comportamento atual.
-3. **Given** `ratear(20_000, criterio, 25_000)` e `TabelaProgressiva.emReais().maximoFaixas(1500)`, **When** executados, **Then** são aceitos; `ratear(10_001, criterio)` sem limite explícito falha como hoje; limites acima do teto absoluto documentado falham.
+3. **Given** `ratear(20_000, criterio, RegraDominio.de(n -> n <= 25_000, "Parcelas acima do limite do consumidor."))` e `TabelaProgressiva.emReais().regraFaixas(RegraDominio.de(n -> n <= 1_500, "Faixas acima do limite do consumidor."))`, **When** executados, **Then** são aceitos; `ratear(10_001, criterio)` sem regra explícita falha como hoje (`LimitesMonetarios.REGRA_ITENS_DISTRIBUICAO_PADRAO`); uma regra que aceite mais que o teto absoluto `1.000.000` ainda é rejeitada pelo núcleo; a mensagem da regra do consumidor é a da exceção.
 4. **Given** a classificação de limites do `research.md` (R6), **When** um limite é invariante de representação (precisão `38`, casas `0..18`, código `16`, símbolo `16`, `Percentual` escala `40`, largura posicional `64`, leitura `128`, texto decimal `64`, `MathContext` `90`, extenso `999` quatrilhões), **Then** existe constante pública em `LimitesMonetarios` com Javadoc e custo da mudança, e nenhum caminho do consumidor altera o valor.
 5. **Given** `AritmeticaMonetaria`, **When** inspecionada, **Then** a ramificação `instanceof ModoArredondamentoPadrao` ocorre uma vez para escalar e uma vez para dividir, e a restrição de política customizada (devolver `FLOOR` ou `CEILING` vizinho, escala exata, resultado até `38` dígitos) está no Javadoc de `MetodoArredondamento`.
 
@@ -94,7 +103,7 @@ Como mantenedor sob `TQ-3`/`DQ-9`, quero testes abstratos reutilizáveis para `M
 
 **Acceptance Scenarios**:
 
-1. **Given** `MoedaContractTest`, **When** estendido por `MoedaPadraoContractTest` e `MoedaConsumidorContractTest`, **Then** verifica código, casas, símbolo, igualdade por `(codigo, casasDecimais)` entre implementações (simetria, transitividade, `hashCode`), `toString` e imutabilidade do instantâneo capturado por `Dinheiro`.
+1. **Given** `MoedaContractTest`, **When** estendido por `MoedaPadraoContractTest` e `MoedaConsumidorContractTest`, **Then** verifica código, casas, símbolo, a igualdade da própria implementação (reflexiva, simétrica, `hashCode` consistente; a biblioteca compara código, casas e símbolo; o consumidor pode definir outra noção), a compatibilidade aritmética por `(codigo, casasDecimais)` via `Moeda.mesmaMoeda` (símbolos diferentes com mesmo código e casas são compatíveis; casas diferentes não) e a captura do instantâneo por `Dinheiro` (soma entre `"R$"` e `"BRL"` do mesmo código e casas funciona).
 2. **Given** `MetodoArredondamentoContractTest`, **When** estendido pela biblioteca (`ABNT_NBR_5891`, `FINANCEIRO`, ...) e por uma política de consumidor, **Then** verifica escala igual a `casasDecimais`, vizinho `FLOOR`/`CEILING`, zero normalizado, determinismo e rejeição de `null`.
 3. **Given** `ConversaoMonetariaContractTest`, **When** estendido por `TaxaCambio` e por um consumidor, **Then** verifica moeda e escala do resultado, rejeição de `null` (`NullPointerException`) e de moeda de origem divergente.
 
@@ -108,7 +117,7 @@ Como mantenedor responsável por `V.2` e `V.5`, quero que o Javadoc e `docs/font
 
 **Acceptance Scenarios**:
 
-1. **Given** `MetodoArredondamento.ABNT_NBR_5891`, **When** lido o Javadoc, **Then** descreve "convenção técnica de desempate para o par, compatível com a NBR 5891; citação de seção pendente (F-14)" e não afirma conformidade com a norma.
+1. **Given** `MetodoArredondamento.ABNT_NBR_5891`, **When** lido o Javadoc, **Then** diz "desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)", sem afirmar certificação de conformidade nem chamar a regra de oficial; o identificador não muda.
 2. **Given** `Moeda.deIso`, **When** lido o Javadoc, **Then** diz "formato ISO 4217" (três letras ASCII maiúsculas) e não "validada"; `F-13` registra edição/emenda e escopo (formato e casas dos vetores).
 3. **Given** `docs/fontes.md`, **When** lido, **Then** `F-08` e `F-09` cobrem só IBGE (códigos, nomes, siglas, capitais, BC250 2023, com edição e escopo) e os DDDs ficam em ficha própria `F-24` sem alegação normativa, com o escopo "relação UF→DDD, não partição" (o `61` consta em GO e DF).
 4. **Given** `specs/008-nucleo-monetario/plan.md`, **When** lido, **Then** contém o adendo retroativo do Design Quality Gate com achados e a Spec que os fecha.
@@ -136,10 +145,12 @@ Como consumidor de `geografia`, quero obter uma `Uf` pela sigla exata sem duplic
 - Regra de símbolo que aceita espaço nas bordas: `FormatadorMonetario` continua rejeitando bordas ambíguas (`exigirSimboloSemEspacoAmbiguo`), pois é invariante de apresentação.
 - `ConversaoMonetaria` que devolve `null`, moeda diferente da esperada ou valor com mais de `38` dígitos: `IllegalArgumentException` estática (o núcleo não confia no consumidor).
 - `CriterioResiduo` chamado com `unidades == 0`: o núcleo nem o invoca.
-- `ratear` com `maximoParcelas` abaixo de `1` ou acima do teto absoluto: `IllegalArgumentException`.
+- `ratear` com quantidade fora da regra de itens (padrão ou do consumidor) ou acima do teto absoluto `1.000.000`: `IllegalArgumentException` (mensagem da regra ou estática do teto).
 - `Moeda` de consumidor com `getCodigo()` inválido: `Dinheiro` rejeita na captura do instantâneo; `Moeda.mesmaMoeda` devolve `false`.
 - `FormatoNegativoMonetario.REJEITADO` com `ExibicaoSimboloMonetario` diferente de `NENHUM`: permitido (`"R$ 1.234,56"` sem sinal); a combinação com `SINAL_APOS_O_SIMBOLO` deixa de existir porque o valor do enum é único.
 - Kotlin chamado com `null` por Java: `NullPointerException` do núcleo (intrínsecos do Kotlin geram `NullPointerException` em parâmetros não nulos em API pública).
+- Duas `QuantiaMonetaria` com o mesmo código e casas e símbolos diferentes: somam e comparam; `Dinheiro.equals` é verdadeiro para o mesmo valor (noção `(código, casas)`), embora as `Moeda` sejam diferentes por `equals`.
+- `Dinheiro.de("1", Moeda.de("BRL", 2, "X"))` normaliza para o `Real` canônico (símbolo `"R$"`); o símbolo personalizado só sobrevive em moedas não canônicas.
 
 ## Requirements *(mandatory)*
 
@@ -147,8 +158,8 @@ Como consumidor de `geografia`, quero obter uma `Uf` pela sigla exata sem duplic
 
 - **FR-001** `Moeda.deJdk(Currency, int)` MUST derivar o símbolo sem consultar dados de locale do JDK: a constante canônica para `BRL/2`, `USD/2`, `EUR/2` e o código nos demais casos; MUST lançar `NullPointerException` para `currency` nulo.
 - **FR-002** O repertório padrão de símbolo MUST ser uma lista explícita de pontos de código (`data-model.md`, M2), documentada no Javadoc, sem `Character.getType`, e produzir o mesmo resultado em JDK 8 e 21.
-- **FR-003** `RegraDominio<T>` MUST ser definida em `io.github.brasil4j.financas` como contrato público funcional (`boolean aceita(T)`, `e`, `aceitaTudo`, `de(Predicate)`), sem dependência de outro pacote, e MUST ser o contrato reutilizado pela Spec 013.
-- **FR-004** `Moeda.de(String, int, String, RegraDominio<String>)` MUST aplicar primeiro as invariantes de representação (comprimento `1..16`, UTF-16 bem formado) e depois a regra; a regra injetada substitui apenas o repertório padrão.
+- **FR-003** `RegraDominio<T>` MUST ser definida em `io.github.brasil4j.financas` com o contrato idêntico ao da Spec 013: `Optional<String> verificar(T valor)` (vazio = aceito; presente = mensagem estática lançada por quem aplica a regra como `IllegalArgumentException`), `static de(Predicate<? super T>, String)`, `static aceitarTudo()` e `default e(RegraDominio<? super T>)` (primeira rejeição vence); argumentos nulos MUST gerar `NullPointerException` com mensagem estática; sem dependência de outro pacote; a Spec 013 MUST construir sobre ela sem alteração.
+- **FR-004** `Moeda.de(String, int, String, RegraDominio<String>)` MUST aplicar primeiro as invariantes de representação (comprimento `1..16`, UTF-16 bem formado) e depois a regra; a regra injetada substitui apenas o repertório padrão (`LimitesMonetarios.REGRA_SIMBOLO_PADRAO`, componível por `e`); uma rejeição vira `IllegalArgumentException` com a mensagem devolvida pela regra; exceções lançadas pela regra propagam.
 - **FR-005** Nenhuma mensagem de exceção de `financas` MUST conter código de moeda, símbolo, valor, texto de entrada ou inteiro do chamador; os pontos listados em `research.md` (R2) MUST passar a mensagens estáticas.
 - **FR-006** Todo parâmetro de referência de método público de `financas` MUST ser rejeitado com `NullPointerException` (`Objects.requireNonNull(x, "mensagem estática")`), exceto `Moeda.mesmaMoeda` e `equals`; elementos nulos dentro de `List<BigDecimal>` MUST gerar `NullPointerException`.
 - **FR-007** Argumentos inválidos não nulos MUST continuar a lançar `IllegalArgumentException`; configuração inválida de builder MUST continuar a lançar `IllegalStateException` onde já ocorre.
@@ -160,11 +171,12 @@ Como consumidor de `geografia`, quero obter uma `Uf` pela sigla exata sem duplic
 - **FR-013** `ConversaoMonetaria` MUST ser interface funcional pública (`Dinheiro converter(Dinheiro valor, MetodoArredondamento arredondamento)`); `TaxaCambio` MUST implementá-la; `Dinheiro.converter(ConversaoMonetaria)` e `converter(ConversaoMonetaria, MetodoArredondamento)` MUST substituir os parâmetros `TaxaCambio`; o resultado MUST ser verificado (não nulo, `38` dígitos).
 - **FR-014** `CriterioResiduo` MUST ser interface funcional pública que escolhe, entre restos não negativos, quais índices recebem uma unidade mínima adicional; `PoliticaResiduo` MUST implementá-la; `ratear`, `alocar` e `TabelaProgressiva.apurar` (modo `NO_TOTAL`) MUST aceitá-la; o núcleo MUST validar o resultado do consumidor.
 - **FR-015** `ModoApuracaoProgressiva` MUST permanecer enum fechado (decisão `D-06`, justificativa em `plan.md`).
-- **FR-016** `LimitesMonetarios` MUST expor como constantes públicas as invariantes de representação classificadas em `research.md` (R6); as políticas (`maximoParcelas` de `ratear`/`alocar`, `maximoFaixas` do `Builder` e o repertório de símbolo) MUST ter padrão seguro e ponto de substituição.
+- **FR-016** `LimitesMonetarios` MUST expor como constantes públicas as invariantes de representação classificadas em `research.md` (R6); as políticas MUST ser `RegraDominio` padrão substituível: repertório de símbolo (`REGRA_SIMBOLO_PADRAO`), itens de `ratear`/`alocar` (`REGRA_ITENS_DISTRIBUICAO_PADRAO`, `1..10.000`, sobrecarga com `RegraDominio<Integer>`) e faixas (`REGRA_FAIXAS_PADRAO`, `1..999`, `Builder.regraFaixas`); o núcleo MUST impor o teto absoluto `TETO_ABSOLUTO_ITENS = 1.000.000` depois de qualquer regra.
 - **FR-017** `AritmeticaMonetaria` MUST ter uma única ramificação de despacho de arredondamento para escalar e uma para dividir; o Javadoc de `MetodoArredondamento` MUST documentar a restrição de política customizada.
 - **FR-018** `MoedaContractTest`, `MetodoArredondamentoContractTest`, `ConversaoMonetariaContractTest` e `CriterioResiduoContractTest` MUST existir como classes abstratas com subclasses da biblioteca e de consumidor.
-- **FR-019** `Moeda` MUST documentar o contrato de igualdade: por `(getCodigo(), getCasasDecimais())`, ignorando símbolo, entre quaisquer implementações; `MoedaPadrao` MUST honrá-lo.
-- **FR-020** O Javadoc de `MetodoArredondamento.ABNT_NBR_5891`, de `Moeda` e a ficha `F-13`/`F-14` MUST ser reescritos conforme US6; `F-08`/`F-09` MUST ser separadas de DDD (`F-24`).
+- **FR-019** `Moeda` MUST documentar que a igualdade é definida pela implementação e que as implementações da biblioteca comparam `(código, casas, símbolo)`; `MoedaPadrao.equals`/`hashCode` MUST incluir o símbolo.
+- **FR-026** A compatibilidade aritmética (soma, subtração, comparação, conversão, bases de tabela e limites de faixa) MUST usar `(código, casas)` e MUST NOT depender de `Moeda.equals`; `Dinheiro`, `TaxaCambio` e `TabelaProgressiva` MUST comparar moedas por essa noção (`ValidacaoMoeda.mesmaMoeda`), inclusive em `equals`/`hashCode`; `Moeda.mesmaMoeda` permanece pública e devolve `false` para nulo.
+- **FR-020** O Javadoc de `MetodoArredondamento.ABNT_NBR_5891` ("desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)"), de `Moeda` e a ficha `F-13`/`F-14` MUST ser reescritos conforme US6; `F-08`/`F-09` MUST ser separadas de DDD (`F-24`).
 - **FR-021** `specs/008-nucleo-monetario/plan.md` MUST receber o adendo retroativo do Design Quality Gate.
 - **FR-022** `Uf.fromSigla(String)` MUST ser público, exato, `Optional`, aceitando `null` como ausência (política de `geografia`, igual a `fromName`/`fromIbgeCode`).
 - **FR-023** `CtpsProfile` MUST usar `Uf.fromSigla` e remover `UFS_BY_SIGLA`, preservando `Status`, campos afetados e mensagens.
@@ -174,12 +186,12 @@ Como consumidor de `geografia`, quero obter uma `Uf` pela sigla exata sem duplic
 ### API Consumers and Extensibility
 
 - **Who consumes it**: consumidores Java 8+ e Kotlin de `financas` (fiscal, folha, contabilidade, integrações CNAB/SPED) e de `geografia`.
-- **Extension point**: `ConversaoMonetaria` (câmbio), `CriterioResiduo` (rateio, alocação, reconciliação de faixas), `MetodoArredondamento` (já existente), `RegraDominio<String>` (símbolo; base da Spec 013), `ApresentacaoMonetaria`/`LeitorMonetario` (Spec 012) e `VocabularioMoedaExtenso`.
+- **Extension point**: `ConversaoMonetaria` (câmbio), `CriterioResiduo` (rateio, alocação, reconciliação de faixas), `MetodoArredondamento` (já existente), `RegraDominio` (símbolo, itens e faixas; base da Spec 013), `ApresentacaoMonetaria`/`LeitorMonetario` (Spec 012) e `VocabularioMoedaExtenso`.
 - **Compatibility**: `financas` sofre mudanças incompatíveis permitidas porque nunca foi publicado (`JA-9` vale para tipos publicados); `geografia` é puramente aditivo (`JA-10`); o `CHANGELOG.md` registra a nova superfície como adição da `v0.3.0`.
 
 ### Key Entities
 
-- **`RegraDominio<T>`**: regra de aceitação injetável, sem diagnóstico com dados do chamador.
+- **`RegraDominio<T>`**: regra injetável com mensagem de rejeição estática (contrato da Spec 013), usada para símbolo, itens e faixas.
 - **`ConversaoMonetaria`**: papel "converter `Dinheiro` entre moedas"; `TaxaCambio` é a implementação padrão.
 - **`CriterioResiduo`**: papel "decidir quem recebe as unidades mínimas restantes"; `PoliticaResiduo` são os critérios padrão.
 - **`LimitesMonetarios`**: constantes públicas das invariantes de representação.

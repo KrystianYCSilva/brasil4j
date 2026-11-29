@@ -24,11 +24,11 @@ Mantidos sem mudança por já seguirem a convenção: `Moeda.mesmaMoeda`, `Dinhe
 
 ```java
 @FunctionalInterface
-public interface RegraDominio<T> {
-    boolean aceita(T valor);                                       // valor nunca nulo; sem lançar por conteúdo
-    default RegraDominio<T> e(RegraDominio<? super T> outra);      // NPE se outra nula; curto-circuito
-    static <T> RegraDominio<T> aceitaTudo();                       // singleton
-    static <T> RegraDominio<T> de(Predicate<? super T> condicao);  // NPE se nulo
+public interface RegraDominio<T> {                                  // contrato idêntico ao da Spec 013, seção 1
+    Optional<String> verificar(T valor);                            // vazio = aceito; presente = mensagem estática (quem aplica lança IAE)
+    static <T> RegraDominio<T> de(Predicate<? super T> condicao, String mensagemRejeicao); // NPE: "A condição da regra não pode ser nula." / "A mensagem de rejeição não pode ser nula."
+    static <T> RegraDominio<T> aceitarTudo();                       // singleton
+    default RegraDominio<T> e(RegraDominio<? super T> proxima);     // primeira rejeição vence; NPE: "A regra seguinte não pode ser nula."
 }
 
 @FunctionalInterface
@@ -50,8 +50,9 @@ public final class LimitesMonetarios {                              // construto
     public static final int TAMANHO_MAXIMO_SIMBOLO = 16;
     public static final int ESCALA_MAXIMA_PERCENTUAL = 40;
     public static final int TETO_ABSOLUTO_ITENS = 1_000_000;
-    public static final int MAXIMO_PADRAO_ITENS_DISTRIBUICAO = 10_000;
-    public static final int MAXIMO_PADRAO_FAIXAS = 999;
+    public static final RegraDominio<String> REGRA_SIMBOLO_PADRAO;             // repertório explícito (data-model M2)
+    public static final RegraDominio<Integer> REGRA_ITENS_DISTRIBUICAO_PADRAO; // 1..10.000
+    public static final RegraDominio<Integer> REGRA_FAIXAS_PADRAO;             // 1..999
 }
 ```
 
@@ -81,7 +82,7 @@ static boolean mesmaMoeda(Moeda a, Moeda b);                            // nulo 
 
 Mensagens (todas estáticas): código inválido (`"O código da moeda deve conter entre 1 e 16 caracteres ASCII visíveis sem espaços."`, mantida), símbolo (`"O símbolo da moeda deve conter entre 1 e 16 caracteres."`, mantida), símbolo fora do repertório (`"O símbolo da moeda contém caractere fora do repertório permitido."`, nova; substitui as duas mensagens de controle/formatação), substituto isolado (mantida).
 
-Contrato de igualdade documentado em `Moeda`: `equals`/`hashCode` por `(getCodigo(), getCasasDecimais())`, ignorando o símbolo e a classe concreta.
+Igualdade documentada em `Moeda`: definida pela implementação; as implementações da biblioteca (`MoedaPadrao`) comparam `(código, casas, símbolo)` em `equals`/`hashCode`; `toString` é o código. A compatibilidade aritmética usa `Moeda.mesmaMoeda` / `ValidacaoMoeda.mesmaMoeda` por `(código, casas)` (símbolo ignorado), em `Dinheiro`, `TaxaCambio` e `TabelaProgressiva`, incluindo `equals`/`hashCode` desses tipos (D-18).
 
 ## 4. Conversão, rateio, alocação e apuração
 
@@ -91,13 +92,13 @@ public final Dinheiro converter(ConversaoMonetaria conversao);                  
 public final Dinheiro converter(ConversaoMonetaria conversao, MetodoArredondamento novo);       // NPE se nulos; IAE se retorno inválido
 public abstract List<? extends Dinheiro> ratear(int parcelas);                                  // PRIMEIRAS_PARCELAS
 public abstract List<? extends Dinheiro> ratear(int parcelas, CriterioResiduo criterio);
-public abstract List<? extends Dinheiro> ratear(int parcelas, CriterioResiduo criterio, int maximoParcelas);
+public abstract List<? extends Dinheiro> ratear(int parcelas, CriterioResiduo criterio, RegraDominio<Integer> regraParcelas);
 public abstract List<? extends Dinheiro> alocar(List<BigDecimal> pesos);                        // PRIMEIRAS_PARCELAS
 public abstract List<? extends Dinheiro> alocar(List<BigDecimal> pesos, CriterioResiduo criterio);
-public abstract List<? extends Dinheiro> alocar(List<BigDecimal> pesos, CriterioResiduo criterio, int maximoPesos);
+public abstract List<? extends Dinheiro> alocar(List<BigDecimal> pesos, CriterioResiduo criterio, RegraDominio<Integer> regraPesos);
 ```
 
-Subclasses (`Real`, `Dolar`, `Euro`, `QuantiaMonetaria`) sobrescrevem com retorno covariante (`List<Real>` etc.), como hoje. `maximoParcelas`/`maximoPesos` em `1..LimitesMonetarios.TETO_ABSOLUTO_ITENS`, senão IAE; `parcelas` ou `pesos.size()` acima do máximo, IAE (mensagem estática, sem números). Lista de pesos com elemento nulo: NPE.
+Subclasses (`Real`, `Dolar`, `Euro`, `QuantiaMonetaria`) sobrescrevem com retorno covariante (`List<Real>` etc.), como hoje. A regra é avaliada com `parcelas` (ou `pesos.size()`); rejeição vira `IAE` com a mensagem da regra; depois da regra o núcleo impõe `1..LimitesMonetarios.TETO_ABSOLUTO_ITENS` (`IAE` estática `"A quantidade de itens excede o teto absoluto permitido."`). Sem regra explícita vale `REGRA_ITENS_DISTRIBUICAO_PADRAO` (mensagem estática `"A quantidade de itens da distribuição está fora do limite permitido."`). Lista de pesos com elemento nulo: NPE; `regraParcelas`/`regraPesos` nula: NPE.
 
 ```java
 // TabelaProgressiva<T>
@@ -109,7 +110,7 @@ public ApuracaoProgressiva<T> apurar(T base, ModoApuracaoProgressiva modo,
                                      MetodoArredondamento arredondamento,
                                      CriterioResiduo reconciliacao);                 // nova
 // TabelaProgressiva.Builder<T>
-public Builder<T> maximoFaixas(int maximo);   // nova; 1..TETO_ABSOLUTO_ITENS; ISE se já houver faixa ou builder selado
+public Builder<T> regraFaixas(RegraDominio<Integer> regra);   // nova; padrão REGRA_FAIXAS_PADRAO; NPE se nula; ISE se já houver faixa ou builder selado
 ```
 
 `ModoApuracaoProgressiva` permanece `enum { NO_TOTAL, POR_FAIXA }` (`D-06`).
@@ -132,7 +133,7 @@ Mensagens estáticas novas (substituem as que ecoavam dados):
 | `QuantiaMonetaria.exigirMoedaNaoReservada` | `"Use Real, Dolar, Euro ou Dinheiro.de para moedas dedicadas (BRL/2)."` | `"Use Real, Dolar, Euro ou Dinheiro.de para moedas dedicadas."` |
 | `ApuracaoProgressiva.getAliquotaEfetiva` | `"A quantidade de casas percentuais deve estar entre 0 e 18: 19"` | `"A quantidade de casas percentuais deve estar entre 0 e 18."` |
 
-Mensagens que citam o **limite fixo** da biblioteca (`"... entre 1 e 10.000."`, `"... no máximo 999 faixas ..."`, `"... entre 0 e 18."`) não ecoam dado do chamador, mas passam a ser genéricas quando o limite é injetável: `"A quantidade de parcelas excede o máximo permitido."`, `"A tabela progressiva excede o máximo de faixas permitido."`.
+Mensagens que citam o **limite fixo** da biblioteca (`"... entre 1 e 10.000."`, `"... no máximo 999 faixas ..."`) não ecoam dado do chamador, mas passam a ser genéricas porque o limite é uma `RegraDominio` substituível: `"A quantidade de itens da distribuição está fora do limite permitido."` e `"A quantidade de faixas da tabela progressiva está fora do limite permitido."`; a mensagem da regra do consumidor é usada como está.
 
 ## 6. Apresentação e leitura
 
@@ -162,7 +163,7 @@ public boolean temSubunidade();                       // mantido (açúcar para 
 ## 8. `MetodoArredondamento`
 
 ```java
-MetodoArredondamento ABNT_NBR_5891;   // Javadoc: convenção técnica de desempate para o par; citação pendente (F-14)
+MetodoArredondamento ABNT_NBR_5891;   // identificador mantido; Javadoc: "desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)"
 static MetodoArredondamento deModoJdk(RoundingMode modo);    // NPE se nulo; IAE para UNNECESSARY
 BigDecimal arredondar(BigDecimal valor, int casasDecimais);  // Javadoc ganha "Restrição de política customizada" (research R5)
 ```
@@ -207,6 +208,7 @@ public static Optional<Uf> fromSigla(String sigla);   // exato; nulo -> Optional
 | Classe | Binária | Fonte | Comportamento |
 | --- | --- | --- | --- |
 | `financas` (todo) | n/a (ausente em `v0.2.0`) | n/a | muda: nulos, mensagens, nomes, símbolo |
+| `Dinheiro`/`TaxaCambio`/`TabelaProgressiva` `equals` | n/a | n/a | por `(código, casas)` e valor (D-18); `Moeda.equals` inclui símbolo |
 | `Uf.fromSigla` | compatível (`METHOD_ADDED_TO_PUBLIC_CLASS`) | compatível | novo |
 | `CtpsProfile` | compatível (campo privado) | compatível | idêntico |
 | Demais `geografia`/`identidade`/`verificacao`/`mascara` | inalterados | inalterados | inalterado |

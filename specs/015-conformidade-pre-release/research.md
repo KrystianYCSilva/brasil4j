@@ -85,7 +85,7 @@ Critério: **INV** = invariante de representação (fixa, constante pública em 
 | Casas decimais | `ValidacaoMoeda.java:10` (`18`), `:116` | **INV** | `0..18`: `10^18` cabe em `long` para `emUnidadesMinimas` | Mudar altera `Dinheiro.emUnidadesMinimas`; fixo |
 | Tamanho do código | `ValidacaoMoeda.java:9` (`16`), `:120` | **INV** | ASCII visível, aparece em moldura de leitura | Fixo |
 | Tamanho do símbolo | `ValidacaoMoeda.java:9,140` | **INV** | `1..16` unidades UTF-16 | Fixo; o **conteúdo** é POL |
-| Repertório do símbolo | `ValidacaoMoeda.java:139-163` | **POL** | lista explícita ampla (M2) | `RegraDominio<String>` em `Moeda.de(..., regra)` |
+| Repertório do símbolo | `ValidacaoMoeda.java:139-163` | **POL** | lista explícita ampla (M2) | `RegraDominio<String>` em `Moeda.de(..., regra)`; padrão `LimitesMonetarios.REGRA_SIMBOLO_PADRAO` |
 | Nome em extenso | `VocabularioMoedaExtenso.java:10` (`48`), `:107` | **INV** | maior nome de moeda usual `< 40`; texto cru entra na saída | Fixo |
 | Texto decimal | `AritmeticaMonetaria.java:14,68` (`64`) | **DER** | `38` dígitos + sinal + ponto `= 40 <= 64` | Fixo |
 | Escala e precisão decimal | `:16-17` (`-18..38`), `:107-110` | **DER** | de `38` e `18` | Fixo |
@@ -95,14 +95,14 @@ Critério: **INV** = invariante de representação (fixa, constante pública em 
 | Leitura | `FormatadorMonetario.java:15` (`128`) | **DER** | máx. legítimo `~86` = moldura (`2 x 16 + 3`) + `38` dígitos + `12` milhares + `1` decimal | Fixo |
 | Largura posicional | `FormatadorPosicionalMonetario.java:22-23` (`1..64`), `:39-41` | **DER** | `>= 38` dígitos; o consumidor já escolhe a largura | Fixo |
 | Extenso | `ExtensoMonetario.java:27` (`10^18` exclusivo) | **INV** | tabela de classes até quatrilhão (`:59-66`) | Fixo; vocabulário já injetável |
-| Itens de `ratear`/`alocar` | `AritmeticaMonetaria.java:18` (`10_000`), `:368,399` | **POL** | `10_000` protege memória e tempo (`O(n log n)`) | **Injetar**: sobrecargas com `maximoItens` e teto absoluto `LimitesMonetarios.TETO_ABSOLUTO_ITENS = 1_000_000`; custo `2` métodos por papel |
-| Faixas limitadas | `TabelaProgressiva.java:18` (`999`), `:299-301` | **POL** | tabelas reais têm poucas faixas; `999` é guarda | **Injetar**: `Builder.maximoFaixas(int)` (`1..TETO_ABSOLUTO_ITENS`); custo `1` método |
+| Itens de `ratear`/`alocar` | `AritmeticaMonetaria.java:18` (`10_000`), `:368,399` | **POL** | `10_000` protege memória e tempo (`O(n log n)`) | **Injetar** como `RegraDominio<Integer>` (padrão `1..10.000`) em sobrecargas de `ratear`/`alocar`, mais o teto absoluto `LimitesMonetarios.TETO_ABSOLUTO_ITENS = 1_000_000`; custo `2` métodos por papel e boxing |
+| Faixas limitadas | `TabelaProgressiva.java:18` (`999`), `:299-301` | **POL** | tabelas reais têm poucas faixas; `999` é guarda | **Injetar** como `RegraDominio<Integer>`: `Builder.regraFaixas(...)` (padrão `1..999`, teto absoluto `1_000_000`); custo `1` método |
 
-Resultado: `5` constantes INV públicas (`PRECISAO_MAXIMA`, `CASAS_DECIMAIS_MAXIMAS`, `TAMANHO_MAXIMO_CODIGO`, `TAMANHO_MAXIMO_SIMBOLO`, `ESCALA_MAXIMA_PERCENTUAL`) mais as DER documentadas em Javadoc (sem constante pública: não são contrato de consumidor), `3` políticas injetáveis (símbolo, itens, faixas). Classes de constantes são aceitas porque é `final` com construtor privado (nunca "interface de constantes").
+Resultado (classificação **aceita** pelo mantenedor em 2026-11-29): `5` constantes INV públicas (`PRECISAO_MAXIMA`, `CASAS_DECIMAIS_MAXIMAS`, `TAMANHO_MAXIMO_CODIGO`, `TAMANHO_MAXIMO_SIMBOLO`, `ESCALA_MAXIMA_PERCENTUAL`), o teto absoluto e `3` regras padrão (`REGRA_SIMBOLO_PADRAO`, `REGRA_ITENS_DISTRIBUICAO_PADRAO`, `REGRA_FAIXAS_PADRAO`) em `LimitesMonetarios`; as DER ficam documentadas em Javadoc sem constante pública. Regra em vez de `int`: contrato único com a Spec 013, mensagem própria e composição por `e`; o `int` seria mais simples, mas inconsistente. Classes de constantes são aceitas porque `LimitesMonetarios` é `final` com construtor privado (nunca "interface de constantes").
 
 ## R7 · Proveniência (US6)
 
-- `core/financas/MetodoArredondamento.java:20-24`: "conforme a norma ABNT NBR 5891" enquanto `docs/fontes.md` `F-14` é `CONVENCAO_TECNICA` com "pendência explícita de proveniência" (`docs/fontes.md:18`). `V.5` proíbe a afirmação. Reescrever para "desempate para o algarismo par (`HALF_EVEN`), convenção técnica compatível com a descrição da NBR 5891; a citação de seção está pendente (`F-14`)". O **identificador** `ABNT_NBR_5891` é mantido (alto uso: `130` ocorrências em `src/` dos módulos), ver pergunta aberta Q1.
+- `core/financas/MetodoArredondamento.java:19-23`: "conforme a norma ABNT NBR 5891" enquanto `docs/fontes.md` `F-14` é `CONVENCAO_TECNICA` com "pendência explícita de proveniência" (`docs/fontes.md:18`). `V.5` proíbe a afirmação de norma como certificação. Reescrever (decisão Q1 do mantenedor) para "desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)" e manter o identificador `ABNT_NBR_5891` (`130` ocorrências em `src/`).
 - `core/financas/Moeda.java:49` ("moeda ISO 4217 validada"): `criarIso` só confere `[A-Z]{3}` (`ValidacaoMoeda.java:17-29`); reescrever "formato ISO 4217".
 - `docs/fontes.md:17` `F-13` (`OFICIAL`): registrar edição/emenda da lista ISO 4217 consultada (não registrada hoje) e escopo (formato e casas dos vetores `BRL/USD/EUR/JPY/KWD`; a biblioteca não embute a lista) **[edição a confirmar na fonte em T060]**.
 - `docs/fontes.md:12-13` `F-08`/`F-09`: `F-09` mistura IBGE (nomes, siglas, capitais, BC250 2023) com DDD (lista da Anatel e notícia do MCom). Separar: `F-09` só IBGE com edição (BC250 2023) e escopo; nova `F-24` `CONVENCAO_TECNICA` para DDD, "relação publicada pela Anatel (relação de códigos nacionais) e consulta de 2026-11-26, sem afirmação normativa"; o DDD pode ser promovido a `OFICIAL` somente após confirmar o plano de numeração e a resolução vigentes **[a confirmar em T061; sem número de resolução até então]**. Escopo: relação UF→DDD **não é partição** (DDD `61` consta em `GO` e `DF`: `core/geografia/Uf.java` entradas `GO` e `DF`), e um DDD pode cobrir parte de uma UF.
@@ -121,7 +121,7 @@ Resultado: `5` constantes INV públicas (`PRECISAO_MAXIMA`, `CASAS_DECIMAIS_MAXI
 - A lista (M2 em `data-model.md`) é a união de: ASCII imprimível; Latin-1 suplementar sem `U+00AD`; Latin Estendido-A/B; Grego e Cirílico; bloco Símbolos de Moeda `U+20A0..U+20CF` (inclui `₿`, `₺`, `⃀` independentemente da versão do JDK); sinais de moeda isolados (`฿ ៛ ৲ ৳ ૱ ௹ ؋ ֏ ﷼ ﹩ ＄ ￠ ￡ ￥ ￦`) e ideogramas `元 円 圓 圆 원`.
 - Rejeitados explicitamente: controles C0/C1, `U+00AD`, formatação/bidi (`U+200B..U+200F`, `U+202A..U+202E`, `U+2060..U+206F`, `U+FEFF`), separadores `U+2028/2029`, substitutos isolados, uso privado e não-caracteres. Pontos de código ainda não atribuídos dentro dos blocos aceitos são **aceitos por desenho** (determinismo > curadoria); a regra injetável existe para quem precisa de outra política.
 - **Impacto de comportamento**: o repertório atual aceita qualquer ponto de código atribuído que não seja controle/formatação (por exemplo emoji `U+1FA99`); o novo padrão é mais estrito para fora dos blocos listados. Mitigação: `RegraDominio` do consumidor e inventário T007 dos símbolos usados nos testes existentes (`MoedaArredondamentoTest`, `FormatadorMonetarioTest`) antes de fixar a lista.
-- `RegraDominio<T>` é definida aqui (`D-05`) porque a Spec 013 precisa do mesmo contrato; a assinatura `boolean aceita(T)` evita acoplar o pacote `financas` a `identidade.ValidationRule`/`Rejection` (`AR-5`) e mantém a regra incapaz de carregar eco de dados (`V.4`): quem rejeita é o núcleo, com mensagem estática.
+- `RegraDominio<T>` é definida aqui (`D-05`) com o contrato da Spec 013 (`git show feature/013-juros-amortizacao:specs/013-juros-amortizacao/contracts/api.md`, seção 1): `Optional<String> verificar(T)`, `de(Predicate, String)`, `aceitarTudo()`, `e(...)`; mensagens de `NullPointerException` idênticas às da 013. Não acopla `financas` a `identidade.ValidationRule`/`Rejection` (`AR-5`); quem rejeita é o núcleo, que lança `IllegalArgumentException` com a mensagem devolvida, e a estática da mensagem é responsabilidade de quem cria a regra (`V.4`).
 - Ponto de injeção: somente na criação (`Moeda.de(codigo, casas, simbolo, regra)`); o resultado é `MoedaPadrao` já validada, e `ValidacaoMoeda.capturarSnapshot` (`ValidacaoMoeda.java:66-67`) não revalida instâncias de `MoedaPadrao`. Uma implementação própria de `Moeda` é validada com o repertório padrão na captura (`:68-72`); para outro repertório, o consumidor recria a moeda com `Moeda.de(m.getCodigo(), m.getCasasDecimais(), m.getSimbolo(), regra)`.
 
 ## R10 · Política Kotlin (`KA-6`)
@@ -163,9 +163,16 @@ Texto a acrescentar ao fim de `specs/008-nucleo-monetario/plan.md` (T062):
 >
 > Os lenses 4, 6, 9 e 12 não apresentaram achados adicionais (não há mudança de pacote, o padrão Strategy já existe em `MetodoArredondamento`).
 
-## Perguntas em aberto (resumo; detalhe em `plan.md`)
+## R13 · Igualdade de `Moeda` e compatibilidade aritmética (decisão Q3)
 
-- **Q1** Renomear a constante `ABNT_NBR_5891` (recomendação: manter e reescrever o Javadoc).
-- **Q2** Forma de `RegraDominio<T>` (recomendação: `boolean aceita(T)`; motivo estruturado fica para a Spec 013).
-- **Q3** Igualdade de `Moeda` entre implementações por `(codigo, casas)` (recomendação: sim).
-- **Q4** Confirmar a classificação POL/DER/INV de R6, em particular manter `10_000` e `999` como padrões e não expor largura, leitura e `MathContext`.
+Verificação do código atual (`6dd2aef`):
+
+- `MoedaPadrao.equals`/`hashCode` usam `(codigo, casasDecimais)` (`core/financas/MoedaPadrao.java:40-52`), sem símbolo.
+- `Dinheiro.exigirMesmaMoeda` (`Dinheiro.java:478-486`) compara `moeda.equals(outro.moeda)`, e `Dinheiro.equals`/`hashCode` (`:493-508`) também; o mesmo em `TabelaProgressiva.java:219,237,305` e `TaxaCambio.java:210,230,233` (e nos `equals`/`hashCode` de `TaxaCambio`). **Nenhum usa `Moeda.mesmaMoeda`**, que é um auxiliar público já por `(código, casas)` (`Moeda.java:100`, `ValidacaoMoeda.java:92-107`).
+- Efeito de incluir o símbolo em `MoedaPadrao.equals` sem outras mudanças: duas `QuantiaMonetaria` com mesmo código e casas e símbolos diferentes deixariam de somar, comparar e de ser iguais; `Real`, `Dolar` e `Euro` não são afetados porque `normalizarMoedaCanonica` (`ValidacaoMoeda.java:80-90`) devolve a constante canônica para `BRL/USD/EUR` com `2` casas.
+- **Decisão**: `MoedaPadrao.equals`/`hashCode` por `(código, casas, símbolo)`; todos os pontos acima passam a usar `ValidacaoMoeda.mesmaMoeda(MoedaPadrao, MoedaPadrao)` por `(código, casas)` (tarefa T056). `Dinheiro.equals` e `hashCode` seguem a noção de compatibilidade (`D-18`), mantendo a coerência com `compararMesmaMoeda`. O símbolo personalizado de `Dinheiro.de(..., Moeda.de("BRL", 2, "X"))` continua descartado pela normalização canônica (comportamento atual, agora testado).
+- **Testes**: `MoedaContractTest` cobre as duas noções (igualdade da implementação e `mesmaMoeda`) com implementação da biblioteca e de consumidor; `MoedaCompatibilidadeAritmeticaTest` cobre soma, subtração, comparação, conversão e tabela entre símbolos diferentes.
+
+## Clarificações do mantenedor (2026-11-29)
+
+Q1 a Q4 foram respondidas e estão registradas em `spec.md` e `plan.md` (seção Clarifications). Pendência nova: confirmar `Dinheiro.equals` pela noção `(código, casas)` (`D-18`).

@@ -12,7 +12,7 @@
 
 ## Requirement Completeness
 
-- [x] Nenhum marcador `[NEEDS CLARIFICATION]`; dúvidas de API listadas como Q1–Q4 em `plan.md` com recomendação
+- [x] Nenhum marcador `[NEEDS CLARIFICATION]`; Q1–Q4 respondidas pelo mantenedor e registradas em `spec.md` e `plan.md` (Clarifications, 2026-11-29)
 - [x] Requisitos testáveis (`FR-001` a `FR-025`) e critérios mensuráveis (`SC-001` a `SC-006`)
 - [x] Casos de borda identificados (regra que lança, retorno inválido do consumidor, `unidades == 0`, moeda de consumidor inválida)
 - [x] Cada achado da auditoria tem evidência `arquivo:linha` em `research.md`
@@ -26,4 +26,5 @@
 - [x] Contrato público exato e tabela de renomeações em `contracts/api.md`
 - [x] `RegraDominio<T>` definida para reutilização pela Spec 013
 - [x] Impacto em testes, exemplos, Kotlin e documentação listado em `tasks.md`
+- [ ] Confirmação do mantenedor sobre `Dinheiro.equals` por `(código, casas)` (`D-18`)
 - [ ] Revisão independente por outro modelo registrada (T077)

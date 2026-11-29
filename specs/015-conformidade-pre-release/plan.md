@@ -54,24 +54,25 @@ Fechar, antes da tag `v0.3.0`, as lacunas de arquitetura e design de `io.github.
 | ID | Tópico | Decisão | Alternativas rejeitadas e por quê | Regras |
 | --- | --- | --- | --- | --- |
 | D-01 | Símbolo em `deJdk` | Tabela fixa (canônicas `BRL/USD/EUR` a `2` casas; senão o código); `deJdk` nomeado `de` + origem | Exigir símbolo explícito (duplica `Moeda.de`); ler `getSymbol(Locale)` (não determinístico, R1) | `DQ-14`, `IV.1` |
-| D-02 | Validação de símbolo | Repertório explícito por faixas (data-model M2) + invariantes fixas + `RegraDominio<String>` injetável; padrão mais estrito que o atual fora dos blocos listados, ampliável pelo consumidor | Manter `Character.getType` (muda com o Unicode do JDK); só lista fechada sem injeção (reduz personalização, viola `DQ-16`) | `VI.3`, `DQ-8`, `DQ-16` |
+| D-02 | Validação de símbolo | Repertório explícito por faixas (data-model M2) + invariantes fixas + `RegraDominio<String>` injetável (`REGRA_SIMBOLO_PADRAO`, componível por `e`); padrão mais estrito que o atual fora dos blocos listados, ampliável pelo consumidor | Manter `Character.getType` (muda com o Unicode do JDK); só lista fechada sem injeção (reduz personalização, viola `DQ-16`) | `VI.3`, `DQ-8`, `DQ-16` |
 | D-03 | Nulos | `Objects.requireNonNull(x, "msg estática")` em toda a superfície; `IAE` para o restante; `Moeda.mesmaMoeda` aceita nulo | Helper `Exigir.naoNulo` (reinventa JDK, `DQ-12`); manter `IAE` (contraria `JA-5`) | `JA-5`, `JA-6`, `V.4` |
-| D-04 | Nomes | Convenção `deX` para fábricas; lista fechada em `contracts/api.md` §1; constante `ABNT_NBR_5891` mantida (Q1) | Renomear a constante (130 ocorrências, ganho só semântico; decisão do mantenedor) | `DQ-1` |
-| D-05 | `RegraDominio<T>` | Interface funcional em `financas`, `boolean aceita(T)`, `e`, `aceitaTudo`, `de`; **definida aqui para a Spec 013 construir sobre ela** | `ValidationRule`/`Rejection` de `identidade` (viola `AR-5`); `Predicate` direto (não nomeia o papel, sem composição de domínio) | `DQ-10`, `DQ-16`, `AR-5` |
+| D-04 | Nomes | Convenção `deX` para fábricas; lista fechada em `contracts/api.md` §1; constante `ABNT_NBR_5891` mantida (Clarificação Q1; Javadoc "desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)") | Renomear a constante (130 ocorrências; decisão do mantenedor) | `DQ-1`, `V.5` |
+| D-05 | `RegraDominio<T>` | Contrato **idêntico ao da Spec 013** (`Optional<String> verificar(T)`, `de(Predicate, String)`, `aceitarTudo()`, `e(...)`) em `financas`; **definida aqui para a 013 construir sobre ela sem alteração**; usada para símbolo, itens e faixas | `ValidationRule`/`Rejection` de `identidade` (viola `AR-5`); `boolean aceita(T)` (sem mensagem, diverge da 013); `Predicate` direto (não nomeia o papel) | `DQ-10`, `DQ-16`, `AR-5` |
 | D-06 | Modo de apuração progressiva | `ModoApuracaoProgressiva` segue enum fechado; resíduo da reconciliação via `CriterioResiduo` | Interface de modo (expõe internos; só duas definições matemáticas) | `DP-7`, `DP-8` |
 | D-07 | Kotlin | Sobrecargas explícitas, sem padrões em API pública | `@JvmOverloads` + padrões (mantém `$default`, risco `KA-6`) | `KA-6` |
 | D-08 | `ConversaoMonetaria` | Interface funcional de 1 método; `TaxaCambio` a implementa; `Dinheiro.converter` generalizado; retorno validado | Incluir `getMoedaOrigem/Destino` na interface (impõe estrutura a quem calcula por tabela, `DQ-10`); manter só `TaxaCambio` | `DP-1`, `DQ-10`, `DQ-11` |
 | D-09 | `CriterioResiduo` | `int[] escolher(BigInteger[] restos, int unidades)`; `PoliticaResiduo` o implementa; cobre `ratear`, `alocar` e `NO_TOTAL` | Interface só para `ratear`; enum aberto por herança (não existe em Java); Strategy por método de divisor (sem demanda, `DP-7`) | `DP-1`, `DQ-12` |
-| D-10 | Limites | Classificação INV/DER/POL de `research.md` R6; `LimitesMonetarios` com 5 invariantes e 3 padrões; políticas de itens e faixas injetáveis (overloads/Builder) com teto absoluto `1_000_000` | Injetar tudo (passar configuração por toda a aritmética, `DP-8`); manter tudo fixo (viola decisão 3 do mantenedor) | `DQ-16`, `JA-1` |
+| D-10 | Limites | Classificação INV/DER/POL de `research.md` R6 (aceita); `LimitesMonetarios` com 5 invariantes `int`, teto absoluto `1_000_000` e 3 regras padrão (`REGRA_SIMBOLO_PADRAO`, `REGRA_ITENS_DISTRIBUICAO_PADRAO`, `REGRA_FAIXAS_PADRAO`); políticas injetáveis como `RegraDominio` (sobrecargas de `ratear`/`alocar`, `Builder.regraFaixas`). Por que regra e não `int`: mesmo contrato de `Juros.REGRA_*_PADRAO` da 013, composição por `e`, mensagem própria; custo só o boxing | `int maximo` (mais simples, mas inconsistente com a 013 e sem mensagem); injetar tudo (passar configuração por toda a aritmética, `DP-8`); manter tudo fixo (viola a decisão 3 do mantenedor) | `DQ-16`, `JA-1` |
 | D-11 | Despacho de arredondamento | `arredondarParaMoeda` (1 ramo) + `modoPadrao` para divisão (1 ramo); restrição de política customizada em Javadoc | Método package-private em `MetodoArredondamento` (interface pública não admite); polimorfismo em `ModoArredondamentoPadrao` apenas (a política customizada precisa do mesmo caminho) | `DQ-8`, `DQ-12` |
 | D-12 | Formatador | `FormatoNegativoMonetario.REJEITADO`; `AnalisadorMonetario` package-private com a gramática de leitura, caracterização antes | Subclasses por perfil (herança sem necessidade, `DQ-13`) | `DQ-4`, `DQ-7` |
 | D-13 | Extenso | `Optional` nos getters de subunidade; manter `temSubunidade()` | Dois tipos de vocabulário (dobra superfície, `DP-8`) | `DQ-5`, `JA-5` |
-| D-14 | Igualdade de `Moeda` | Contrato por `(codigo, casas)` entre implementações; `MoedaPadrao.equals` aceita qualquer `Moeda` (Q3) | Igualdade por classe concreta (assimétrica com implementações do consumidor) | `DQ-9`, `TQ-3` |
+| D-14 | Igualdade de `Moeda` | `MoedaPadrao.equals`/`hashCode` por `(código, casas, símbolo)`; a interface `Moeda` documenta que a igualdade é da implementação; compatibilidade aritmética por `(código, casas)` via `ValidacaoMoeda.mesmaMoeda` | Igualdade por `(código, casas)` entre implementações (a decisão Q3 do mantenedor foi outra); manter `moeda.equals` na aritmética (quebraria `"R$"` vs `"BRL"`) | `DQ-9`, `TQ-3` |
 | D-15 | Proveniência | Reescrever Javadoc e fichas; separar DDD em `F-24`; adendo do DQ Gate à Spec 008 | Remover a constante `ABNT_NBR_5891` (quebra massiva) | `V.2`, `V.5` |
 | D-16 | `geografia` | `Uf.fromSigla` exato; `CtpsProfile` usa o método; teste turco com `@ResourceLock(LOCALE)` | `Uf.valueOf` com `try/catch` (exceção como sinal, `DQ-5`) | `JA-10`, `DQ-12` |
 | D-17 | Erros de implementação do consumidor | Retorno inválido de `ConversaoMonetaria`/`CriterioResiduo`/`MetodoArredondamento` → `IAE` estática (precedente de `LeitorMonetario`, `AritmeticaMonetaria.java:43-49`) | `IllegalStateException` (mais preciso, mas inconsistente com o precedente, `DQ-1`) | `JA-6` |
+| D-18 | Igualdade de valores | `Dinheiro`, `TaxaCambio` e `TabelaProgressiva` comparam moedas (em `equals`/`hashCode` e nas checagens) por `(código, casas)` via `ValidacaoMoeda.mesmaMoeda`, não por `Moeda.equals`; hoje essas checagens usam `MoedaPadrao.equals` (`Dinheiro.java:482,501`, `TabelaProgressiva.java:219,237,305`, `TaxaCambio.java:210,230,233`), que passa a incluir o símbolo | Manter `moeda.equals` (`QuantiaMonetaria` com `"A"` e `"B"` deixaria de somar); `Dinheiro.equals` incluindo símbolo (valores iguais deixariam de ser iguais; ver Clarificações, item a confirmar) | `DQ-9`, `V.4` |
 
-**Padrões**: aplicados `Strategy` (`ConversaoMonetaria`, `CriterioResiduo`, `RegraDominio`), `Null Object` (`aceitaTudo`), `Static factory` (`deX`), `Builder` (`maximoFaixas`, `REJEITADO`); considerados e rejeitados `Template Method` (`DP-5`), `Decorator` para limites (`DP-8`), `Visitor` para o modo progressivo (`DP-7`).
+**Padrões**: aplicados `Strategy` (`ConversaoMonetaria`, `CriterioResiduo`, `RegraDominio`), `Null Object` (`aceitarTudo`), `Static factory` (`deX`), `Builder` (`regraFaixas`, `REJEITADO`); considerados e rejeitados `Template Method` (`DP-5`), `Decorator` para limites (`DP-8`), `Visitor` para o modo progressivo (`DP-7`).
 
 **Extensibilidade (consumidor)**: ver `quickstart.md`; cada papel tem exemplo com menos de `15` linhas e contrato de teste com implementação de consumidor.
 
@@ -116,12 +117,15 @@ docs/fontes.md · specs/008-nucleo-monetario/plan.md · CHANGELOG.md · .context
 
 Ver `research.md` R11. Ordem: caracterização (T005–T015) → contratos abstratos (US5, também guarda de regressão para US2–US4) → migração mecânica (nulos, nomes) → extensões → refatorações com a rede de segurança → proveniência.
 
-## Perguntas em aberto para o mantenedor
+## Clarifications
 
-- **Q1** Renomear a constante `ABNT_NBR_5891`? Recomendação: manter o identificador e reescrever o Javadoc (`D-04`).
-- **Q2** `RegraDominio<T>` com `boolean aceita(T)` (recomendado) ou com motivo estruturado desde já? Afeta a Spec 013.
-- **Q3** Igualdade de `Moeda` por `(codigo, casas)` entre implementações (recomendado, `D-14`).
-- **Q4** Confirmar a classificação de limites (`R6`): padrões `10_000` e `999` injetáveis até `1_000_000`; os demais fixos.
+### Session 2026-11-29 (decisões vinculantes; substituem as perguntas Q1–Q4)
+
+- **Q1** `ABNT_NBR_5891` é mantida; Javadoc reescrito como "desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)" (`D-04`).
+- **Q2** `RegraDominio<T>` adota o contrato da Spec 013 sem alteração (`D-05`); é usada para o símbolo (`Moeda.de(código, casas, símbolo, RegraDominio<String>)`) e, por consistência com `Juros.REGRA_*_PADRAO`, para os limites de itens e de faixas (`RegraDominio<Integer>`, justificativa em `D-10`).
+- **Q3** `MoedaPadrao` compara código, casas e símbolo; a interface `Moeda` documenta que a igualdade é da implementação; a compatibilidade aritmética permanece por `(código, casas)` (`D-14`, `D-18`). Verificação do estado atual: `Dinheiro.exigirMesmaMoeda` usa `MoedaPadrao.equals` (`Dinheiro.java:482`), não `Moeda.mesmaMoeda` (`Moeda.java:100`, já por código e casas); logo mudar `equals` exige trocar os pontos listados em `D-18`.
+- **Q4** Classificação de limites aceita (`research.md` R6).
+- **A confirmar (nova)**: `Dinheiro.equals`/`hashCode` por `(código, casas)` e valor (`D-18`); recomendado para manter `equals` coerente com `compararMesmaMoeda`.
 
 ## Complexity Tracking
 

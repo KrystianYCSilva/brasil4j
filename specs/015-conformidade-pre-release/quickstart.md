@@ -9,9 +9,12 @@ Exemplos de uso da superfície nova e comandos de verificação. Os trechos Java
 Moeda usd = Moeda.deJdk(Currency.getInstance("USD"), 2);      // Moeda.USD, símbolo "US$"
 Moeda iene = Moeda.deJdk(Currency.getInstance("JPY"), 0);     // símbolo "JPY"
 Moeda bra = Moeda.de("BRX", 2, "R$");                          // repertório padrão
+Moeda outra = Moeda.de("BRX", 2, "BRX");
+bra.equals(outra);                                             // false: a igualdade da biblioteca inclui o símbolo
+Moeda.mesmaMoeda(bra, outra);                                  // true: compatibilidade aritmética por (código, casas)
 
 // Regra de símbolo do consumidor (aceita emoji); invariantes (1..16 unidades) continuam valendo
-RegraDominio<String> aceitaEmoji = RegraDominio.de(s -> !s.isEmpty());
+RegraDominio<String> aceitaEmoji = RegraDominio.aceitarTudo();   // ou regra própria que devolve Optional.empty()
 Moeda moeda = Moeda.de("XCN", 2, "🪙", aceitaEmoji);
 
 // Nulos e mensagens estáticas
@@ -35,8 +38,10 @@ CriterioResiduo maioresRestos = (restos, unidades) -> {
 List<Real> partes = Real.de("100.00").ratear(3, maioresRestos);
 
 // Limites de política
-Real.de("1000000.00").ratear(20_000, PoliticaResiduo.PRIMEIRAS_PARCELAS, 25_000);
-TabelaProgressiva<Real> tabela = TabelaProgressiva.emReais().maximoFaixas(1_500)
+Real.de("1000000.00").ratear(20_000, PoliticaResiduo.PRIMEIRAS_PARCELAS,
+        RegraDominio.de(n -> n <= 25_000, "Parcelas acima do limite do consumidor."));
+TabelaProgressiva<Real> tabela = TabelaProgressiva.emReais()
+        .regraFaixas(RegraDominio.de(n -> n <= 1_500, "Faixas acima do limite do consumidor."))
         .faixaAte("2000.00", Percentual.de("0")).faixaAcima(Percentual.de("10"));
 
 // SPED sem sinal via enum

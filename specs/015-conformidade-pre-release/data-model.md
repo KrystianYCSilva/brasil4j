@@ -2,22 +2,23 @@
 
 Tipos novos ou alterados em `io.github.brasil4j.financas` (núcleo) e `io.github.brasil4j.geografia`. Todos os tipos públicos são imutáveis ou interfaces funcionais sem estado. Assinaturas exatas em [contracts/api.md](contracts/api.md).
 
-## M1 · `RegraDominio<T>` (nova, pública, funcional)
+## M1 · `RegraDominio<T>` (nova, pública, funcional; contrato idêntico ao da Spec 013)
 
 | Membro | Contrato |
 | --- | --- |
-| `boolean aceita(T valor)` | `true` quando o valor atende à regra; **nunca** lança por causa do conteúdo; recebe `valor` não nulo (o chamador do núcleo garante com `requireNonNull`) |
-| `default RegraDominio<T> e(RegraDominio<? super T> outra)` | conjunção com curto-circuito; `NullPointerException` se `outra` for nula; razão do `default` (`JA-11`): composição sem classe utilitária estática (`DQ-17`) |
-| `static <T> RegraDominio<T> aceitaTudo()` | instância singleton (Null Object) |
-| `static <T> RegraDominio<T> de(Predicate<? super T> condicao)` | adapta `Predicate`; `NullPointerException` se nulo |
+| `Optional<String> verificar(T valor)` | vazio = aceito; presente = mensagem estática de rejeição; recebe `valor` não nulo (o núcleo garante com `requireNonNull`); exceções lançadas pela regra propagam sem alteração |
+| `static <T> RegraDominio<T> de(Predicate<? super T> condicao, String mensagemRejeicao)` | condição verdadeira = aceito; `NullPointerException` com `"A condição da regra não pode ser nula."` ou `"A mensagem de rejeição não pode ser nula."` |
+| `static <T> RegraDominio<T> aceitarTudo()` | instância singleton (Null Object) |
+| `default RegraDominio<T> e(RegraDominio<? super T> proxima)` | conjunção com curto-circuito (primeira rejeição vence); `NullPointerException` com `"A regra seguinte não pode ser nula."`; razão do `default` (`JA-11`): composição canônica sem estado, como `ValidationRule.and` (`DQ-17`) |
 
-- **Quem rejeita**: o núcleo, com `IllegalArgumentException` de mensagem estática. A regra não produz texto; logo não há como ecoar dados (`V.4`).
-- **Limites**: não conhece `Rejection`/`ValidationRule` de `identidade` (`AR-5`). A Spec 013 constrói sobre este contrato e pode acrescentar um tipo de motivo sem alterar `RegraDominio`.
-- **Contrato (LSP)**: determinística, sem efeitos colaterais, thread-safe quando usada de várias threads; teste abstrato `RegraDominioContractTest<T>` (T-tarefa em US1).
+- **Quem lança**: quem aplica a regra (o núcleo) lança `IllegalArgumentException` com a mensagem devolvida. A estática da mensagem é responsabilidade de quem cria a regra (`V.4`); as regras padrão da biblioteca usam textos fixos.
+- **Limites**: não conhece `Rejection`/`ValidationRule` de `identidade` (`AR-5`). A Spec 013 usa este tipo sem alteração (sua seção 1 é cópia deste contrato).
+- **Contrato (LSP)**: determinística, sem efeitos colaterais, thread-safe; teste abstrato `RegraDominioContractTest<T>` com implementação de consumidor.
+- **Usos nesta spec**: símbolo (`RegraDominio<String>`), itens de distribuição e faixas (`RegraDominio<Integer>`).
 
 ## M2 · Repertório padrão de símbolo (`RepertorioSimbolo`, package-private)
 
-Fonte única da regra padrão: `RegraDominio<String>` constante `RepertorioSimbolo.PADRAO`, avaliada por ponto de código (`String.codePointAt`), sem `Character.getType` nem `Character.isISOControl`.
+Fonte única da regra padrão: `RepertorioSimbolo.PADRAO` (package-private), exposta como `LimitesMonetarios.REGRA_SIMBOLO_PADRAO` (`RegraDominio<String>`, componível por `e`), que devolve `"O símbolo da moeda contém caractere fora do repertório permitido."` ao rejeitar; avaliada por ponto de código (`String.codePointAt`), sem `Character.getType` nem `Character.isISOControl`.
 
 Aceitos (faixas inclusivas, pontos de código):
 
@@ -46,14 +47,15 @@ Pontos de código dentro dos blocos aceitos e ainda não atribuídos em alguma v
 | Fábrica geral | `of(codigo, casas, simbolo)` | `de(codigo, casas, simbolo)` e `de(codigo, casas, simbolo, RegraDominio<String>)` |
 | Fábrica ISO | `iso(codigo, casas)` | `deIso(codigo, casas)` |
 | Fábrica JDK | `fromJdkCurrency(currency, casas)` com símbolo do locale | `deJdk(currency, casas)` com símbolo determinístico (constantes canônicas ou o código) |
-| Igualdade | `MoedaPadrao.equals` só com `MoedaPadrao` (`MoedaPadrao.java:40`) | por `(getCodigo(), getCasasDecimais())` com **qualquer** `Moeda` (Q3); `hashCode` = `Objects.hash(codigo, casas)`; símbolo fora da igualdade |
-| `mesmaMoeda` | estático | mantido; nulo aceito (devolve `false`) |
+| Igualdade | `MoedaPadrao.equals` só com `MoedaPadrao`, por `(codigo, casas)` (`MoedaPadrao.java:40-46`) | `MoedaPadrao.equals` só com `MoedaPadrao`, por `(codigo, casas, símbolo)`; `hashCode` = `Objects.hash(codigo, casas, simbolo)` (Q3); `toString` = código, inalterado |
+| Compatibilidade aritmética | `moeda.equals(...)` (`Dinheiro.java:482,501`, `TabelaProgressiva.java:219,237,305`, `TaxaCambio.java:210,230,233`) | `ValidacaoMoeda.mesmaMoeda` por `(código, casas)`, em todos esses pontos e em `equals`/`hashCode` de `Dinheiro`, `TaxaCambio` e `TabelaProgressiva` |
+| `Moeda.mesmaMoeda` | estático, já por `(código, casas)` (`ValidacaoMoeda.java:92-107`) | mantido; nulo aceito (devolve `false`) |
 
-Contrato de igualdade para implementações do consumidor (documentado no Javadoc de `Moeda`): `equals` e `hashCode` por `(codigo, casas)`, sem considerar símbolo nem classe concreta; implementações que o ignorarem continuam corretas dentro da biblioteca, porque `Dinheiro` captura um instantâneo `MoedaPadrao` (`ValidacaoMoeda.capturarSnapshot`).
+Contrato (Javadoc de `Moeda`): a igualdade é definida pela implementação; as implementações da biblioteca comparam `(código, casas, símbolo)`; quem precisa de outra noção implementa a sua `Moeda`. A compatibilidade aritmética **não** usa `Moeda.equals`: `Dinheiro` captura um instantâneo `MoedaPadrao` (`ValidacaoMoeda.capturarSnapshot`) e todas as comparações entre valores usam `ValidacaoMoeda.mesmaMoeda` por `(código, casas)`, de modo que `"R$"` e `"BRL"` com o mesmo código e casas permanecem compatíveis em soma, subtração, comparação, conversão e tabela. Consequência registrada (D-18): `Dinheiro.equals`/`hashCode` usam essa mesma noção mais o valor.
 
 ## M4 · `LimitesMonetarios` (nova, pública, `final`, construtor privado)
 
-Somente constantes `public static final int` de invariantes de representação (`INV`, ver `research.md` R6):
+Invariantes de representação (`INV`, constantes `public static final int`, ver `research.md` R6) e as regras padrão das políticas (`POL`):
 
 | Constante | Valor | Quem usa |
 | --- | --- | --- |
@@ -62,13 +64,14 @@ Somente constantes `public static final int` de invariantes de representação (
 | `TAMANHO_MAXIMO_CODIGO` | `16` | `ValidacaoMoeda` |
 | `TAMANHO_MAXIMO_SIMBOLO` | `16` | `ValidacaoMoeda`, `RepertorioSimbolo` |
 | `ESCALA_MAXIMA_PERCENTUAL` | `40` | `Percentual` |
-| `TETO_ABSOLUTO_ITENS` | `1_000_000` | teto das políticas injetáveis de itens e faixas |
-| `MAXIMO_PADRAO_ITENS_DISTRIBUICAO` | `10_000` | padrão de `ratear`/`alocar` |
-| `MAXIMO_PADRAO_FAIXAS` | `999` | padrão de `TabelaProgressiva.Builder` |
+| `TETO_ABSOLUTO_ITENS` | `1_000_000` | teto imposto depois de qualquer regra de itens ou de faixas (invariante de memória) |
+| `REGRA_SIMBOLO_PADRAO` | `RegraDominio<String>` (repertório M2) | `Moeda.de` |
+| `REGRA_ITENS_DISTRIBUICAO_PADRAO` | `RegraDominio<Integer>`: `1..10.000` | `ratear`/`alocar` sem regra explícita |
+| `REGRA_FAIXAS_PADRAO` | `RegraDominio<Integer>`: `1..999` | `TabelaProgressiva.Builder` sem regra explícita |
 
-Os dois últimos são **padrões** de política (substituíveis), expostos para documentação; os cinco primeiros são invariantes fixas. Os limites derivados (`DER`) permanecem privados e documentados em Javadoc.
+**Por que regra e não `int` nas políticas** (justificativa pedida pelo mantenedor): o contrato é o mesmo da Spec 013 (`Juros.REGRA_PRAZO_PADRAO`), o consumidor pode compor (`e`) e personalizar a mensagem, e uma regra expressa limites que não são um simples máximo (por exemplo múltiplos de lote). Custo: boxing de um `Integer` por chamada, desprezível frente ao `O(n log n)` do rateio. `int maximo` seria mais simples, mas inconsistente com `Juros` e sem mensagem própria.
 
-Nota de compatibilidade: constantes `static final` primitivas são inlined pelo compilador; alterar valor depois de publicado é mudança de comportamento (`JA-8`). As invariantes não mudam; os padrões podem ser mudados só em MAJOR.
+Os limites derivados (`DER`) permanecem privados e documentados em Javadoc. Constantes `static final` primitivas são inlined pelo compilador; as invariantes não mudam e o teto absoluto só muda em MAJOR (`JA-8`). A inicialização de `LimitesMonetarios` depende só de `RegraDominio` e `RepertorioSimbolo`, sem ciclo com `Moeda` (`ValidacaoMoeda` mantém o grafo de classes acíclico).
 
 ## M5 · `ConversaoMonetaria` (nova, pública, funcional)
 
@@ -111,7 +114,7 @@ Move, sem alterar comportamento: `extrairUnscaledValidado`, `extrairDigitosParte
 
 ## M10 · `TabelaProgressiva` e `ApuracaoProgressiva`
 
-`TabelaProgressiva.Builder`: `maximoFaixas(int)` (`1..TETO_ABSOLUTO_ITENS`, padrão `999`; aceito antes da primeira faixa, `IllegalStateException` depois) e `apurar(T, ModoApuracaoProgressiva, MetodoArredondamento, CriterioResiduo)` (a sobrecarga de `3` parâmetros usa `PoliticaResiduo.PRIMEIRAS_PARCELAS`). `ModoApuracaoProgressiva` inalterado (`D-06`). `POR_FAIXA` ignora o critério (soma dos arredondamentos individuais, sem reconciliação).
+`TabelaProgressiva.Builder`: `regraFaixas(RegraDominio<Integer>)` (padrão `LimitesMonetarios.REGRA_FAIXAS_PADRAO`, `1..999`; avaliada com a quantidade de faixas limitadas após cada `faixaAte`; o teto absoluto `1.000.000` é imposto depois da regra; `IllegalStateException` se chamada após a primeira faixa) e `apurar(T, ModoApuracaoProgressiva, MetodoArredondamento, CriterioResiduo)` (a sobrecarga de `3` parâmetros usa `PoliticaResiduo.PRIMEIRAS_PARCELAS`). `ModoApuracaoProgressiva` inalterado (`D-06`). `POR_FAIXA` ignora o critério (soma dos arredondamentos individuais, sem reconciliação).
 
 ## M11 · `AritmeticaMonetaria` (package-private)
 
