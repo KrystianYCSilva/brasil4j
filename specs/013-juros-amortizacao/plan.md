@@ -9,7 +9,7 @@
 Terceira entrega do contexto `financas` (Spec 013). Tudo fica em `brasil4j-core`:
 
 - `Prazo` e `ConvencaoDias`.
-- A regra de domínio substituível `RegraDominio<T>`.
+- A regra de domínio substituível `RegraDominio<T>` (existente desde a Spec 015, reusada; não é tipo novo).
 - `Juros`: fatores simples e compostos, taxas proporcional e equivalente, fator e taxa acumulados, e aplicação monetária genérica em `<T extends Dinheiro>`.
   - Todo fator e taxa é **corretamente arredondado**, em todos os modos.
   - A aplicação monetária é definida como a taxa `Percentual` publicada aplicada sobre o capital.
@@ -17,7 +17,7 @@ Terceira entrega do contexto `financas` (Spec 013). Tudo fica em `brasil4j-core`
   - Os valores `ParcelaAmortizacao<T>` e `CronogramaAmortizacao<T>` validam as invariantes universais.
   - A prestação Price é o racional exato, arredondado uma vez.
 
-Os resultados não usam `double`, e o arredondamento correto torna os resultados idênticos em JDK 8 e 21 por construção. Todos os limites e rejeições decididos são **padrões seguros substituíveis** (`research.md` D17). As extensões Kotlin ficam em arquivo novo e os exemplos em `brasil4j-exemplos`. A implementação só começa após a integração das Specs 012 e **015** em `develop` e usa os nomes da API pós-015 (nulos como `NullPointerException` em `financas`, mensagens estáticas, `Moeda` determinística, possível renomeação das fábricas de `Moeda`).
+Os resultados não usam `double`, e o arredondamento correto torna os resultados idênticos em JDK 8 e 21 por construção. Todos os limites e rejeições decididos são **padrões seguros substituíveis** (`research.md` D17). As extensões Kotlin ficam em arquivo novo e os exemplos em `brasil4j-exemplos`. A implementação só começa após a integração das Specs 012 e **015** em `develop` e usa os nomes da API pós-015 (nulos como `NullPointerException` em `financas`, mensagens estáticas, `Moeda` determinística, fábricas `Moeda.de`/`deIso`/`deJdk` e `MetodoArredondamento.deModoJdk`, `RegraDominio` e `LimitesMonetarios` existentes).
 
 ## Technical Context
 
@@ -25,7 +25,7 @@ Os resultados não usam `double`, e o arredondamento correto torna os resultados
 
 **Primary Dependencies**: Nenhuma em `brasil4j-core` (`AR-1`); `kotlin-stdlib` em `brasil4j-kotlin` (`AR-2`)
 
-**Testing**: JUnit Jupiter + ArchUnit, JaCoCo (`>= 90%` linhas / `>= 85%` branches), PIT (`-Pmutation`, limiar `89`), japicmp contra a última tag de release, `*JarIT` (`.context/standards/testing.md`)
+**Testing**: JUnit Jupiter + ArchUnit, JaCoCo (`>= 90%` linhas / `>= 85%` branches), PIT (`-Pmutation`, limiar `90` desde a Spec 015), japicmp contra a última tag de release, `*JarIT` (`.context/standards/testing.md`)
 
 **Target Platform**: JVM library (JDK 8 e JDK 21)
 
@@ -40,7 +40,7 @@ Os resultados não usam `double`, e o arredondamento correto torna os resultados
 - Sem API do JDK 9+ (`BigDecimal.sqrt`, `List.of`); sem `BigDecimal.pow(int, MathContext)`.
 - Zero dependências externas em `brasil4j-core`; `financas` não depende de `identidade` (`AR-5`).
 
-**Scale/Scope**: 8 novos tipos públicos em `io.github.brasil4j.financas` (`RegraDominio`, `Prazo`, `ConvencaoDias`, `Juros`, `MotorAmortizacao`, `SistemaAmortizacao`, `ParcelaAmortizacao`, `CronogramaAmortizacao`), 6 auxiliares pacote-privados e um arquivo Kotlin de extensões
+**Scale/Scope**: 7 novos tipos públicos em `io.github.brasil4j.financas` (`Prazo`, `ConvencaoDias`, `Juros`, `MotorAmortizacao`, `SistemaAmortizacao`, `ParcelaAmortizacao`, `CronogramaAmortizacao`), 6 auxiliares pacote-privados e um arquivo Kotlin de extensões
 
 ## Constitution Check
 
@@ -55,9 +55,9 @@ Os resultados não usam `double`, e o arredondamento correto torna os resultados
 - [x] III. TDD (`III.1`–`III.3`): RED/GREEN por comportamento; vetores congelados só após o gate pré-código repetido (T007); `*JarIT` Java e Kotlin.
 - [x] IV. Platform (`IV.1`–`IV.6`):
   - Java 8 + bytecode 52; semente `strictfp` para o JDK 8.
-  - Só JDK no runtime; JaCoCo `>= 90/85`; japicmp contra a última tag; PIT `>= 89`; DocLint e Dokka.
+  - Só JDK no runtime; JaCoCo `>= 90/85`; japicmp contra a última tag; PIT `>= 90`; DocLint e Dokka.
 - [x] V. Provenance (`V.1`–`V.6`):
-  - `F-24`/`F-25` `CONVENCAO_TECNICA`; o localizador B3 é conferido antes de citar e nunca como "oficial" (`V.5`).
+  - `F-25`/`F-26` `CONVENCAO_TECNICA`; o localizador B3 é conferido antes de citar e nunca como "oficial" (`V.5`).
   - Limites e rejeições são padrões substituíveis (`V.6`); mensagens sem eco (`V.4`).
   - O eco de moeda preexistente em `Dinheiro.exigirMesmaMoeda` é contornado na 013 e registrado.
 - [x] VI. Design and test quality: ver o gate abaixo.
@@ -102,13 +102,13 @@ Os resultados não usam `double`, e o arredondamento correto torna os resultados
 | DRY / reuse | Monetário pelo `Percentual` publicado; `dividirExato`; `ratearEscalado`; `ValidacaoContexto` compartilhada; laço único `ConstrutorCronograma` | Rota nova em `AritmeticaMonetaria`; duplicar validação de contexto; duplicar laço | `DQ-12…DQ-15` |
 | Patterns | **Strategy** (`MotorAmortizacao<T>`); **Specification** componível (`RegraDominio`); **Static factory** (`Prazo.fracao`, `Juros.com`, `SistemaAmortizacao.price`, fábricas de valores); ***Withers* imutáveis** em `Juros`; **Value object** | Builder mutável (três opções independentes, `DQ-14`); Template Method público (`DQ-13`); Decorator de motor (sem demanda) | `DP-1`, `DP-2`, `DP-5`, `DP-7` |
 | Reuse decisions | `Percentual` como taxa; `MetodoArredondamento` retido; `PoliticaResiduo.PRIMEIRAS_PARCELAS`; `CalculadoraFinanceira` como caminho de fórmulas do consumidor | Nova hierarquia de taxa; Strategy de algoritmo de juros (YAGNI) | `DQ-15`, `DQ-18` |
-| Public API impact | Aditivo: 8 novos tipos públicos; nenhum tipo publicado muda; `CalculadoraFinanceira` mantém comportamento e mensagens. Compatível em binário, fonte e comportamento com a última tag | Alterar `Dinheiro`/`Percentual`; corrigir a mensagem de `exigirMesmaMoeda` aqui (mudança comportamental da 008, fora do escopo) | `JA-6`, `JA-8…JA-10` |
+| Public API impact | Aditivo: 7 novos tipos públicos (`RegraDominio` é reusada da Spec 015); nenhum tipo publicado muda; `CalculadoraFinanceira` mantém comportamento e mensagens. Compatível em binário, fonte e comportamento com a última tag | Alterar `Dinheiro`/`Percentual`; corrigir a mensagem de `exigirMesmaMoeda` aqui (mudança comportamental da 008, fora do escopo) | `JA-6`, `JA-8…JA-10` |
 | Typed arithmetic | Moeda validada primeiro com mensagem estática própria; recriação pelo receptor (`criarMesmoSubtipo`); cast isolado em `OperacoesTipadas` | `somarMesmaMoeda` (eco de moeda e subtipo canônico indireto); tornar `criarMesmoSubtipo` público | `JA-1`, `V.4` |
 | Consumer extensibility | Motor próprio via `MotorAmortizacao<T>` + fábricas públicas; regras próprias via `RegraDominio`; `Juros` com `MathContext` e regras injetados | Exigir herdar de classe da biblioteca | `DQ-16`, `VI.3` |
 | Kotlin adapter | `JurosAmortizacao.kt`: extensões com `juros: Juros = Juros.PADRAO` e sobrecargas com `arredondamento`; `amortizar(motor, ...)`; evolução só por sobrecarga | Editar `Financas.kt` (conflito com a 012); novos parâmetros com default (`KA-6`) | `KA-1…KA-13` |
 | Architecture | Tudo em `io.github.brasil4j.financas`; impacto zero no `ArchitectureTest` | Subpacote `financas.juros`; bloco compartilhado para `RegraDominio` (sem segundo contexto consumidor) | `AR-1…AR-8` |
 | Test strategy | Vetores de `research.md`, congelados após T007; contratos abstratos para `MotorAmortizacao` (`PRICE`, `SAC`, Price tolerante, americano) e `RegraDominio`; testes de cada regra padrão + customização; propriedades com oráculo; `*JarIT`; PIT sem `*EquivalenceTest` | Testar só `n = 12`; assertar estado privado | `TQ-1…TQ-11` |
-| Provenance | `F-24`/`F-25` `CONVENCAO_TECNICA`; localizador B3 conferido na T056; "convenção", nunca "oficial" | Citar ANBIMA/Bacen/B3 sem documento conferido | `V.2`, `V.5`, `V.6` |
+| Provenance | `F-25`/`F-26` `CONVENCAO_TECNICA`; localizador B3 conferido na T056; "convenção", nunca "oficial" | Citar ANBIMA/Bacen/B3 sem documento conferido | `V.2`, `V.5`, `V.6` |
 | Delivery order | Implementação após o merge das Specs 012 e 015 e o rebase, com os nomes pós-015; gate pré-código repetido antes de congelar vetores; gates e análise repetidos após a última correção | Implementar em paralelo à 012 | `VII.1`, `VII.2` |
 
 ## Project Structure
@@ -132,7 +132,7 @@ specs/013-juros-amortizacao/
 
 ```text
 brasil4j-core/src/main/java/io/github/brasil4j/financas/
-├── RegraDominio.java, Prazo.java, ConvencaoDias.java, Juros.java
+├── Prazo.java, ConvencaoDias.java, Juros.java   (RegraDominio.java já existe: Spec 015)
 ├── MotorAmortizacao.java, SistemaAmortizacao.java
 ├── ParcelaAmortizacao.java, CronogramaAmortizacao.java
 └── (pacote-privados) PotenciaFracionaria.java, ValidacaoContexto.java, MotorPrice.java,

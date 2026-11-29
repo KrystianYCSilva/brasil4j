@@ -17,7 +17,7 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 **Organization**: Tarefas agrupadas por user story; `[P]` só entre tarefas de arquivos distintos e sem dependência.
 
-**Gate de início**: a implementação (T005 em diante) só começa depois que as Specs 012 e **015** estiverem integradas em `develop`. A 015 muda a política de nulos de `financas` para `NullPointerException`, torna as mensagens estáticas, torna `Moeda` determinística e pode renomear as fábricas de `Moeda`; a 013 usa os nomes e comportamentos pós-015.
+**Gate de início**: a implementação (T005 em diante) só começa depois que as Specs 012 e **015** estiverem integradas em `develop` (cumprido: `develop` `ab25b44`). A 015 mudou a política de nulos de `financas` para `NullPointerException`, tornou as mensagens estáticas, tornou `Moeda` determinística (`Moeda.de`/`deIso`/`deJdk`, `MetodoArredondamento.deModoJdk`) e publicou `RegraDominio`, `AplicacaoRegra` e `LimitesMonetarios`, que a 013 **reusa sem redefinir**. A proveniência da 013 é `F-25`/`F-26` (`F-24` pertence à 015, seguimento T080 da 015).
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -39,17 +39,15 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 ## Phase 1: Setup
 
-- [ ] T005 Aguardar a integração das Specs 012 e 015 em `develop`, alinhar os artefatos aos nomes da API pós-015 (`Moeda`, `Dinheiro`, mensagens de `CalculadoraFinanceira`), rebasear `feature/013-juros-amortizacao` e registrar o commit base e a **última tag de release** (base do japicmp) (`VII.1`, `IV.4`)
+- [ ] T005 Aguardar a integração das Specs 012 e 015 em `develop`, alinhar os artefatos aos nomes da API pós-015 (`Moeda`, `Dinheiro`, mensagens de `CalculadoraFinanceira`, `RegraDominio`/`LimitesMonetarios` existentes, `F-25`/`F-26`), rebasear `feature/013-juros-amortizacao` e registrar o commit base (`ab25b44`) e a **última tag de release** (`v0.2.0`, base do japicmp) (`VII.1`, `IV.4`)
 - [ ] T006 Baseline: `./mvnw -B clean verify` em JDK 8 e 21 e PIT (`-Pmutation`) antes de qualquer código; anotar a pontuação base (`TQ-2`, `TQ-10`)
-- [ ] T007 Repetir o gate pré-código após o rebase: Design Decisions contra `.context/standards/review-checklist.md`, conflitos com a 012 (numeração `F-24`/`F-25`, documentos) e a análise `analysis.md` §2. **Só então** os vetores ficam congelados (`I.1`, `VI`)
-- [ ] T008 Congelar os vetores de `research.md` (D3–D9, D17) em `brasil4j-core/src/test/java/io/github/brasil4j/financas/VetoresJuros.java`, como constantes nomeadas e rastreáveis a `F-24`/`F-25` (`TQ-5`). Depende de T007
+- [ ] T007 Repetir o gate pré-código após o rebase: Design Decisions contra `.context/standards/review-checklist.md`, conflitos com a 012 (numeração `F-25`/`F-26`, documentos) e a análise `analysis.md` §2. **Só então** os vetores ficam congelados (`I.1`, `VI`)
+- [ ] T008 Congelar os vetores de `research.md` (D3–D9, D17) em `brasil4j-core/src/test/java/io/github/brasil4j/financas/VetoresJuros.java`, como constantes nomeadas e rastreáveis a `F-25`/`F-26` (`TQ-5`). Depende de T007
 
 ## Phase 2: Foundational (bloqueia as user stories)
 
-- [ ] T009 TDD RED `RegraDominioTest.java` e o contrato abstrato `RegraDominioContractTest`:
-  - comportamentos: `de` (aceita e rejeita com a mensagem), `aceitarTudo`, `e` (a primeira rejeição vence; curto-circuito), nulos com `NullPointerException` e mensagens exatas, propagação de exceção da regra;
-  - o contrato é estendido pelas regras padrão (`REGRA_PRAZO_PADRAO`, `REGRA_FATOR_SIMPLES_PADRAO`, `PRIMEIRA_PARCELA_AMORTIZA`) e por uma regra de consumidor.
-- [ ] T010 GREEN `RegraDominio.java` (Javadoc com contrato de mensagem estática, `V.4`; `default e` justificado, `JA-11`)
+- [ ] T009 **Reuso** (sem RED/GREEN próprio): `RegraDominio`, o contrato abstrato `RegraDominioContractTest` e `RegraDominioPadraoTest`/`RegraDominioConsumidorContractTest` já existem (Spec 015) e não são recriados nem alterados. As regras padrão da 013 estendem o contrato existente quando suas constantes nascem: `REGRA_PRAZO_PADRAO` (T024), `REGRA_FATOR_SIMPLES_PADRAO` (T028) e `PRIMEIRA_PARCELA_AMORTIZA` (T046).
+- [ ] T010 **Reuso**: aplicar as regras pelo auxiliar existente `AplicacaoRegra.exigir` (rejeição → `IllegalArgumentException` com a mensagem da regra; `Optional` nulo → `IllegalArgumentException` estática) e usar `LimitesMonetarios.PRECISAO_MAXIMA`/`ESCALA_MAXIMA_PERCENTUAL` no formato `Percentual`; nenhuma constante nova em `LimitesMonetarios`
 - [ ] T011 TDD RED `PrazoTest.java` e `ConvencaoDiasTest.java`:
   - teto estrutural `0..1000000`/`1..100000` (fronteiras e mensagem exata), MDC (`45/30 == 3/2`);
   - `ZERO`/`UM_PERIODO`, `isInteiro`, `compareTo`, `toString`;
@@ -158,15 +156,15 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 ## Phase 7: Documentação e proveniência
 
-- [ ] T056 [P] `docs/fontes.md`: linhas `F-24` e `F-25` como `CONVENCAO_TECNICA`, com evidência, revisão, escopo e vetores. Conferir o localizador B3 (*Caderno de Fórmulas — Notas Comerciais*, §3.3.1.1: título, versão, escopo) antes de citá-lo; se não for conferível, omiti-lo. Nunca usar "oficial" (`V.2`, `V.5`)
-- [ ] T057 [P] `README.md`, `brasil4j-exemplos/README.md`, `CHANGELOG.md` ("Não lançado") e `docs/arquitetura.md` (oito tipos novos em `financas`, extensões em `kotlin.financas`), incluindo as regras padrão e como substituí-las
+- [ ] T056 [P] `docs/fontes.md`: linhas `F-25` e `F-26` como `CONVENCAO_TECNICA`, com evidência, revisão, escopo e vetores. Conferir o localizador B3 (*Caderno de Fórmulas — Notas Comerciais*, §3.3.1.1: título, versão, escopo) antes de citá-lo; se não for conferível, omiti-lo. Nunca usar "oficial" (`V.2`, `V.5`)
+- [ ] T057 [P] `README.md`, `brasil4j-exemplos/README.md`, `CHANGELOG.md` ("Não lançado") e `docs/arquitetura.md` (sete tipos novos em `financas`, extensões em `kotlin.financas`), incluindo as regras padrão e como substituí-las
 
 ## Phase 8: Gates finais e entrega
 
 - [ ] T058 Gates:
   - `ArchitectureTest` sem alteração e verde; japicmp contra a última tag (T005) sem incompatibilidade;
   - busca confirmando que nenhum arquivo novo importa tipos da Spec 012 nem de `identidade` (`FR-010`, `AR-5`);
-  - `./mvnw -B clean verify` em JDK 8 e 21 (JaCoCo `>= 90/85`, DocLint, Dokka); `python3 scripts/check-bytecode.py`; PIT `>= 89`.
+  - `./mvnw -B clean verify` em JDK 8 e 21 (JaCoCo `>= 90/85`, DocLint, Dokka); `python3 scripts/check-bytecode.py`; PIT no limiar vigente (`90`) sem rebaixá-lo.
 - [ ] T059 Revisão independente do código por outro modelo, com a checklist de 12 lentes (`VI.9`); registrar achados em `analysis.md`
 - [ ] T060 Resolver os achados MUST FIX e SHOULD FIX, cada um primeiro como teste RED
 - [ ] T061 Após T060: **repetir** os gates afetados de T058, reexecutar a análise de consistência e registrar a evidência final em `analysis.md` §5 (comandos, datas ISO 8601, pontuações)
@@ -175,10 +173,10 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 ## Dependencies & Execution Order
 
 - **Fases 0 e 1**: Phase 0 concluída. T005 bloqueia tudo; T006 → T007 → T008.
-- **Phase 2**: T009 → T010; T011 → T012; T013 independente; T014 → … → T021, em sequência.
-- **US1**: depende de T010, T012, T013 e T021. T022 → T023 → T024 → T025 → T026 → T027 → T028 → T029 → T030 → T031 → T032.
+- **Phase 2**: T009 e T010 são reuso (sem código novo); T011 → T012; T013 independente; T014 → … → T021, em sequência.
+- **US1**: depende de T012, T013 e T021. T022 → T023 → T024 → T025 → T026 → T027 → T028 → T029 → T030 → T031 → T032.
 - **US2**: depende de T032 (estende `Juros.java`). T033 → T034 → T035 → T036; T037 `[P]` após T036.
-- **US3**: depende de T010 e de `Percentual`/`Dinheiro`.
+- **US3**: depende de `RegraDominio` (existente) e de `Percentual`/`Dinheiro`.
   - T038 → T039 → T040 → T041 → T042.
   - T043 e T045 `[P]` após T042.
   - T044 após T043; T046 após T045; T047 após T046 e T044; T048 após T047; T049 por último.

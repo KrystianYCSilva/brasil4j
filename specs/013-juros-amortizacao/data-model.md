@@ -1,6 +1,6 @@
 # Data Model · Spec 013 — Juros, equivalência de taxas e amortização (Price e SAC)
 
-## 1. `RegraDominio<T>` (interface funcional pública)
+## 1. `RegraDominio<T>` (interface funcional pública existente, Spec 015; reusada)
 
 - `verificar(T)` devolve `Optional<String>`: vazio quando a regra aceita; quando rejeita, a mensagem estática de rejeição.
 - Fábricas `de(Predicate, mensagem)` e `aceitarTudo()`; composição `e(...)`, em que a primeira rejeição vence.

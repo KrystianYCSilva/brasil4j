@@ -1,13 +1,13 @@
 # Contrato público · Spec 013 (`io.github.brasil4j.financas`)
 
-Todos os tipos são novos: a mudança é aditiva sobre a última tag de release (hoje `v0.2.0`).
+Os tipos das seções 2 a 4 são novos; `RegraDominio` (seção 1) já existe desde a Spec 015 e é reusada sem alteração. A mudança é aditiva sobre a última tag de release (`v0.2.0`).
 - **Falhas e nulos**: toda falha de domínio com argumento não nulo é `IllegalArgumentException` com mensagem estática em PT-BR, sem eco de entrada (`V.4`, `JA-6`). Argumento nulo, inclusive item nulo de lista, lança `NullPointerException` via `Objects.requireNonNull` com mensagem estática (`JA-5`, `FR-009`; política do pacote após a Spec 015).
-- **Nomes da API existente**: `Moeda`, `Dinheiro` e as fábricas citadas aqui seguem a API pós-015. Os nomes das fábricas de `Moeda` podem mudar (por exemplo, para PT-BR) e são alinhados na T005.
+- **Nomes da API existente**: seguem a API pós-015 em `develop` (`ab25b44`): `Moeda.de`/`deIso`/`deJdk`, `MetodoArredondamento.deModoJdk`, `Dinheiro` com igualdade por `(código, casas)` e valor, `PoliticaResiduo.PRIMEIRAS_PARCELAS` como `CriterioResiduo`, `LimitesMonetarios.PRECISAO_MAXIMA` (`38`) e `ESCALA_MAXIMA_PERCENTUAL` (`40`).
 - **Forma dos tipos**: são `final` e imutáveis, sem construtores públicos (`JA-2`, `JA-3`).
 - **Regras de domínio**: todo limite ou rejeição de domínio é uma `RegraDominio` padrão substituível (`research.md` D17).
 - **Dependências**: nenhuma dependência de tipos da Spec 012.
 
-## 1. Regra de domínio
+## 1. Regra de domínio (existente, Spec 015)
 
 ```java
 @FunctionalInterface
@@ -22,6 +22,7 @@ public interface RegraDominio<T> {
 - **Contrato**: a mensagem devolvida é usada como mensagem de uma `IllegalArgumentException` lançada por quem aplica a regra. Ela deve ser estática e não conter a entrada (`V.4`), e isso é responsabilidade de quem cria a regra. Exceções lançadas pela regra propagam sem alteração.
 - **Nulos** (`NullPointerException`): `de` exige argumentos não nulos (`"A condição da regra não pode ser nula."`, `"A mensagem de rejeição não pode ser nula."`), e `e` exige `proxima` não nula (`"A regra seguinte não pode ser nula."`).
 - **`default` justificado (`JA-11`)**: `e` é a composição canônica do contrato, sem estado, como em `ValidationRule.and` da Spec 010.
+- **Aplicação pelo núcleo** (`AplicacaoRegra`, Spec 015): a rejeição vira `IllegalArgumentException` com a mensagem da regra, usada como está; um `Optional` nulo devolvido pela regra vira `IllegalArgumentException` estática: `"A regra de prazo devolveu um resultado nulo."`, `"A regra do fator simples devolveu um resultado nulo."` e `"A regra da primeira parcela devolveu um resultado nulo."`.
 
 ## 2. Prazo e convenções
 
@@ -188,6 +189,9 @@ public final class CronogramaAmortizacao<T extends Dinheiro> {
 - `"Os valores monetários devem ter a mesma moeda."`
 - `"A prestação Price não amortiza o principal no primeiro período."`
 - `"A regra de domínio não pode ser nula."`
+- `"O número da parcela deve ser positivo."`
+- `"O saldo inicial não pode ser negativo."`
+- `NullPointerException`: `"O principal não pode ser nulo."`, `"A taxa por período não pode ser nula."`, `"O saldo inicial não pode ser nulo."`, `"Os juros não podem ser nulos."`, `"A amortização não pode ser nula."`, `"A lista de parcelas não pode ser nula nem conter itens nulos."`
 
 ## 5. Kotlin (`io.github.brasil4j.kotlin.financas`, arquivo `JurosAmortizacao.kt`)
 
@@ -218,6 +222,6 @@ public infix fun Long.diasEm(convencao: ConvencaoDias): Prazo
 
 ## 6. Compatibilidade
 
-- **Binária e fonte**: aditiva (`JA-10`). Nenhum tipo publicado muda; japicmp contra a última tag de release (confirmada no rebase, T005) sem incompatibilidade.
+- **Binária e fonte**: aditiva (`JA-10`). Nenhum tipo publicado muda; japicmp contra a última tag de release (`v0.2.0`, confirmada no rebase sobre `ab25b44`, T005) sem incompatibilidade.
 - **Comportamental**: nenhum comportamento existente muda. A extração de `ValidacaoContexto` preserva tipos e mensagens de `CalculadoraFinanceira`, com caracterização antes (`TQ-2`).
 - **Visibilidade**: os tipos auxiliares (`PotenciaFracionaria`, `MotorPrice`, `MotorSac`, `ConstrutorCronograma`, `OperacoesTipadas`, `ValidacaoContexto`) são pacote-privados (`JA-1`). `ArchitectureTest` permanece verde: `financas` só depende do JDK e não depende de `identidade` (`AR-5`).

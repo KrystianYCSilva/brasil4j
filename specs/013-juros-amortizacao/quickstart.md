@@ -77,7 +77,7 @@ MotorAmortizacao<Real> americano = (principal, taxa, n) -> {
 };
 ```
 
-> O sistema americano acima ilustra o contrato: juros periódicos e principal na última parcela. A versão testada fica em `AmortizacaoAmericanaConsumidorContractTest` e em `JurosAmortizacaoExemplosTest`. `Dinheiro.isPositivo()` e `Percentual.isNegativo()` já são API publicada; os nomes de `Moeda`/`Dinheiro` seguem a API pós-015.
+> O sistema americano acima ilustra o contrato: juros periódicos e principal na última parcela. A versão testada fica em `AmortizacaoAmericanaConsumidorContractTest` e em `JurosAmortizacaoExemplosTest`. `Dinheiro.isPositivo()` e `Percentual.isNegativo()` já são API publicada; os nomes seguem a API pós-015 (`Moeda.deIso`, `MetodoArredondamento.deModoJdk`, `RegraDominio` existente).
 
 ## Kotlin
 

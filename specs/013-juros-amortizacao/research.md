@@ -174,7 +174,7 @@ Todos os vetores abaixo foram recalculados de forma independente do rascunho Ant
   - `ANO_CIVIL_365`: `365` dias fixos, inclusive em ano bissexto (`366` dias → `p = 366/365`).
   - `ANO_DIAS_UTEIS_252`: `252` por ano, em dias úteis contados pelo consumidor.
   - Ajustes de datas (por exemplo, as regras de dia `31` das convenções `30/360`) e o calendário de feriados ficam com o consumidor (`V.6`).
-- **Proveniência**: `F-24`/`F-25` como `CONVENCAO_TECNICA` (`V.5`). Localizador citado pela revisão para a base `252`: B3, *Caderno de Fórmulas — Notas Comerciais*, §3.3.1.1, escopo notas comerciais. O PDF foi obtido, mas o texto não pôde ser extraído nesta revisão. O localizador fica **a conferir** (conteúdo, revisão e escopo) na T056, antes de entrar em `docs/fontes.md`, e nunca como "oficial".
+- **Proveniência**: `F-25`/`F-26` como `CONVENCAO_TECNICA` (`V.5`). Localizador citado pela revisão para a base `252`: B3, *Caderno de Fórmulas — Notas Comerciais*, §3.3.1.1, escopo notas comerciais. O PDF foi obtido, mas o texto não pôde ser extraído nesta revisão. O localizador fica **a conferir** (conteúdo, revisão e escopo) na T056, antes de entrar em `docs/fontes.md`, e nunca como "oficial".
 - **Vetores verificados (`PADRAO`, taxa `12%` a.a.)**:
   - Base `360`, `90` dias (`1/4`) → `0.02873734472208028042542138437061005`; montante composto de `R$ 1000.00` = `R$ 1028.74`; juros simples `R$ 30.00`.
   - Base `360`, `1` dia → `0.0003148514589497289392119267356096346`.
@@ -217,13 +217,13 @@ Todos os vetores abaixo foram recalculados de forma independente do rascunho Ant
 | `fatorSimples` "exato" | racional `(b + i·a)/b` arredondado uma vez; `<= 0` rejeitado | **corrigido** (D5) |
 | Newton "até duas iterações coincidirem" | Newton só gera o candidato; envoltória verificada e decisão exata | **corrigido** (D3) |
 | Limite de `Percentual` não citado | `precision <= 38` e `scale <= 40`, arredondamento único | **acrescentado** (D4) |
-| IDs de proveniência `F-22`/`F-23` | `F-22`/`F-23` pertencem à Spec 012 | **corrigido** para `F-24`/`F-25` |
+| IDs de proveniência `F-22`/`F-23` | `F-22`/`F-23` pertencem à Spec 012 e `F-24` à Spec 015 (UF → DDD) | **corrigido** para `F-25`/`F-26` |
 
 ## D13 · Proveniência (`V.2`, `V.5`, `V.6`)
 
-- **Decision**: `F-24` e `F-25` entram em `docs/fontes.md` como `CONVENCAO_TECNICA`.
-  - `F-24`: juros simples e compostos, taxas proporcional e equivalente, fator e taxa acumulados, bases `30/360/365/252`.
-  - `F-25`: Price e SAC, incluindo a rejeição do Price degenerado como regra de domínio da biblioteca.
+- **Decision**: `F-25` e `F-26` entram em `docs/fontes.md` como `CONVENCAO_TECNICA`.
+  - `F-25`: juros simples e compostos, taxas proporcional e equivalente, fator e taxa acumulados, bases `30/360/365/252`.
+  - `F-26`: Price e SAC, incluindo a rejeição do Price degenerado como regra de domínio da biblioteca.
   - Cada linha registra a evidência nos vetores desta pesquisa, a revisão `2026-11-28` e o escopo "matemática financeira de cronogramas e juros; sem regra contratual, de produto ou tributária", além do localizador B3 de D9 depois de conferido. Nenhum texto público usa "oficial".
 
 ## D14 · Reconciliação, políticas retidas e limites de `38` dígitos
@@ -260,7 +260,7 @@ Cada afirmação foi verificada: os contraexemplos foram recalculados no protót
 | MUST · arredondamento único, `38` dígitos, rota monetária | — | **aceito**; rota pelo `Percentual` publicado, sem rota nova em `AritmeticaMonetaria` (D4, decisão do mantenedor) |
 | MUST · reconciliação (juros zero, moeda estática, `38` dígitos na fábrica, políticas) | `exigirMesmaMoeda` ecoa as moedas | **aceito** (D11, D14) |
 | MUST · ordem e cobertura das tarefas | — | **aceito** (`tasks.md` refeito) |
-| SHOULD · bases de dias, vetores `360/365`, `F-24/F-25` | vetores calculados | **aceito** (D9); localizador B3 a conferir |
+| SHOULD · bases de dias, vetores `360/365`, `F-25/F-26` | vetores calculados | **aceito** (D9); localizador B3 a conferir |
 | SHOULD · reuso, cast canônico, `MathContext` compartilhado | invariante canônico confirmado, mas indireto | **aceito** (D11), recriando pelo receptor |
 | SHOULD · `emPeriodos`, nulos, Kotlin, JARs, tag do japicmp | — | **aceito**; `emPeriodos` removido em vez de especificado (D2); nulos passam a `NullPointerException` (decisão do mantenedor, `JA-5`) |
 | SHOULD · última prestação `34003`/`340.023`, SAC, monotonicidade | reproduzido | **aceito** (D7, D8, T048) |
@@ -271,7 +271,7 @@ Nenhum ponto foi rejeitado. Dois foram resolvidos por um mecanismo diferente do 
 ## D17 · Pontos de extensão: limites e rejeições como padrões seguros substituíveis (decisão do mantenedor)
 
 - **Decision**: todo limite e toda rejeição de domínio desta spec é uma **regra padrão** publicada como constante e substituível por configuração, sem editar a biblioteca (`DQ-8`, `DQ-16`; mesma filosofia de `ValidationRule`/`DocumentParsers.builder` da Spec 010).
-  - **Abstração**: `@FunctionalInterface RegraDominio<T>` em `financas`, com `Optional<String> verificar(T valor)` (vazio = aceito; presente = mensagem estática de rejeição); as fábricas `de(Predicate<? super T>, String)` e `aceitarTudo()`; e a composição `e(RegraDominio<? super T>)`, que devolve a primeira rejeição. Quem usa a regra lança `IllegalArgumentException` com a mensagem devolvida. Exceções lançadas pela própria regra propagam sem alteração.
+  - **Abstração** (publicada pela Spec 015 e reusada aqui sem alteração): `@FunctionalInterface RegraDominio<T>` em `financas`, com `Optional<String> verificar(T valor)` (vazio = aceito; presente = mensagem estática de rejeição); as fábricas `de(Predicate<? super T>, String)` e `aceitarTudo()`; e a composição `e(RegraDominio<? super T>)`, que devolve a primeira rejeição. Quem usa a regra lança `IllegalArgumentException` com a mensagem devolvida. Exceções lançadas pela própria regra propagam sem alteração.
   - **Por que não reusar `ValidationRule`**: ela está em `identidade` e devolve `Rejection`/`RejectionReason` de documentos. Reusá-la acoplaria `financas` a `identidade`, o que `AR-5` proíbe, e a semântica de `RejectionReason` não cabe no domínio. Mover a interface para um bloco compartilhado seria mudança incompatível na API publicada da Spec 010.
   - **Pontos de extensão e padrões**:
 

@@ -30,14 +30,14 @@
   - políticas direcionais; limites de magnitude e de `38` dígitos;
   - taxa abaixo da resolução de `Percentual`.
 - [x] Escopo delimitado (sem calendário de feriados, ajustes de datas, Selic/IPCA/CDI, IOF, TAC ou CET)
-- [x] Dependências e premissas identificadas (independente da Spec 012; implementação após a Spec 015, com nulos como `NullPointerException` e nomes da API pós-015; sem dependência de `identidade`, `AR-5`)
+- [x] Dependências e premissas identificadas (independente da Spec 012; implementação sobre a API pós-015 (`ab25b44`), com nulos como `NullPointerException`, `RegraDominio`/`LimitesMonetarios` reusados e proveniência `F-25`/`F-26`; sem dependência de `identidade`, `AR-5`)
 
 ## Feature Readiness
 
 - [x] Todos os requisitos funcionais têm critério de aceitação claro
 - [x] Cenários cobrem os fluxos primários e as customizações em Java e Kotlin
 - [x] A feature atende os resultados mensuráveis dos critérios de sucesso
-- [x] Proveniência (`V.2`, `V.5`, `V.6`): `F-24` e `F-25` como `CONVENCAO_TECNICA`; o localizador B3 será conferido antes de citar; nenhum rótulo "oficial"
+- [x] Proveniência (`V.2`, `V.5`, `V.6`): `F-25` e `F-26` como `CONVENCAO_TECNICA`; o localizador B3 será conferido antes de citar; nenhum rótulo "oficial"
 - [x] Nenhum detalhe de implementação vaza para as histórias de usuário (o algoritmo fica em `research.md` e `plan.md`)
 
 ## Notes
