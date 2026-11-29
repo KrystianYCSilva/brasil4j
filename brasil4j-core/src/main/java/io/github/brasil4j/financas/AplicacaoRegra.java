@@ -8,6 +8,14 @@ final class AplicacaoRegra {
     private AplicacaoRegra() {
     }
 
+    /** Valida o retorno de uma regra: {@code null} é retorno inválido de callback e vira IAE estática. */
+    static Optional<String> exigirResultado(Optional<String> resultado) {
+        if (resultado == null) {
+            throw new IllegalArgumentException("A regra de domínio devolveu um resultado nulo.");
+        }
+        return resultado;
+    }
+
     /**
      * Aplica {@code regra} a {@code valor}.
      *

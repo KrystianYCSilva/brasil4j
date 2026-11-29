@@ -22,6 +22,12 @@ public interface CriterioResiduo {
     /**
      * Escolhe os itens que recebem uma unidade mínima extra.
      *
+     * <p>Pré-condições (garantidas pelo núcleo; uma chamada direta que as viole recebe
+     * {@link NullPointerException} para {@code restos} ou elemento nulo e {@link IllegalArgumentException}
+     * para resto não positivo ou {@code unidades} fora de {@code 0..restos.length}, na implementação da
+     * biblioteca): {@code restos} e seus elementos não nulos, restos estritamente positivos e
+     * {@code 0 <= unidades <= restos.length} (o núcleo só invoca o critério com {@code unidades >= 1}).
+     *
      * @param restos restos fracionários positivos dos itens elegíveis, na ordem original (cópia defensiva)
      * @param unidades quantidade de itens a escolher, {@code 1 <= unidades <= restos.length}
      * @return exatamente {@code unidades} índices distintos em {@code [0, restos.length)}

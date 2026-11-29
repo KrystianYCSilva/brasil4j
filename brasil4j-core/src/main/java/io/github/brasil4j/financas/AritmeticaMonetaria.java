@@ -177,7 +177,7 @@ final class AritmeticaMonetaria {
         return stripped.scale() < 0 ? stripped.setScale(0, RoundingMode.UNNECESSARY) : stripped;
     }
 
-    static BigDecimal[] reconciliarFaixasMaioresRestos(
+    static BigDecimal[] reconciliarFaixas(
             BigDecimal totalEscalado,
             int casasDecimais,
             BigDecimal[] valoresExatosNaoNegativos,
@@ -214,6 +214,15 @@ final class AritmeticaMonetaria {
             resultado[i] = normalizarZero(new BigDecimal(cotas[i], casasDecimais), casasDecimais);
         }
         return resultado;
+    }
+
+    /** Texto dos atalhos de {@link LeitorMonetario}, validado antes de invocar o leitor do consumidor. */
+    static void exigirTexto(String texto) {
+        Objects.requireNonNull(texto, "O texto monetário não pode ser nulo.");
+    }
+
+    static void exigirMoeda(Moeda moeda) {
+        Objects.requireNonNull(moeda, "A moeda não pode ser nula.");
     }
 
     static void exigirCriterio(CriterioResiduo criterio) {

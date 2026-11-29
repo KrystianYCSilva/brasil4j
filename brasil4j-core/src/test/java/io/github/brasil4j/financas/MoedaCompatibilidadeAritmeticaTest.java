@@ -102,4 +102,48 @@ class MoedaCompatibilidadeAritmeticaTest {
                 () -> TabelaProgressiva.paraMoeda(A).faixaAte(QuantiaMonetaria.de("1.00", Moeda.de("BRY", 2, "A")), Percentual.ZERO));
         assertEquals("A moeda do limite diverge da moeda da tabela.", limite.getMessage());
     }
+
+    private static final class MoedaMutavel implements Moeda {
+        private String codigo = "BRX";
+
+        @Override
+        public String getCodigo() {
+            return codigo;
+        }
+
+        @Override
+        public int getCasasDecimais() {
+            return 2;
+        }
+
+        @Override
+        public String getSimbolo() {
+            return "A";
+        }
+    }
+
+    @Test
+    void conversaoCapturaInstantaneoDoDestinoAntesDaEstrategia() {
+        MoedaMutavel destino = new MoedaMutavel();
+        java.util.concurrent.atomic.AtomicReference<Moeda> recebida = new java.util.concurrent.atomic.AtomicReference<>();
+        ConversaoMonetaria muda = (valor, alvo, arredondamento) -> {
+            recebida.set(alvo);
+            destino.codigo = "BRY";
+            return QuantiaMonetaria.de("1.00", A);
+        };
+        Dinheiro resultado = Real.de("1.00").converter(muda, destino);
+        assertEquals("BRX", resultado.getMoeda().getCodigo());
+        assertEquals("BRX", recebida.get().getCodigo());
+        org.junit.jupiter.api.Assertions.assertNotSame(destino, recebida.get());
+    }
+
+    @Test
+    void valoresIgualPorCodigoECasasPodemTerMoedasComSimbolosDiferentes() {
+        QuantiaMonetaria a = QuantiaMonetaria.de("1.50", A);
+        QuantiaMonetaria b = QuantiaMonetaria.de("1.50", B);
+        assertEquals(a, b);
+        assertNotEquals(a.getMoeda(), b.getMoeda());
+        assertEquals("A", a.getMoeda().getSimbolo());
+        assertEquals("B", b.getMoeda().getSimbolo());
+    }
 }

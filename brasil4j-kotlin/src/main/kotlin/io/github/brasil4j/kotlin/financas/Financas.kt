@@ -638,7 +638,7 @@ public fun String.lerReais(): Real = FormatadorMonetario.PT_BR.lerReais(this)
  * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
  * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerReais(leitor: LeitorMonetario): Real = leitor.lerReais(this)
+public fun String.lerReais(leitor: LeitorMonetario): Real = leitor.lerReais(this, MetodoArredondamento.ABNT_NBR_5891)
 
 /**
  * Interpreta estritamente esta string como [Real] usando [leitor] e retendo [arredondamento].
@@ -662,7 +662,7 @@ public fun String.lerDolares(): Dolar = FormatadorMonetario.PT_BR.lerDolares(thi
  * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
  * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerDolares(leitor: LeitorMonetario): Dolar = leitor.lerDolares(this)
+public fun String.lerDolares(leitor: LeitorMonetario): Dolar = leitor.lerDolares(this, MetodoArredondamento.ABNT_NBR_5891)
 
 /**
  * Interpreta estritamente esta string como [Dolar] usando [leitor] e retendo [arredondamento].
@@ -686,7 +686,7 @@ public fun String.lerEuros(): Euro = FormatadorMonetario.PT_BR.lerEuros(this)
  * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
  * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerEuros(leitor: LeitorMonetario): Euro = leitor.lerEuros(this)
+public fun String.lerEuros(leitor: LeitorMonetario): Euro = leitor.lerEuros(this, MetodoArredondamento.ABNT_NBR_5891)
 
 /**
  * Interpreta estritamente esta string como [Euro] usando [leitor] e retendo [arredondamento].
@@ -710,7 +710,8 @@ public fun String.lerMoeda(moeda: Moeda): Dinheiro = FormatadorMonetario.PT_BR.l
  * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
  * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerMoeda(moeda: Moeda, leitor: LeitorMonetario): Dinheiro = leitor.lerMoeda(this, moeda)
+public fun String.lerMoeda(moeda: Moeda, leitor: LeitorMonetario): Dinheiro =
+    leitor.lerMoeda(this, moeda, MetodoArredondamento.ABNT_NBR_5891)
 
 /**
  * Interpreta estritamente esta string em [moeda] usando [leitor] e retendo [arredondamento].

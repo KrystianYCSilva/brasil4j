@@ -205,7 +205,7 @@ public final class TabelaProgressiva<T extends Dinheiro> {
                     valorExatoTotal, casas, arredondamento);
             valorTotal = construtorTipo.apply(totalEscalado, arredondamento);
             BigDecimal[] reconciliados =
-                    AritmeticaMonetaria.reconciliarFaixasMaioresRestos(totalEscalado, casas, valoresExatos, reconciliacao);
+                    AritmeticaMonetaria.reconciliarFaixas(totalEscalado, casas, valoresExatos, reconciliacao);
             for (int i = 0; i < n; i++) {
                 valoresApurados.add(construtorTipo.apply(reconciliados[i], arredondamento));
             }
@@ -377,13 +377,13 @@ public final class TabelaProgressiva<T extends Dinheiro> {
         public TabelaProgressiva<T> faixaAcima(Percentual aliquotaFinal) {
             exigirAberto();
             validarAliquotaNaoNegativa(aliquotaFinal);
-            encerrado = true;
 
             BigDecimal parcelaDeduzir = AritmeticaMonetaria.normalizarDecimalPlano(
                     ultimoLimite.valor.multiply(aliquotaFinal.getFator()).subtract(impostoMaximoAcumuladoExato));
             acumulador.add(new FaixaProgressiva<>(
                     acumulador.size() + 1, ultimoLimite, null, aliquotaFinal, parcelaDeduzir));
 
+            encerrado = true;
             return new TabelaProgressiva<>(
                     moeda, construtorTipo, Collections.unmodifiableList(new ArrayList<>(acumulador)));
         }

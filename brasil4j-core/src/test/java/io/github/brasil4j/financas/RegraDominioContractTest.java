@@ -102,4 +102,18 @@ abstract class RegraDominioContractTest<T> {
         assertEquals(Optional.empty(), RegraDominio.<T>de(valor -> true, "x").verificar(valorAceito()));
         assertEquals(Optional.of("x"), RegraDominio.<T>de(valor -> false, "x").verificar(valorAceito()));
     }
+
+    @Test
+    void conjuncaoRejeitaOptionalNuloDeQualquerOperandoComMensagemEstaticaEPreservaCurtoCircuito() {
+        String mensagem = "A regra de domínio devolveu um resultado nulo.";
+        RegraDominio<T> nula = valor -> null;
+        IllegalArgumentException primeira = assertThrowsExactly(
+                IllegalArgumentException.class, () -> nula.e(regra()).verificar(valorAceito()));
+        assertEquals(mensagem, primeira.getMessage());
+        IllegalArgumentException segunda = assertThrowsExactly(
+                IllegalArgumentException.class, () -> regra().e(nula).verificar(valorAceito()));
+        assertEquals(mensagem, segunda.getMessage());
+        // curto-circuito: a primeira rejeição vence antes de consultar um segundo operando que devolveria nulo
+        assertEquals(Optional.of(mensagemEsperada()), regra().e(nula).verificar(valorRejeitado()));
+    }
 }

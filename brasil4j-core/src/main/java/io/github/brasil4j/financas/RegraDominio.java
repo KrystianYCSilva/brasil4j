@@ -67,6 +67,9 @@ public interface RegraDominio<T> {
      * Compõe esta regra com {@code proxima} em conjunção com curto-circuito: a primeira rejeição vence e a
      * regra seguinte não é consultada depois dela.
      *
+     * <p>Um {@code Optional} {@code null} devolvido por qualquer operando é retorno inválido e falha com
+     * {@link IllegalArgumentException} de mensagem estática.
+     *
      * <p>Este método é {@code default} porque a conjunção é a composição canônica, sem estado, que todas as
      * implementações compartilham; uma implementação que a sobrescrever deve preservar a semântica.
      *
@@ -77,8 +80,8 @@ public interface RegraDominio<T> {
     default RegraDominio<T> e(RegraDominio<? super T> proxima) {
         Objects.requireNonNull(proxima, "A regra seguinte não pode ser nula.");
         return valor -> {
-            Optional<String> primeira = verificar(valor);
-            return primeira.isPresent() ? primeira : proxima.verificar(valor);
+            Optional<String> primeira = AplicacaoRegra.exigirResultado(verificar(valor));
+            return primeira.isPresent() ? primeira : AplicacaoRegra.exigirResultado(proxima.verificar(valor));
         };
     }
 }

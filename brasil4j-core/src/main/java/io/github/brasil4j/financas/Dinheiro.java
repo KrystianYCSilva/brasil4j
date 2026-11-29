@@ -564,8 +564,10 @@ public abstract class Dinheiro {
         Objects.requireNonNull(conversao, "A conversão monetária não pode ser nula.");
         Objects.requireNonNull(destino, "A moeda de destino não pode ser nula.");
         AritmeticaMonetaria.exigirArredondamento(novoArredondamento);
-        Dinheiro convertido = conversao.converter(this, destino, novoArredondamento);
-        if (convertido == null || !Moeda.mesmaMoeda(destino, convertido.moeda)) {
+        // Instantâneo antes da estratégia: uma Moeda mutável do consumidor não muda o alvo no meio da conversão.
+        MoedaPadrao alvo = ValidacaoMoeda.capturarSnapshot(destino);
+        Dinheiro convertido = conversao.converter(this, alvo, novoArredondamento);
+        if (convertido == null || !ValidacaoMoeda.mesmaMoeda(alvo, convertido.moeda)) {
             throw new IllegalArgumentException(
                     "A conversão devolveu um resultado nulo ou de moeda diferente da de destino.");
         }
@@ -589,7 +591,9 @@ public abstract class Dinheiro {
 
     /**
      * Compara igualdade contábil por {@code (moeda.codigo, moeda.casasDecimais, valor)}.
-     * Nota: {@link #getArredondamento()} não integra a igualdade contábil.
+     * Nota: {@link #getArredondamento()} não integra a igualdade contábil, nem o símbolo da moeda: dois
+     * valores de mesmo código e casas com símbolos diferentes são iguais, ainda que {@link #getMoeda()}
+     * devolva moedas distintas ({@code Moeda.equals} inclui o símbolo).
      */
     @Override
     public final boolean equals(Object outro) {
