@@ -1,6 +1,7 @@
 package io.github.brasil4j.financas;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Validações e fábricas de {@link Moeda} isoladas em classe sem supertipos, garantindo um grafo
@@ -17,7 +18,8 @@ final class ValidacaoMoeda {
 
     static Moeda criarConstanteInicial(String codigo, String simbolo) {
         validarCodigoAsciiVisivel(codigo);
-        validarSimbolo(simbolo);
+        validarInvariantesSimbolo(simbolo);
+        aplicarRegraSimbolo(RepertorioSimbolo.PADRAO, simbolo);
         return new MoedaPadrao(codigo, CASAS_DECIMAIS_PADRAO, simbolo);
     }
 
@@ -52,9 +54,16 @@ final class ValidacaoMoeda {
     }
 
     static MoedaPadrao criarGeral(String codigo, int casasDecimais, String simbolo) {
+        return criarGeral(codigo, casasDecimais, simbolo, RepertorioSimbolo.PADRAO);
+    }
+
+    static MoedaPadrao criarGeral(
+            String codigo, int casasDecimais, String simbolo, RegraDominio<String> regraSimbolo) {
+        Objects.requireNonNull(regraSimbolo, "A regra de símbolo não pode ser nula.");
         validarCodigoAsciiVisivel(codigo);
         validarCasasDecimais(casasDecimais);
-        validarSimbolo(simbolo);
+        validarInvariantesSimbolo(simbolo);
+        aplicarRegraSimbolo(regraSimbolo, simbolo);
         @SuppressWarnings("unused")
         Moeda init = Moeda.BRL;
         return new MoedaPadrao(codigo, casasDecimais, simbolo);
@@ -141,7 +150,8 @@ final class ValidacaoMoeda {
         }
     }
 
-    private static void validarSimbolo(String simbolo) {
+    /** Invariantes de representação do símbolo, aplicadas antes de qualquer regra (padrão ou injetada). */
+    private static void validarInvariantesSimbolo(String simbolo) {
         Objects.requireNonNull(simbolo, "O símbolo da moeda não pode ser nulo.");
         if (simbolo.isEmpty() || simbolo.length() > TAMANHO_MAXIMO_TEXTO) {
             throw new IllegalArgumentException("O símbolo da moeda deve conter entre 1 e 16 caracteres.");
@@ -149,25 +159,25 @@ final class ValidacaoMoeda {
         for (int i = 0; i < simbolo.length(); ) {
             char ch = simbolo.charAt(i);
             if (Character.isSurrogate(ch)) {
-                if (!Character.isHighSurrogate(ch)
-                        || i + 1 >= simbolo.length()
-                        || !Character.isLowSurrogate(simbolo.charAt(i + 1))) {
+                boolean parValido = Character.isHighSurrogate(ch)
+                        && i + 1 < simbolo.length()
+                        && Character.isLowSurrogate(simbolo.charAt(i + 1));
+                if (!parValido) {
                     throw new IllegalArgumentException("O símbolo da moeda contém surrogate Unicode isolado inválido.");
                 }
             }
-            int cp = simbolo.codePointAt(i);
-            int tipo = Character.getType(cp);
-            if (Character.isISOControl(cp)
-                    || tipo == Character.CONTROL
-                    || tipo == Character.FORMAT
-                    || tipo == Character.LINE_SEPARATOR
-                    || tipo == Character.PARAGRAPH_SEPARATOR
-                    || tipo == Character.SURROGATE
-                    || tipo == Character.UNASSIGNED) {
-                throw new IllegalArgumentException(
-                        "O símbolo da moeda não pode conter caracteres de controle ou formatação invisível.");
-            }
-            i += Character.charCount(cp);
+            i += Character.charCount(simbolo.codePointAt(i));
+        }
+    }
+
+    /** Aplica a regra de símbolo: rejeição vira {@link IllegalArgumentException} com a mensagem da regra. */
+    private static void aplicarRegraSimbolo(RegraDominio<String> regra, String simbolo) {
+        Optional<String> rejeicao = regra.verificar(simbolo);
+        if (rejeicao == null) {
+            throw new IllegalArgumentException("A regra de símbolo devolveu um resultado nulo.");
+        }
+        if (rejeicao.isPresent()) {
+            throw new IllegalArgumentException(rejeicao.get());
         }
     }
 }

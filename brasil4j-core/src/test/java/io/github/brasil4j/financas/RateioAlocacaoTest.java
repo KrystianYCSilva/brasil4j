@@ -38,8 +38,8 @@ class RateioAlocacaoTest {
 
     @Test
     void rateioExaustivoDe1A120ParcelasEm0_2_E3CasasDecimaisConservaSomaExata() {
-        Moeda jpy = Moeda.iso("JPY", 0);
-        Moeda kwd = Moeda.iso("KWD", 3);
+        Moeda jpy = Moeda.deIso("JPY", 0);
+        Moeda kwd = Moeda.deIso("KWD", 3);
 
         Dinheiro[] amostras = new Dinheiro[] {
             Real.de("100.00"),

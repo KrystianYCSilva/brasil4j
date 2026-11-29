@@ -35,7 +35,7 @@ class ArredondamentoCaracterizacaoTest {
             case "PISO":
                 return MetodoArredondamento.PISO;
             case "MEIO_PARA_BAIXO":
-                return MetodoArredondamento.fromRoundingMode(RoundingMode.HALF_DOWN);
+                return MetodoArredondamento.deModoJdk(RoundingMode.HALF_DOWN);
             default:
                 throw new IllegalArgumentException(nome);
         }

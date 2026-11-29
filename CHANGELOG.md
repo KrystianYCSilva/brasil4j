@@ -13,7 +13,7 @@
 
 ### Núcleo monetário (Spec 008)
 
-- Pacote `financas` com moedas abertas (`Moeda`, `BRL`, `USD`, `EUR`, `Moeda.iso`) e `Dinheiro` imutável em hierarquia selada (`Real`, `Dolar`, `Euro`, `QuantiaMonetaria`).
+- Pacote `financas` com moedas abertas (`Moeda`, `BRL`, `USD`, `EUR`, `Moeda.deIso`) e `Dinheiro` imutável em hierarquia selada (`Real`, `Dolar`, `Euro`, `QuantiaMonetaria`).
 - Políticas de arredondamento explícitas (`MetodoArredondamento`: `ABNT_NBR_5891`, `FINANCEIRO`, `TRUNCAMENTO`, `PARA_CIMA`, `TETO`, `PISO`), sem arredondamento implícito.
 - Parcelamento sem perda de centavos (`ratear`, com `PoliticaResiduo`) e alocação proporcional por pesos (`alocar`, maiores restos).
 - `TaxaCambio` exata e involutiva (`inverter()`).

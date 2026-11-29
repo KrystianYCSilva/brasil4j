@@ -40,7 +40,7 @@ As fontes abaixo orientam a descoberta e serão individualizadas em [fontes.md](
 
 ### 1. `Moeda`, `MetodoArredondamento` e hierarquia fechada de `Dinheiro`
 
-- **`Moeda` (`interface`)** — Define `codigo()` (não nulo/vazio, ASCII limpo), `casasDecimais()` (intervalo válido `0..18`) e `simbolo()`. Oferece constantes imutáveis prontas `Moeda.BRL` (`2`), `Moeda.USD` (`2`), `Moeda.EUR` (`2`) e fábrica `Moeda.iso(codigo, casasDecimais)` (3 letras ASCII `A-Z`), permitindo ao consumidor implementar moedas ou unidades próprias (ex.: índices fiscais de 4 casas).
+- **`Moeda` (`interface`)** — Define `codigo()` (não nulo/vazio, ASCII limpo), `casasDecimais()` (intervalo válido `0..18`) e `simbolo()`. Oferece constantes imutáveis prontas `Moeda.BRL` (`2`), `Moeda.USD` (`2`), `Moeda.EUR` (`2`) e fábrica `Moeda.deIso(codigo, casasDecimais)` (3 letras ASCII `A-Z`), permitindo ao consumidor implementar moedas ou unidades próprias (ex.: índices fiscais de 4 casas).
 - **`MetodoArredondamento`** — Política explícita aplicável a `BigDecimal`: `ABNT_NBR_5891` (`HALF_EVEN`), `FINANCEIRO` (`HALF_UP`), `TRUNCAMENTO` (`DOWN`), `PARA_CIMA` (`UP`), `TETO` (`CEILING`) e `PISO` (`FLOOR`), além de extensão funcional para regras específicas do consumidor.
 - **`Dinheiro` (`interface`) e implementações `final` (`Real`, `Dolar`, `Euro` e `QuantiaMonetaria`)**:
   - `Real`, `Dolar` e `Euro` possuem escala fixa `2` e métodos tipados (`Real.somar(Real) -> Real`, `Real.subtrair(Real) -> Real`), impedindo somar moedas distintas (`real.somar(dolar)`) **em tempo de compilação**.

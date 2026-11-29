@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Caracterização (TQ-2) do extenso com e sem subunidade e com 0, 2 e 3 casas (Spec 015, T012/T037). */
 class ExtensoSubunidadeCaracterizacaoTest {
 
-    private static final Moeda IENE = Moeda.iso("JPY", 0);
-    private static final Moeda DINAR = Moeda.iso("KWD", 3);
+    private static final Moeda IENE = Moeda.deIso("JPY", 0);
+    private static final Moeda DINAR = Moeda.deIso("KWD", 3);
 
     private static final ExtensoMonetario EXTENSO = ExtensoMonetario.PADRAO
             .comVocabulario(IENE, VocabularioMoedaExtenso.semSubunidade("iene", "ienes", GeneroGramatical.MASCULINO))

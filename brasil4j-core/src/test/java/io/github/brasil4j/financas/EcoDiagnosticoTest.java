@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
  */
 class EcoDiagnosticoTest {
 
-    private static final Moeda ZZZ = Moeda.of("ZZZ", 2, "Z");
-    private static final Moeda YYY = Moeda.of("YYY", 2, "Y");
+    private static final Moeda ZZZ = Moeda.de("ZZZ", 2, "Z");
+    private static final Moeda YYY = Moeda.de("YYY", 2, "Y");
 
     private static void exigirMensagemEstatica(Class<? extends Throwable> tipo, org.junit.jupiter.api.function.Executable acao,
             String esperada, String... sentinelas) {

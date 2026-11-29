@@ -63,10 +63,10 @@ class TaxaCambioTest {
         assertEquals(Euro.de("10.00"), Dolar.de("11.00").paraEuro(eurUsd));
 
         // Cotação inteira com zeros decimais não gera notação científica 1E+2
-        TaxaCambio ienePorDolar = TaxaCambio.de(Moeda.USD, Moeda.iso("JPY", 0), "100.00");
+        TaxaCambio ienePorDolar = TaxaCambio.de(Moeda.USD, Moeda.deIso("JPY", 0), "100.00");
         assertEquals("100", ienePorDolar.getCotacaoBase().toString());
         assertEquals("1 USD = 100 JPY", ienePorDolar.toString());
-        assertEquals(TaxaCambio.de(Moeda.USD, Moeda.iso("JPY", 0), "100"), ienePorDolar);
+        assertEquals(TaxaCambio.de(Moeda.USD, Moeda.deIso("JPY", 0), "100"), ienePorDolar);
 
         // Paridade 1:1 invertida equivale à direta na direção oposta
         TaxaCambio paridadeDireta = TaxaCambio.de(Moeda.USD, Moeda.EUR, "1.000");
@@ -92,7 +92,7 @@ class TaxaCambioTest {
         assertThrows(IllegalArgumentException.class, () -> TaxaCambio.de(Moeda.BRL, Moeda.BRL, "1.0"));
         assertThrows(
                 IllegalArgumentException.class,
-                () -> TaxaCambio.de(Moeda.BRL, Moeda.of("BRL", 2, "Reais"), "1.0"));
+                () -> TaxaCambio.de(Moeda.BRL, Moeda.de("BRL", 2, "Reais"), "1.0"));
         assertThrows(IllegalArgumentException.class, () -> TaxaCambio.de(Moeda.USD, Moeda.BRL, "0"));
         assertThrows(IllegalArgumentException.class, () -> TaxaCambio.de(Moeda.USD, Moeda.BRL, "-5.0"));
         assertThrows(NullPointerException.class, () -> TaxaCambio.de(Moeda.USD, Moeda.BRL, (String) null));
@@ -114,8 +114,8 @@ class TaxaCambioTest {
         assertThrows(NullPointerException.class, () -> Real.de("10.00").converter(null));
 
         // Conversão invertida com política customizada entre escalas distintas (KWD/3 <-> JPY/0)
-        Moeda kwd = Moeda.iso("KWD", 3);
-        Moeda jpy = Moeda.iso("JPY", 0);
+        Moeda kwd = Moeda.deIso("KWD", 3);
+        Moeda jpy = Moeda.deIso("JPY", 0);
         TaxaCambio kwdJpy = TaxaCambio.de(kwd, jpy, "485.5");
         MetodoArredondamento customHalfUp = (v, c) -> v.setScale(c, java.math.RoundingMode.HALF_UP);
         Dinheiro emJpy = Dinheiro.de("1.000", kwd).converter(kwdJpy, customHalfUp);

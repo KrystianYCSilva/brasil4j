@@ -68,8 +68,8 @@ class FormatadorMonetarioCaracterizacaoTest {
 
     @Test
     void formataMoedasSemCasasEComTresCasas() {
-        Moeda iene = Moeda.iso("JPY", 0);
-        Moeda dinar = Moeda.iso("KWD", 3);
+        Moeda iene = Moeda.deIso("JPY", 0);
+        Moeda dinar = Moeda.deIso("KWD", 3);
         assertEquals("JPY 1.234", FormatadorMonetario.builder()
                 .exibicaoSimbolo(ExibicaoSimboloMonetario.CODIGO_COM_ESPACO)
                 .build()
@@ -237,8 +237,8 @@ class FormatadorMonetarioCaracterizacaoTest {
 
     @Test
     void leituraMoedaSemCasasEComTresCasas() {
-        Moeda iene = Moeda.iso("JPY", 0);
-        Moeda dinar = Moeda.iso("KWD", 3);
+        Moeda iene = Moeda.deIso("JPY", 0);
+        Moeda dinar = Moeda.deIso("KWD", 3);
         assertEquals(QuantiaMonetaria.de("1234", iene), FormatadorMonetario.NUMERO_PT_BR.lerMoeda("1.234", iene));
         assertThrowsExactly(
                 IllegalArgumentException.class, () -> FormatadorMonetario.NUMERO_PT_BR.lerMoeda("1.234,0", iene));

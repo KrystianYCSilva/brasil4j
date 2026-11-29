@@ -175,7 +175,7 @@ class TabelaProgressivaTest {
             MetodoArredondamento.PARA_CIMA,
             MetodoArredondamento.FINANCEIRO,
             MetodoArredondamento.ABNT_NBR_5891,
-            MetodoArredondamento.fromRoundingMode(RoundingMode.HALF_DOWN)
+            MetodoArredondamento.deModoJdk(RoundingMode.HALF_DOWN)
         }) {
             ApuracaoProgressiva<Real> ap = tabA2.apurar(baseA2, ModoApuracaoProgressiva.NO_TOTAL, mAlto);
             assertEquals(Real.de("75.01"), ap.getValorTotal());
@@ -218,13 +218,13 @@ class TabelaProgressivaTest {
         assertEquals(1000, tabMil.getFaixas().size());
 
         // Moedas ISO de 0 casas (JPY) e 3 casas (KWD) (M1)
-        Moeda jpy = Moeda.iso("JPY", 0);
+        Moeda jpy = Moeda.deIso("JPY", 0);
         TabelaProgressiva<Dinheiro> tabJpy = TabelaProgressiva.paraMoeda(jpy)
                 .faixaAte("1000", Percentual.ZERO)
                 .faixaAcima(Percentual.de(10L));
         assertEquals(QuantiaMonetaria.de("50", jpy), tabJpy.apurar(QuantiaMonetaria.de("1500", jpy)).getValorTotal());
 
-        Moeda kwd = Moeda.iso("KWD", 3);
+        Moeda kwd = Moeda.deIso("KWD", 3);
         TabelaProgressiva<Dinheiro> tabKwd = TabelaProgressiva.paraMoeda(kwd)
                 .faixaAte("10.000", Percentual.ZERO)
                 .faixaAcima(Percentual.de(10L));

@@ -25,7 +25,7 @@ class FinancasJarIT {
         val ptax = TaxaCambio.umDolarEmReais("5.4832")
         assertEquals("100.00".dolares(), "548.32".reais().paraDolar(ptax))
 
-        val jpy = Moeda.iso("JPY", 0)
+        val jpy = Moeda.deIso("JPY", 0)
         val ienes = "100".emMoeda(jpy)
         assertEquals("300".emMoeda(jpy), 3 * ienes)
 

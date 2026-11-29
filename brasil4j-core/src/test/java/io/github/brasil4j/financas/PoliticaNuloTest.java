@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 class PoliticaNuloTest {
 
     private static final Dinheiro REAL = Real.de("10.00");
-    private static final Moeda IENE = Moeda.iso("JPY", 0);
+    private static final Moeda IENE = Moeda.deIso("JPY", 0);
     private static final TaxaCambio TAXA = TaxaCambio.umDolarEmReais("5");
     private static final CalculoFinanceiro CALCULO = mc -> BigDecimal.ONE;
     private static final String MSG_ARREDONDAMENTO = "A política de arredondamento não pode ser nula.";
@@ -39,13 +39,13 @@ class PoliticaNuloTest {
 
     static Stream<Arguments> moedaEArredondamento() {
         return Stream.of(
-                caso("Moeda.iso(codigo)", () -> Moeda.iso(null, 2), "O código da moeda não pode ser nulo."),
-                caso("Moeda.of(codigo)", () -> Moeda.of(null, 2, "X"), "O código da moeda não pode ser nulo."),
-                caso("Moeda.of(simbolo)", () -> Moeda.of("ABC", 2, null), "O símbolo da moeda não pode ser nulo."),
-                caso("Moeda.fromJdkCurrency(currency)", () -> Moeda.fromJdkCurrency(null, 2), "A moeda do JDK não pode ser nula."),
+                caso("Moeda.deIso(codigo)", () -> Moeda.deIso(null, 2), "O código da moeda não pode ser nulo."),
+                caso("Moeda.de(codigo)", () -> Moeda.de(null, 2, "X"), "O código da moeda não pode ser nulo."),
+                caso("Moeda.de(simbolo)", () -> Moeda.de("ABC", 2, null), "O símbolo da moeda não pode ser nulo."),
+                caso("Moeda.deJdk(currency)", () -> Moeda.deJdk(null, 2), "A moeda do JDK não pode ser nula."),
                 caso(
-                        "MetodoArredondamento.fromRoundingMode(modo)",
-                        () -> MetodoArredondamento.fromRoundingMode(null),
+                        "MetodoArredondamento.deModoJdk(modo)",
+                        () -> MetodoArredondamento.deModoJdk(null),
                         "O modo de arredondamento não pode ser nulo."));
     }
 
@@ -323,6 +323,6 @@ class PoliticaNuloTest {
     @Test
     void roundingModeUnnecessaryContinuaIllegalArgument() {
         assertThrowsExactly(
-                IllegalArgumentException.class, () -> MetodoArredondamento.fromRoundingMode(RoundingMode.UNNECESSARY));
+                IllegalArgumentException.class, () -> MetodoArredondamento.deModoJdk(RoundingMode.UNNECESSARY));
     }
 }

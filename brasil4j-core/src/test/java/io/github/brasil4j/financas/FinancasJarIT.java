@@ -33,7 +33,7 @@ class FinancasJarIT {
         Dolar emDolar = Real.de("548.32", MetodoArredondamento.TRUNCAMENTO).paraDolar(ptax);
         assertEquals(Dolar.de("100.00"), emDolar);
 
-        Moeda jpy = Moeda.iso("JPY", 0);
+        Moeda jpy = Moeda.deIso("JPY", 0);
         Dinheiro ienes = Dinheiro.de("100", jpy);
         assertEquals(
                 Arrays.asList(

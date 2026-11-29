@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test
 class FinancasChamadasCaracterizacaoTest {
 
     private val truncamento = MetodoArredondamento.TRUNCAMENTO
-    private val iene = Moeda.iso("JPY", 0)
+    private val iene = Moeda.deIso("JPY", 0)
 
     @Test
     fun `criacao de Real Dolar e Euro por texto e BigDecimal usa ABNT por padrao`() {
@@ -112,7 +112,7 @@ class FinancasChamadasCaracterizacaoTest {
         )
         assertEquals(
             "0.3",
-            calcularEmMoeda(Moeda.iso("BRX", 1), MetodoArredondamento.TRUNCAMENTO, MathContext.DECIMAL64) { mc ->
+            calcularEmMoeda(Moeda.deIso("BRX", 1), MetodoArredondamento.TRUNCAMENTO, MathContext.DECIMAL64) { mc ->
                 BigDecimal.ONE.divide(BigDecimal(3), mc)
             }.valor.toPlainString()
         )

@@ -56,7 +56,7 @@ public interface MetodoArredondamento {
      * @throws NullPointerException se {@code modo} for nulo
      * @throws IllegalArgumentException se {@code modo} for {@code UNNECESSARY}
      */
-    static MetodoArredondamento fromRoundingMode(RoundingMode modo) {
+    static MetodoArredondamento deModoJdk(RoundingMode modo) {
         Objects.requireNonNull(modo, "O modo de arredondamento não pode ser nulo.");
         switch (modo) {
             case HALF_EVEN:

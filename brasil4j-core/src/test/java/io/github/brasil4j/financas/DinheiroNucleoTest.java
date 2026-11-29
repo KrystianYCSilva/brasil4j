@@ -18,7 +18,7 @@ class DinheiroNucleoTest {
 
     @Test
     void roteamentoCanonicoSimetriaDeIgualdadeENormalizacaoDeSimbolo() {
-        Dinheiro viaFabricaBrl = Dinheiro.de("10.00", Moeda.of("BRL", 2, "Reais"), MetodoArredondamento.FINANCEIRO);
+        Dinheiro viaFabricaBrl = Dinheiro.de("10.00", Moeda.de("BRL", 2, "Reais"), MetodoArredondamento.FINANCEIRO);
         Real viaReal = Real.de("10", MetodoArredondamento.ABNT_NBR_5891);
 
         assertInstanceOf(Real.class, viaFabricaBrl);
@@ -35,7 +35,7 @@ class DinheiroNucleoTest {
         assertInstanceOf(Dolar.class, Dinheiro.zero(Moeda.USD));
         assertInstanceOf(Euro.class, Dinheiro.zero(Moeda.EUR));
 
-        Moeda jpy = Moeda.iso("JPY", 0);
+        Moeda jpy = Moeda.deIso("JPY", 0);
         Dinheiro ienes = Dinheiro.de("500", jpy);
         assertInstanceOf(QuantiaMonetaria.class, ienes);
         assertEquals("JPY 500", ienes.toString());
@@ -44,7 +44,7 @@ class DinheiroNucleoTest {
         assertThrows(IllegalArgumentException.class, () -> QuantiaMonetaria.de("10.00", Moeda.USD));
         assertThrows(IllegalArgumentException.class, () -> QuantiaMonetaria.de("10.00", Moeda.EUR));
 
-        Moeda brl4 = Moeda.of("BRL", 4, "R$");
+        Moeda brl4 = Moeda.de("BRL", 4, "R$");
         Dinheiro brlQuatroCasas = Dinheiro.de("10.0000", brl4);
         assertInstanceOf(QuantiaMonetaria.class, brlQuatroCasas);
         assertNotEquals(viaReal, brlQuatroCasas);
@@ -71,7 +71,7 @@ class DinheiroNucleoTest {
         assertThrows(IllegalArgumentException.class, () -> Real.exato("10.555"));
         assertThrows(IllegalArgumentException.class, () -> Real.exato(new BigDecimal("10.555")));
 
-        Moeda jpy = Moeda.iso("JPY", 0);
+        Moeda jpy = Moeda.deIso("JPY", 0);
         assertEquals(new BigDecimal("500"), Dinheiro.exato("500", jpy).getValor());
         assertThrows(IllegalArgumentException.class, () -> Dinheiro.exato("500.0", jpy));
         assertThrows(IllegalArgumentException.class, () -> Dinheiro.exato("500.5", jpy));
@@ -86,7 +86,7 @@ class DinheiroNucleoTest {
         assertEquals(Euro.de("30.00"), Euro.deInteiro(30L));
         assertEquals(3000L, Euro.deCentavos(3000L).getCentavos());
 
-        Moeda kwd = Moeda.iso("KWD", 3);
+        Moeda kwd = Moeda.deIso("KWD", 3);
         QuantiaMonetaria dinar = QuantiaMonetaria.deUnidadesMinimas(12345L, kwd);
         assertEquals(new BigDecimal("12.345"), dinar.getValor());
         assertEquals(12345L, dinar.emUnidadesMinimas());
@@ -137,7 +137,7 @@ class DinheiroNucleoTest {
         assertEquals(e1, e1.negar().abs());
         assertTrue(e1.compareTo(e2) > 0);
 
-        Moeda gbp = Moeda.iso("GBP", 2);
+        Moeda gbp = Moeda.deIso("GBP", 2);
         QuantiaMonetaria q1 = QuantiaMonetaria.de("20.00", gbp);
         QuantiaMonetaria q2 = QuantiaMonetaria.de("5.50", gbp);
         assertEquals(QuantiaMonetaria.de("25.50", gbp), q1.somar(q2));
@@ -239,8 +239,8 @@ class DinheiroNucleoTest {
         assertThrows(NullPointerException.class, () -> real.somarMesmaMoeda(null));
         assertThrows(IllegalArgumentException.class, () -> real.dividir(0L));
 
-        QuantiaMonetaria jpy = QuantiaMonetaria.de("100", Moeda.iso("JPY", 0));
-        QuantiaMonetaria kwd = QuantiaMonetaria.de("10.000", Moeda.iso("KWD", 3));
+        QuantiaMonetaria jpy = QuantiaMonetaria.de("100", Moeda.deIso("JPY", 0));
+        QuantiaMonetaria kwd = QuantiaMonetaria.de("10.000", Moeda.deIso("KWD", 3));
         assertThrows(IllegalArgumentException.class, () -> jpy.somar(kwd));
         assertThrows(IllegalArgumentException.class, () -> jpy.compareTo(kwd));
 
@@ -252,7 +252,7 @@ class DinheiroNucleoTest {
     @Test
     void paridadeCompletaDeSobrecargasEBordasEmRealDolarEuroQuantiaEDinheiro() {
         MetodoArredondamento customFloor = (v, c) -> v.setScale(c, RoundingMode.FLOOR);
-        Moeda gbp = Moeda.iso("GBP", 2);
+        Moeda gbp = Moeda.deIso("GBP", 2);
 
         // Dinheiro estáticos (String, BigDecimal, exato, deInteiro, deUnidadesMinimas, zero)
         assertEquals(Real.de("12.35"), Dinheiro.de(new BigDecimal("12.345"), Moeda.BRL, MetodoArredondamento.FINANCEIRO));

@@ -36,55 +36,55 @@ class MoedaArredondamentoTest {
 
     @Test
     void fabricaIsoValidaTresLetrasMaiusculasAsciiECasas() {
-        Moeda jpy = Moeda.iso("JPY", 0);
+        Moeda jpy = Moeda.deIso("JPY", 0);
         assertEquals("JPY", jpy.getCodigo());
         assertEquals(0, jpy.getCasasDecimais());
         assertEquals("JPY", jpy.getSimbolo());
 
-        Moeda kwd = Moeda.iso("KWD", 3);
+        Moeda kwd = Moeda.deIso("KWD", 3);
         assertEquals(3, kwd.getCasasDecimais());
 
-        assertSame(Moeda.BRL, Moeda.iso("BRL", 2));
-        assertSame(Moeda.USD, Moeda.iso("USD", 2));
-        assertSame(Moeda.EUR, Moeda.iso("EUR", 2));
+        assertSame(Moeda.BRL, Moeda.deIso("BRL", 2));
+        assertSame(Moeda.USD, Moeda.deIso("USD", 2));
+        assertSame(Moeda.EUR, Moeda.deIso("EUR", 2));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "BR", "BRLX", "brl", "BR1", "B L", "BR\n", "BRÇ"})
     void fabricaIsoRejeitaCodigosInvalidos(String codigoInvalido) {
-        assertThrows(IllegalArgumentException.class, () -> Moeda.iso(codigoInvalido, 2));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.deIso(codigoInvalido, 2));
     }
 
     @Test
     void fabricaIsoEOfRejeitamNulosECasasForaDoIntervalo() {
-        assertThrows(NullPointerException.class, () -> Moeda.iso(null, 2));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.iso("JPY", -1));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.iso("JPY", 19));
+        assertThrows(NullPointerException.class, () -> Moeda.deIso(null, 2));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.deIso("JPY", -1));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.deIso("JPY", 19));
 
-        Moeda ufir = Moeda.of("UFIR-RJ", 4, "UFIR");
+        Moeda ufir = Moeda.de("UFIR-RJ", 4, "UFIR");
         assertEquals("UFIR-RJ", ufir.getCodigo());
         assertEquals(4, ufir.getCasasDecimais());
         assertEquals("UFIR", ufir.getSimbolo());
 
-        assertThrows(NullPointerException.class, () -> Moeda.of(null, 2, "X"));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("", 2, "X"));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("ABCDEFGHIJKLMNOPQ", 2, "X"));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("COM ESPACO", 2, "X"));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("NAO_ASCII_Ç", 2, "X"));
-        assertThrows(NullPointerException.class, () -> Moeda.of("BTC", 8, null));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("BTC", 8, ""));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("BTC", 8, "12345678901234567"));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("BTC", 8, "S\u0007"));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("BTC", 8, "S\u007F"));
+        assertThrows(NullPointerException.class, () -> Moeda.de(null, 2, "X"));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("", 2, "X"));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("ABCDEFGHIJKLMNOPQ", 2, "X"));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("COM ESPACO", 2, "X"));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("NAO_ASCII_Ç", 2, "X"));
+        assertThrows(NullPointerException.class, () -> Moeda.de("BTC", 8, null));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("BTC", 8, ""));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("BTC", 8, "12345678901234567"));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("BTC", 8, "S\u0007"));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("BTC", 8, "S\u007F"));
     }
 
     @Test
     void ponteJdkCurrencyECapturaAntiToctou() {
-        Moeda chf = Moeda.fromJdkCurrency(Currency.getInstance("CHF"), 2);
+        Moeda chf = Moeda.deJdk(Currency.getInstance("CHF"), 2);
         assertEquals("CHF", chf.getCodigo());
         assertEquals(2, chf.getCasasDecimais());
-        assertThrows(NullPointerException.class, () -> Moeda.fromJdkCurrency(null, 2));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.fromJdkCurrency(Currency.getInstance("CHF"), 19));
+        assertThrows(NullPointerException.class, () -> Moeda.deJdk(null, 2));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.deJdk(Currency.getInstance("CHF"), 19));
 
         AtomicInteger leiturasCodigo = new AtomicInteger();
         AtomicInteger leiturasCasas = new AtomicInteger();
@@ -117,12 +117,12 @@ class MoedaArredondamentoTest {
 
     @Test
     void equivalenciaDeMoedaSimetricaPorCodigoECasas() {
-        Moeda brlCustomSimbolo = Moeda.of("BRL", 2, "Reais");
+        Moeda brlCustomSimbolo = Moeda.de("BRL", 2, "Reais");
         assertTrue(Moeda.mesmaMoeda(Moeda.BRL, brlCustomSimbolo));
         assertEquals(Moeda.BRL, brlCustomSimbolo);
         assertEquals(Moeda.BRL.hashCode(), brlCustomSimbolo.hashCode());
 
-        Moeda brlQuatroCasas = Moeda.of("BRL", 4, "R$");
+        Moeda brlQuatroCasas = Moeda.de("BRL", 4, "R$");
         assertFalse(Moeda.mesmaMoeda(Moeda.BRL, brlQuatroCasas));
         assertNotEquals(Moeda.BRL, brlQuatroCasas);
         assertFalse(Moeda.mesmaMoeda(Moeda.BRL, null));
@@ -171,18 +171,18 @@ class MoedaArredondamentoTest {
 
     @Test
     void mapeamentoRoundingModeEValidacaoDeVizinhosEmPoliticaCustomizada() {
-        assertSame(MetodoArredondamento.ABNT_NBR_5891, MetodoArredondamento.fromRoundingMode(RoundingMode.HALF_EVEN));
-        assertSame(MetodoArredondamento.FINANCEIRO, MetodoArredondamento.fromRoundingMode(RoundingMode.HALF_UP));
-        assertSame(MetodoArredondamento.TRUNCAMENTO, MetodoArredondamento.fromRoundingMode(RoundingMode.DOWN));
-        assertSame(MetodoArredondamento.PARA_CIMA, MetodoArredondamento.fromRoundingMode(RoundingMode.UP));
-        assertSame(MetodoArredondamento.TETO, MetodoArredondamento.fromRoundingMode(RoundingMode.CEILING));
-        assertSame(MetodoArredondamento.PISO, MetodoArredondamento.fromRoundingMode(RoundingMode.FLOOR));
+        assertSame(MetodoArredondamento.ABNT_NBR_5891, MetodoArredondamento.deModoJdk(RoundingMode.HALF_EVEN));
+        assertSame(MetodoArredondamento.FINANCEIRO, MetodoArredondamento.deModoJdk(RoundingMode.HALF_UP));
+        assertSame(MetodoArredondamento.TRUNCAMENTO, MetodoArredondamento.deModoJdk(RoundingMode.DOWN));
+        assertSame(MetodoArredondamento.PARA_CIMA, MetodoArredondamento.deModoJdk(RoundingMode.UP));
+        assertSame(MetodoArredondamento.TETO, MetodoArredondamento.deModoJdk(RoundingMode.CEILING));
+        assertSame(MetodoArredondamento.PISO, MetodoArredondamento.deModoJdk(RoundingMode.FLOOR));
 
-        MetodoArredondamento halfDown = MetodoArredondamento.fromRoundingMode(RoundingMode.HALF_DOWN);
+        MetodoArredondamento halfDown = MetodoArredondamento.deModoJdk(RoundingMode.HALF_DOWN);
         assertEquals(new BigDecimal("10.24"), halfDown.arredondar(new BigDecimal("10.245"), 2));
 
-        assertThrows(NullPointerException.class, () -> MetodoArredondamento.fromRoundingMode(null));
-        assertThrows(IllegalArgumentException.class, () -> MetodoArredondamento.fromRoundingMode(RoundingMode.UNNECESSARY));
+        assertThrows(NullPointerException.class, () -> MetodoArredondamento.deModoJdk(null));
+        assertThrows(IllegalArgumentException.class, () -> MetodoArredondamento.deModoJdk(RoundingMode.UNNECESSARY));
 
         MetodoArredondamento vizinhoImparValido = (val, casas) -> {
             BigDecimal floor = val.setScale(casas, RoundingMode.FLOOR);
@@ -300,21 +300,21 @@ class MoedaArredondamentoTest {
         BigDecimal fatorEscala38 = new BigDecimal("1.0000000000000000000000000000000000001");
         assertEquals(Real.de("10.00"), Real.de("10.00", delegandoPadrao).multiplicar(fatorEscala38));
 
-        // Achado 8: fromJdkCurrency independente do Locale default da JVM
+        // Achado 8: deJdk independente do Locale default da JVM
         java.util.Locale anterior = java.util.Locale.getDefault();
         try {
             java.util.Locale.setDefault(java.util.Locale.US);
-            String simbUs = Moeda.fromJdkCurrency(Currency.getInstance("USD"), 2).getSimbolo();
+            String simbUs = Moeda.deJdk(Currency.getInstance("USD"), 2).getSimbolo();
             java.util.Locale.setDefault(new java.util.Locale("pt", "BR"));
-            String simbBr = Moeda.fromJdkCurrency(Currency.getInstance("USD"), 2).getSimbolo();
+            String simbBr = Moeda.deJdk(Currency.getInstance("USD"), 2).getSimbolo();
             assertEquals(simbUs, simbBr);
         } finally {
             java.util.Locale.setDefault(anterior);
         }
 
         // Achado 11: rejeitar controles C1 (NEL), formatação bidirecional (RTL override) e surrogates isolados
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("X", 2, "\u0085"));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("X", 2, "\u202E"));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("X", 2, "\uD800"));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("X", 2, "\u0085"));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("X", 2, "\u202E"));
+        assertThrows(IllegalArgumentException.class, () -> Moeda.de("X", 2, "\uD800"));
     }
 }

@@ -36,8 +36,8 @@ class MoedaCompatibilidadeCaracterizacaoTest {
 
     @Test
     void somaSubtraiEComparaMoedasDeSimbolosDiferentes() {
-        Moeda a = Moeda.of("BRX", 2, "A");
-        Moeda b = Moeda.of("BRX", 2, "B");
+        Moeda a = Moeda.de("BRX", 2, "A");
+        Moeda b = Moeda.de("BRX", 2, "B");
         QuantiaMonetaria um = QuantiaMonetaria.de("1.50", a);
         QuantiaMonetaria dois = QuantiaMonetaria.de("2.25", b);
         assertEquals("3.75", um.somar(dois).getValor().toPlainString());
@@ -49,10 +49,10 @@ class MoedaCompatibilidadeCaracterizacaoTest {
 
     @Test
     void mesmaMoedaConsideraCodigoECasasEIgnoraSimbolo() {
-        assertTrue(Moeda.mesmaMoeda(Moeda.of("BRX", 2, "A"), Moeda.of("BRX", 2, "B")));
-        assertTrue(Moeda.mesmaMoeda(Moeda.BRL, Moeda.of("BRL", 2, "BRL")));
-        assertFalse(Moeda.mesmaMoeda(Moeda.of("BRX", 2, "A"), Moeda.of("BRX", 3, "A")));
-        assertFalse(Moeda.mesmaMoeda(Moeda.of("BRX", 2, "A"), Moeda.of("BRY", 2, "A")));
+        assertTrue(Moeda.mesmaMoeda(Moeda.de("BRX", 2, "A"), Moeda.de("BRX", 2, "B")));
+        assertTrue(Moeda.mesmaMoeda(Moeda.BRL, Moeda.de("BRL", 2, "BRL")));
+        assertFalse(Moeda.mesmaMoeda(Moeda.de("BRX", 2, "A"), Moeda.de("BRX", 3, "A")));
+        assertFalse(Moeda.mesmaMoeda(Moeda.de("BRX", 2, "A"), Moeda.de("BRY", 2, "A")));
         assertFalse(Moeda.mesmaMoeda(null, Moeda.BRL));
         assertFalse(Moeda.mesmaMoeda(Moeda.BRL, null));
         assertFalse(Moeda.mesmaMoeda(null, null));
@@ -71,15 +71,15 @@ class MoedaCompatibilidadeCaracterizacaoTest {
 
     @Test
     void moedaCanonicaDescartaOSimboloPersonalizado() {
-        Dinheiro valor = Dinheiro.de("1.00", Moeda.of("BRL", 2, "X"));
+        Dinheiro valor = Dinheiro.de("1.00", Moeda.de("BRL", 2, "X"));
         assertEquals(Moeda.BRL.getSimbolo(), valor.getMoeda().getSimbolo());
         assertTrue(valor instanceof Real);
     }
 
     @Test
     void conversaoEntreMoedasNaoCanonicasIgnoraSimbolo() {
-        Moeda origemA = Moeda.of("BRX", 2, "A");
-        Moeda origemB = Moeda.of("BRX", 2, "B");
+        Moeda origemA = Moeda.de("BRX", 2, "A");
+        Moeda origemB = Moeda.de("BRX", 2, "B");
         TaxaCambio taxa = TaxaCambio.de(origemA, Moeda.BRL, new BigDecimal("2"));
         Dinheiro convertido = QuantiaMonetaria.de("10.00", origemB).converter(taxa);
         assertEquals(Real.de("20.00"), convertido);
@@ -87,8 +87,8 @@ class MoedaCompatibilidadeCaracterizacaoTest {
 
     @Test
     void tabelaProgressivaAceitaBaseEmMoedaDeMesmoCodigoECasas() {
-        Moeda a = Moeda.of("BRX", 2, "A");
-        Moeda b = Moeda.of("BRX", 2, "B");
+        Moeda a = Moeda.de("BRX", 2, "A");
+        Moeda b = Moeda.de("BRX", 2, "B");
         TabelaProgressiva<Dinheiro> tabela = TabelaProgressiva.paraMoeda(a)
                 .faixaAte(QuantiaMonetaria.de("100.00", a), Percentual.de("10"))
                 .faixaAcima(Percentual.de("20"));

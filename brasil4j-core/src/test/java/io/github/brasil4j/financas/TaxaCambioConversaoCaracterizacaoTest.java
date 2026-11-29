@@ -60,7 +60,7 @@ class TaxaCambioConversaoCaracterizacaoTest {
 
     @Test
     void conversaoDevolveOTipoCanonicoDaMoedaDeDestino() {
-        TaxaCambio paraIene = TaxaCambio.de(Moeda.USD, Moeda.iso("JPY", 0), "150.5");
+        TaxaCambio paraIene = TaxaCambio.de(Moeda.USD, Moeda.deIso("JPY", 0), "150.5");
         Dinheiro iene = Dolar.de("10.00").converter(paraIene);
         assertEquals("1505", iene.getValor().toPlainString());
         assertEquals("JPY", iene.getMoeda().getCodigo());

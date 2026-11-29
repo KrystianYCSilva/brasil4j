@@ -76,7 +76,7 @@ class FinancasTest {
         assertEquals("60.00".euros(), BigDecimal("60").euros())
         assertEquals(listOf("30.00".euros(), "30.00".euros()), eur.alocarPorPesos(1, 1))
 
-        val jpy = Moeda.iso("JPY", 0)
+        val jpy = Moeda.deIso("JPY", 0)
         val q1 = QuantiaMonetaria.de("100", jpy)
         val q2 = QuantiaMonetaria.de("50", jpy)
         assertEquals(QuantiaMonetaria.de("150", jpy), q1 + q2)
@@ -145,7 +145,7 @@ class FinancasTest {
         assertEquals("566.67".reais(), proRataBrl)
         assertEquals("33.33".dolares(), calcularDolares { mc -> BigDecimal("100").divide(BigDecimal("3"), mc) })
         assertEquals("33.34".euros(), calcularEuros(MetodoArredondamento.TETO) { mc -> BigDecimal("100").divide(BigDecimal("3"), mc) })
-        val kwd = Moeda.iso("KWD", 3)
+        val kwd = Moeda.deIso("KWD", 3)
         assertEquals("1.235".emMoeda(kwd), calcularEmMoeda(kwd, MetodoArredondamento.FINANCEIRO) { BigDecimal("1.2345") })
 
         // 3. DSL de TabelaProgressiva (BRL, USD, EUR, Moeda) e erro se faltar faixaAcima
@@ -225,7 +225,7 @@ class FinancasTest {
         assertEquals(negativo, "(R$ 1.234,56)".lerReais(FormatadorMonetario.CONTABIL_PT_BR))
         assertEquals("50.00".dolares(), "US$ 50,00".lerDolares())
         assertEquals("80.00".euros(), "€ 80,00".lerEuros())
-        val jpy = Moeda.iso("JPY", 0)
+        val jpy = Moeda.deIso("JPY", 0)
         assertEquals("1250".emMoeda(jpy), "JPY 1.250".lerMoeda(jpy))
         assertEquals(valor, "1234,56".lerReaisSped())
 

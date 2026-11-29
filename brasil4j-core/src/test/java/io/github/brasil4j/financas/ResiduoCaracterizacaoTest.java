@@ -39,7 +39,7 @@ class ResiduoCaracterizacaoTest {
 
     @Test
     void rateiaTodosOsRestosPossiveisDeUmaDivisaoPorSete() {
-        Moeda iene = Moeda.iso("JPY", 0);
+        Moeda iene = Moeda.deIso("JPY", 0);
         for (int resto = 0; resto < 7; resto++) {
             QuantiaMonetaria total = QuantiaMonetaria.de(String.valueOf(70 + resto), iene);
             List<String> primeiras = textos(total.ratear(7, PoliticaResiduo.PRIMEIRAS_PARCELAS));

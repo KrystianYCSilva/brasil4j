@@ -96,11 +96,13 @@ class FormatadorMonetarioTest {
         assertEquals(valor, FormatadorMonetario.DECIMAL_PONTO.lerReais(decimalPonto));
     }
 
+    // Os vetores de espaço Unicode não ASCII (NBSP, U+1680, U+2000..) migraram para
+    // MoedaSimboloInjetavelTest: a moeda os rejeita no repertório padrão e só os aceita por regra do consumidor.
     @ParameterizedTest
-    @ValueSource(strings = {"X\u00A0Y", "X\u1680Y", "X\u2000Y", "X\u2003Y", "X\u200AY", "X\u202FY", "X\u205FY", "X\u3000Y", " X", "X "})
-    void simboloComEspacoUnicodeNaoAsciiOuNasBordasERejeitadoDeFormaPortavelEntreJdks(String simbolo) {
-        // Lista explícita de espaços (sem Character.getType): idêntica em JDK 8 e 21 (IV.1).
-        Moeda moeda = Moeda.of("ESP", 2, simbolo);
+    @ValueSource(strings = {" X", "X "})
+    void simboloComEspacoNasBordasEhRejeitadoNoFormatadorDeFormaPortavelEntreJdks(String simbolo) {
+        // Espaço ASCII é aceito pela moeda (repertório padrão) e rejeitado pela moldura do formatador (IV.1).
+        Moeda moeda = Moeda.de("ESP", 2, simbolo);
         assertThrowsExactly(
                 IllegalArgumentException.class,
                 () -> FormatadorMonetario.PT_BR.formatar(Dinheiro.exato("42.10", moeda)));
@@ -118,7 +120,7 @@ class FormatadorMonetarioTest {
         assertFalse(ex.getMessage().contains("1234"));
         assertThrowsExactly(
                 IllegalArgumentException.class,
-                () -> FormatadorMonetario.SPED.formatar(Dinheiro.exato("-1", Moeda.iso("JPY", 0))));
+                () -> FormatadorMonetario.SPED.formatar(Dinheiro.exato("-1", Moeda.deIso("JPY", 0))));
         assertThrowsExactly(NullPointerException.class, () -> FormatadorMonetario.SPED.formatar(null));
         assertEquals("0,00", FormatadorMonetario.SPED.formatar(Real.exato("0.00")));
     }
@@ -207,21 +209,21 @@ class FormatadorMonetarioTest {
         assertThrowsExactly(NullPointerException.class, () -> FormatadorMonetario.builder().formatoNegativo(null));
 
         // Moedas de 0 casas (JPY) e 3 casas (KWD)
-        Moeda jpy = Moeda.iso("JPY", 0);
+        Moeda jpy = Moeda.deIso("JPY", 0);
         Dinheiro ienes = Dinheiro.exato("1234567", jpy);
         assertEquals("JPY 1.234.567", FormatadorMonetario.PT_BR.formatar(ienes));
         assertEquals("1234567", FormatadorMonetario.SPED.formatar(ienes));
         assertEquals(ienes, FormatadorMonetario.PT_BR.lerMoeda("JPY 1.234.567", jpy));
         assertEquals(ienes, FormatadorMonetario.SPED.lerMoeda("1234567", jpy));
 
-        Moeda kwd = Moeda.iso("KWD", 3);
+        Moeda kwd = Moeda.deIso("KWD", 3);
         Dinheiro dinares = Dinheiro.exato("-1234.567", kwd);
         assertEquals("(KWD 1.234,567)", FormatadorMonetario.CONTABIL_PT_BR.formatar(dinares));
         assertEquals(dinares, FormatadorMonetario.CONTABIL_PT_BR.lerMoeda("(KWD 1.234,567)", kwd));
 
         // Símbolos customizados com dígitos, parênteses e hífens + normalização canônica de BRL (M3)
         for (String simboloEspecial : new String[] {"R1", "(X)", "X-", "-"}) {
-            Moeda mEsp = Moeda.of("ESP", 2, simboloEspecial);
+            Moeda mEsp = Moeda.de("ESP", 2, simboloEspecial);
             Dinheiro pos = Dinheiro.exato("42.10", mEsp);
             Dinheiro neg = Dinheiro.exato("-42.10", mEsp);
             for (FormatadorMonetario fmt : new FormatadorMonetario[] {
@@ -231,14 +233,14 @@ class FormatadorMonetarioTest {
                 assertEquals(neg, fmt.lerMoeda(fmt.formatar(neg), mEsp));
             }
         }
-        Moeda brlSimboloAlternativo = Moeda.of("BRL", 2, "BRL");
+        Moeda brlSimboloAlternativo = Moeda.de("BRL", 2, "BRL");
         assertEquals(
                 Real.de("10.00"),
                 FormatadorMonetario.PT_BR.lerMoeda("R$ 10,00", brlSimboloAlternativo));
 
         // Símbolos com NBSP (\u00A0) ou espaço nas bordas são rejeitados em SIMBOLO_COM_ESPACO (ida e volta simétrica)
-        Moeda mNbsp = Moeda.of("ESP", 2, "X\u00A0Y");
-        Moeda mBorda = Moeda.of("ESP", 2, " X");
+        Moeda mNbsp = Moeda.de("ESP", 2, "X\u00A0Y", RegraDominio.aceitarTudo());
+        Moeda mBorda = Moeda.de("ESP", 2, " X");
         assertThrowsExactly(
                 IllegalArgumentException.class,
                 () -> FormatadorMonetario.PT_BR.formatar(Dinheiro.exato("42.10", mNbsp)));
@@ -313,7 +315,7 @@ class FormatadorMonetarioTest {
                 () -> FormatadorMonetario.SPED.lerReais(trintaENoveDigitos));
 
         // Moeda de 0 casas não aceita separador decimal
-        Moeda jpy = Moeda.iso("JPY", 0);
+        Moeda jpy = Moeda.deIso("JPY", 0);
         assertThrowsExactly(
                 IllegalArgumentException.class,
                 () -> FormatadorMonetario.SPED.lerMoeda("100,0", jpy));

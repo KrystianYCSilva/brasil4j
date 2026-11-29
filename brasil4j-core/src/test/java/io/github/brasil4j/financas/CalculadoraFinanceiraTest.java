@@ -101,7 +101,7 @@ class CalculadoraFinanceiraTest {
                 Euro.de("10.26"),
                 CalculadoraFinanceira.emEuros(MetodoArredondamento.TETO, mc -> new BigDecimal("10.251")));
 
-        Moeda kwd = Moeda.iso("KWD", 3);
+        Moeda kwd = Moeda.deIso("KWD", 3);
         Dinheiro emKwd = CalculadoraFinanceira.emMoeda(kwd, MetodoArredondamento.FINANCEIRO, mc -> new BigDecimal("1.2345"));
         assertInstanceOf(QuantiaMonetaria.class, emKwd);
         assertEquals("KWD 1.235", emKwd.toString());

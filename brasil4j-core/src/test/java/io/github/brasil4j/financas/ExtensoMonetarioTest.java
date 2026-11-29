@@ -38,8 +38,8 @@ class ExtensoMonetarioTest {
             return Arrays.asList(
                     Real.de("-0.01"),
                     Real.exato("1000000000000000000.00"),
-                    Dinheiro.exato("10.00", Moeda.iso("CHF", 2)),
-                    Dinheiro.exato("1.0000", Moeda.iso("CLF", 4)));
+                    Dinheiro.exato("10.00", Moeda.deIso("CHF", 2)),
+                    Dinheiro.exato("1.0000", Moeda.deIso("CLF", 4)));
         }
     }
 
@@ -100,9 +100,9 @@ class ExtensoMonetarioTest {
         assertEquals(esperado, ExtensoMonetario.porExtenso(Real.exato(valor)));
     }
 
-    private static final Moeda GBP = Moeda.iso("GBP", 2);
-    private static final Moeda JPY = Moeda.iso("JPY", 0);
-    private static final Moeda KWD = Moeda.iso("KWD", 3);
+    private static final Moeda GBP = Moeda.deIso("GBP", 2);
+    private static final Moeda JPY = Moeda.deIso("JPY", 0);
+    private static final Moeda KWD = Moeda.deIso("KWD", 3);
 
     private static final VocabularioMoedaExtenso VOCAB_GBP = VocabularioMoedaExtenso.comSubunidade(
             "libra esterlina",
@@ -168,7 +168,7 @@ class ExtensoMonetarioTest {
 
     @Test
     void chaveCompostaCodigoECasasNaoCasaBrlComTresCasas() {
-        Moeda brl3 = Moeda.iso("BRL", 3);
+        Moeda brl3 = Moeda.deIso("BRL", 3);
         assertThrowsExactly(
                 IllegalArgumentException.class,
                 () -> ExtensoMonetario.PADRAO.formatar(Dinheiro.exato("0.250", brl3)));
@@ -249,7 +249,7 @@ class ExtensoMonetarioTest {
                 IllegalArgumentException.class, () -> ExtensoMonetario.PADRAO.comVocabulario(GBP, VOCAB_JPY));
         assertThrowsExactly(
                 IllegalArgumentException.class,
-                () -> ExtensoMonetario.PADRAO.comVocabulario(Moeda.iso("CLF", 4), VOCAB_GBP));
+                () -> ExtensoMonetario.PADRAO.comVocabulario(Moeda.deIso("CLF", 4), VOCAB_GBP));
         assertThrowsExactly(
                 NullPointerException.class,
                 () -> VocabularioMoedaExtenso.semSubunidade("real", "reais", null));
