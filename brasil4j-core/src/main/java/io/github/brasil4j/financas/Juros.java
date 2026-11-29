@@ -45,6 +45,9 @@ public final class Juros {
     private static final BigDecimal MENOS_UM = BigDecimal.ONE.negate();
     private static final long NUMERADOR_PADRAO = 36_600L;
     private static final long DENOMINADOR_PADRAO = 1_000L;
+    private static final int ITENS_MAXIMOS_SERIE = 10_000;
+    private static final int DIGITOS_GUARDA_SERIE = 20;
+    private static final String MENSAGEM_SERIE_NULA = "A série de taxas não pode ser nula nem conter itens nulos.";
 
     /**
      * Regra de prazo padrão: na forma reduzida, numerador até {@code 36600} e denominador até {@code 1000}. Rejeita com
@@ -217,7 +220,8 @@ public final class Juros {
      *     de {@code 10^-180..10^180}
      */
     public BigDecimal fatorAcumulado(List<Percentual> taxas) {
-        throw new UnsupportedOperationException();
+        return AritmeticaMonetaria.normalizarDecimalPlano(
+                acumular(taxas, BigDecimal.ZERO, ArredondamentoCorreto.Grade.contexto(contexto)));
     }
 
     /**
@@ -230,7 +234,7 @@ public final class Juros {
      *     {@code 10^-180..10^180} ou se a taxa não couber em {@link Percentual}
      */
     public Percentual taxaAcumulada(List<Percentual> taxas) {
-        throw new UnsupportedOperationException();
+        return Percentual.deFator(acumular(taxas, BigDecimal.ONE, ArredondamentoCorreto.Grade.percentual(contexto)));
     }
 
     /**
@@ -391,7 +395,29 @@ public final class Juros {
      * @throws IllegalArgumentException se a série ou o resultado forem rejeitados
      */
     public <T extends Dinheiro> T aplicarSerie(T capital, List<Percentual> taxas, MetodoArredondamento arredondamento) {
-        throw new UnsupportedOperationException();
+        exigirMonetario(capital, arredondamento);
+        return taxaAcumulada(taxas).acrescentarEm(capital, arredondamento);
+    }
+
+    private BigDecimal acumular(List<Percentual> taxas, BigDecimal deslocamento, ArredondamentoCorreto.Grade grade) {
+        ProdutoFatores produto = new ProdutoFatores(fatoresDaSerie(taxas));
+        produto.exigirMagnitude();
+        return ArredondamentoCorreto.arredondar(produto, deslocamento, grade, grade.getPrecisao() + DIGITOS_GUARDA_SERIE);
+    }
+
+    private static BigDecimal[] fatoresDaSerie(List<Percentual> taxas) {
+        Objects.requireNonNull(taxas, MENSAGEM_SERIE_NULA);
+        if (taxas.isEmpty() || taxas.size() > ITENS_MAXIMOS_SERIE) {
+            throw new IllegalArgumentException("A série de taxas deve conter entre 1 e 10000 itens.");
+        }
+        Object[] copia = taxas.toArray();
+        BigDecimal[] fatores = new BigDecimal[copia.length];
+        for (int k = 0; k < copia.length; k++) {
+            Percentual taxa = (Percentual) Objects.requireNonNull(copia[k], MENSAGEM_SERIE_NULA);
+            exigirTaxa(taxa);
+            fatores[k] = taxa.getFatorAcrescimo();
+        }
+        return fatores;
     }
 
     private BigDecimal fatorSimplesValidado(Percentual taxa, Prazo prazo) {

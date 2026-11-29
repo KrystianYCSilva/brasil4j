@@ -101,16 +101,16 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 ## Phase 4: User Story 2 — Taxas equivalentes e séries (P1)
 
-- [ ] T033 [US2] TDD RED `JurosEquivalenciaTest.java`:
+- [X] T033 [US2] TDD RED `JurosEquivalenciaTest.java`:
   - `taxaEquivalente` e `taxaProporcional` (vetores D4/D5/D9, arredondamento único no formato `Percentual`);
   - escala `> 40`, precisão `> 38` (`Juros.com` de `60` dígitos), `|taxa| >= 10^38` com a mensagem de `Percentual`, taxas negativas.
-- [ ] T034 [US2] GREEN taxas
-- [ ] T035 [US2] TDD RED `JurosSerieTest.java`:
+- [X] T034 [US2] GREEN taxas
+- [X] T035 [US2] TDD RED `JurosSerieTest.java`:
   - `fatorAcumulado`, `taxaAcumulada` e `aplicarSerie` (`1.061106`, `61.11`, `1061.11`);
   - `1..10000` itens, lista vazia (`IllegalArgumentException`), lista ou item nulo (`NullPointerException`), taxa `<= -100%`;
   - caminho exato por árvore de produtos (empate construído).
-- [ ] T036 [US2] GREEN série
-- [ ] T037 [P] [US2] `JurosVetoresEquivalenceTest.java`: tabela congelada (SC-001) em sete modos, ida e volta por periodicidade e bases `252/360/365`; excluída do PIT (`TQ-10`)
+- [X] T036 [US2] GREEN série
+- [X] T037 [P] [US2] `JurosVetoresEquivalenceTest.java`: tabela congelada (SC-001) em sete modos, ida e volta por periodicidade e bases `252/360/365`; excluída do PIT (`TQ-10`)
 
 ## Phase 5: User Story 3 — Cronogramas Price e SAC (P1)
 
