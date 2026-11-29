@@ -14,6 +14,7 @@ import io.github.brasil4j.financas.RegraDominio;
 import io.github.brasil4j.financas.TabelaProgressiva;
 import io.github.brasil4j.financas.TaxaCambio;
 import io.github.brasil4j.financas.VocabularioMoedaExtenso;
+import io.github.brasil4j.geografia.Uf;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Currency;
@@ -98,5 +99,11 @@ class ExtensibilidadeExemplosTest {
                 .build();
         assertSame(FormatadorMonetario.SPED, sped);
         assertEquals(Optional.of("centavo"), VocabularioMoedaExtenso.BRL.getSubunidadeSingular());
+    }
+
+    @Test
+    void ufPorSiglaExata() {
+        assertEquals(Optional.of(Uf.SP), Uf.fromSigla("SP"));
+        assertEquals(Optional.empty(), Uf.fromSigla("sp"));
     }
 }

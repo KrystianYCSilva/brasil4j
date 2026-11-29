@@ -72,6 +72,7 @@ public enum Uf {
     private static final Pattern DIACRITICOS = Pattern.compile("\\p{M}+");
     private static final Map<String, Uf> POR_CODIGO_IBGE = indexarPorCodigoIbge();
     private static final Map<String, Uf> POR_NOME = indexarPorNome();
+    private static final Map<String, Uf> POR_SIGLA = indexarPorSigla();
 
     private final String codigoIbge;
     private final String nome;
@@ -155,6 +156,25 @@ public enum Uf {
      */
     public static Optional<Uf> fromName(String nome) {
         return nome == null ? Optional.empty() : Optional.ofNullable(POR_NOME.get(normalizarNome(nome)));
+    }
+
+    /**
+     * Procura uma unidade federativa pela sigla exata, sem {@code trim} e sem tolerar caixa diferente (apenas as
+     * 27 siglas em maiúsculas, como {@link #getSigla()}).
+     *
+     * @param sigla sigla textual de duas letras maiúsculas
+     * @return a UF associada ou vazio para entrada nula, em minúsculas, com espaços ou desconhecida
+     */
+    public static Optional<Uf> fromSigla(String sigla) {
+        return Optional.ofNullable(POR_SIGLA.get(sigla));
+    }
+
+    private static Map<String, Uf> indexarPorSigla() {
+        Map<String, Uf> indice = new HashMap<>();
+        for (Uf uf : values()) {
+            indice.put(uf.name(), uf);
+        }
+        return Collections.unmodifiableMap(indice);
     }
 
     private static Map<String, Uf> indexarPorNome() {

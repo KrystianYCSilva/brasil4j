@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -131,5 +132,18 @@ class UfTest {
         assertEquals(Collections.singletonList("61"), Uf.DF.getDdds());
         assertEquals(Arrays.asList("61", "62", "64"), Uf.GO.getDdds());
         assertThrows(UnsupportedOperationException.class, () -> Uf.GO.getDdds().set(0, "00"));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Uf.class)
+    void fromSiglaResolveCadaUmaDasVinteESeteSiglasExatas(Uf uf) {
+        assertEquals(Optional.of(uf), Uf.fromSigla(uf.getSigla()));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"sp", "Sp", " SP", "SP ", " SP ", "XX", "S", "SPP", "S P", "S\u00C3O", "35", "São Paulo"})
+    void fromSiglaRejeitaTudoQueNaoSejaASiglaExataSemTrimEFlexaoDeCaixa(String sigla) {
+        assertEquals(Optional.empty(), Uf.fromSigla(sigla));
     }
 }
