@@ -86,7 +86,7 @@ public final class FormatadorPosicionalMonetario implements ApresentacaoMonetari
         int primeiroNaoZero = -1;
         for (int i = 0; i < largura; i++) {
             char c = campo.charAt(i);
-            if (!FormatadorMonetario.ehDigitoAscii(c)) {
+            if (!AnalisadorMonetario.ehDigitoAscii(c)) {
                 throw new IllegalArgumentException("O campo posicional deve conter apenas dígitos ASCII (0..9).");
             }
             if (primeiroNaoZero < 0 && c != '0') {
