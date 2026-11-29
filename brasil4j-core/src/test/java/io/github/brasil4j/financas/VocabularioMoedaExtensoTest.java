@@ -2,7 +2,8 @@ package io.github.brasil4j.financas;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.EmptySource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -81,8 +82,14 @@ class VocabularioMoedaExtensoTest {
     }
 
     @ParameterizedTest
-    @NullAndEmptySource
-    void rejeitaNuloEVazio(String nome) {
+    @NullSource
+    void rejeitaNomeNuloComNullPointerException(String nome) {
+        assertThrowsExactly(NullPointerException.class, () -> comNome(nome));
+    }
+
+    @ParameterizedTest
+    @EmptySource
+    void rejeitaNomeVazio(String nome) {
         assertThrowsExactly(IllegalArgumentException.class, () -> comNome(nome));
     }
 

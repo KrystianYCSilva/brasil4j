@@ -118,9 +118,8 @@ public final class ExtensoMonetario implements ApresentacaoMonetaria {
      */
     public static ExtensoMonetario de(
             ModoNegativoExtenso modoNegativo, SufixoSubunidadeIsolada sufixoSubunidadeIsolada) {
-        if (modoNegativo == null || sufixoSubunidadeIsolada == null) {
-            throw new IllegalArgumentException("As opções de configuração do extenso monetário não podem ser nulas.");
-        }
+        Objects.requireNonNull(modoNegativo, "O modo negativo do extenso não pode ser nulo.");
+        Objects.requireNonNull(sufixoSubunidadeIsolada, "O sufixo de subunidade isolada não pode ser nulo.");
         if (sufixoSubunidadeIsolada == SufixoSubunidadeIsolada.NENHUM) {
             return modoNegativo == ModoNegativoExtenso.REJEITAR ? PADRAO : COM_SINAL_MENOS;
         }
@@ -145,13 +144,12 @@ public final class ExtensoMonetario implements ApresentacaoMonetaria {
      * @param moeda moeda alvo ({@code 0..3} casas decimais)
      * @param vocabulario vocabulário compatível com as casas decimais da moeda
      * @return nova instância de {@link ExtensoMonetario}
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se a moeda tiver mais de 3 casas ou se a presença de subunidade divergir
      */
     public ExtensoMonetario comVocabulario(Moeda moeda, VocabularioMoedaExtenso vocabulario) {
         MoedaPadrao m = ValidacaoMoeda.normalizarMoedaCanonica(moeda);
-        if (vocabulario == null) {
-            throw new IllegalArgumentException("O vocabulário da moeda não pode ser nulo.");
-        }
+        Objects.requireNonNull(vocabulario, "O vocabulário da moeda não pode ser nulo.");
         int casas = m.getCasasDecimais();
         if (casas > 3) {
             throw new IllegalArgumentException(
@@ -190,9 +188,7 @@ public final class ExtensoMonetario implements ApresentacaoMonetaria {
 
     @Override
     public String formatar(Dinheiro valor) {
-        if (valor == null) {
-            throw new IllegalArgumentException("O valor monetário não pode ser nulo.");
-        }
+        Objects.requireNonNull(valor, "O valor monetário não pode ser nulo.");
         Moeda m = valor.getMoeda();
         int casas = m.getCasasDecimais();
         if (casas > 3) {

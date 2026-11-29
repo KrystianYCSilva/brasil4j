@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MoedaArredondamentoTest {
@@ -56,7 +57,7 @@ class MoedaArredondamentoTest {
 
     @Test
     void fabricaIsoEOfRejeitamNulosECasasForaDoIntervalo() {
-        assertThrows(IllegalArgumentException.class, () -> Moeda.iso(null, 2));
+        assertThrows(NullPointerException.class, () -> Moeda.iso(null, 2));
         assertThrows(IllegalArgumentException.class, () -> Moeda.iso("JPY", -1));
         assertThrows(IllegalArgumentException.class, () -> Moeda.iso("JPY", 19));
 
@@ -65,12 +66,12 @@ class MoedaArredondamentoTest {
         assertEquals(4, ufir.getCasasDecimais());
         assertEquals("UFIR", ufir.getSimbolo());
 
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of(null, 2, "X"));
+        assertThrows(NullPointerException.class, () -> Moeda.of(null, 2, "X"));
         assertThrows(IllegalArgumentException.class, () -> Moeda.of("", 2, "X"));
         assertThrows(IllegalArgumentException.class, () -> Moeda.of("ABCDEFGHIJKLMNOPQ", 2, "X"));
         assertThrows(IllegalArgumentException.class, () -> Moeda.of("COM ESPACO", 2, "X"));
         assertThrows(IllegalArgumentException.class, () -> Moeda.of("NAO_ASCII_Ç", 2, "X"));
-        assertThrows(IllegalArgumentException.class, () -> Moeda.of("BTC", 8, null));
+        assertThrows(NullPointerException.class, () -> Moeda.of("BTC", 8, null));
         assertThrows(IllegalArgumentException.class, () -> Moeda.of("BTC", 8, ""));
         assertThrows(IllegalArgumentException.class, () -> Moeda.of("BTC", 8, "12345678901234567"));
         assertThrows(IllegalArgumentException.class, () -> Moeda.of("BTC", 8, "S\u0007"));
@@ -82,7 +83,7 @@ class MoedaArredondamentoTest {
         Moeda chf = Moeda.fromJdkCurrency(Currency.getInstance("CHF"), 2);
         assertEquals("CHF", chf.getCodigo());
         assertEquals(2, chf.getCasasDecimais());
-        assertThrows(IllegalArgumentException.class, () -> Moeda.fromJdkCurrency(null, 2));
+        assertThrows(NullPointerException.class, () -> Moeda.fromJdkCurrency(null, 2));
         assertThrows(IllegalArgumentException.class, () -> Moeda.fromJdkCurrency(Currency.getInstance("CHF"), 19));
 
         AtomicInteger leiturasCodigo = new AtomicInteger();
@@ -180,7 +181,7 @@ class MoedaArredondamentoTest {
         MetodoArredondamento halfDown = MetodoArredondamento.fromRoundingMode(RoundingMode.HALF_DOWN);
         assertEquals(new BigDecimal("10.24"), halfDown.arredondar(new BigDecimal("10.245"), 2));
 
-        assertThrows(IllegalArgumentException.class, () -> MetodoArredondamento.fromRoundingMode(null));
+        assertThrows(NullPointerException.class, () -> MetodoArredondamento.fromRoundingMode(null));
         assertThrows(IllegalArgumentException.class, () -> MetodoArredondamento.fromRoundingMode(RoundingMode.UNNECESSARY));
 
         MetodoArredondamento vizinhoImparValido = (val, casas) -> {
@@ -213,8 +214,9 @@ class MoedaArredondamentoTest {
         assertEquals(new BigDecimal("0.00"), AritmeticaMonetaria.parseDecimalCanonico("-0.00"));
         assertEquals(new BigDecimal("123.45"), AritmeticaMonetaria.parseDecimalCanonico("+123.45"));
 
+        assertThrowsExactly(NullPointerException.class, () -> AritmeticaMonetaria.parseDecimalCanonico(null));
         for (String invalido : new String[] {
-            null, "", " ", " 10.00", "10.00 ", "10,00", "1.000.00", "1e2", "10.", ".50", "+-10", "١٢٣",
+            "", " ", " 10.00", "10.00 ", "10,00", "1.000.00", "1e2", "10.", ".50", "+-10", "١٢٣",
             "12345678901234567890123456789012345678901234567890123456789012345"
         }) {
             assertThrows(IllegalArgumentException.class, () -> AritmeticaMonetaria.parseDecimalCanonico(invalido));

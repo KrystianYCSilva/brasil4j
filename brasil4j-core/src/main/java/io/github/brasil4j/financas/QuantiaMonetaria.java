@@ -22,7 +22,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
             String cod = snap.getCodigo();
             if ("BRL".equals(cod) || "USD".equals(cod) || "EUR".equals(cod)) {
                 throw new IllegalArgumentException(
-                        "Use Real, Dolar, Euro ou Dinheiro.de para moedas dedicadas (" + cod + "/2).");
+                        "Use Real, Dolar, Euro ou Dinheiro.de para moedas dedicadas.");
             }
         }
         return snap;
@@ -34,6 +34,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param valor texto decimal canônico
      * @param moeda moeda não reservada
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se inválido ou se a moeda for {@code BRL/2}, {@code USD/2} ou {@code EUR/2}
      */
     public static QuantiaMonetaria de(String valor, Moeda moeda) {
@@ -47,6 +48,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param moeda moeda não reservada
      * @param arredondamento política de arredondamento
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou moeda reservada
      */
     public static QuantiaMonetaria de(String valor, Moeda moeda, MetodoArredondamento arredondamento) {
@@ -64,6 +66,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param valor valor decimal
      * @param moeda moeda não reservada
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se inválido ou moeda reservada
      */
     public static QuantiaMonetaria de(BigDecimal valor, Moeda moeda) {
@@ -77,6 +80,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param moeda moeda não reservada
      * @param arredondamento política de arredondamento
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou moeda reservada
      */
     public static QuantiaMonetaria de(BigDecimal valor, Moeda moeda, MetodoArredondamento arredondamento) {
@@ -92,6 +96,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param valor texto decimal sem casas excedentes
      * @param moeda moeda não reservada
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se inválido, exceder casas ou moeda reservada
      */
     public static QuantiaMonetaria exato(String valor, Moeda moeda) {
@@ -105,6 +110,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param moeda moeda não reservada
      * @param arredondamento política retida
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou moeda reservada
      */
     public static QuantiaMonetaria exato(String valor, Moeda moeda, MetodoArredondamento arredondamento) {
@@ -120,6 +126,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param valor valor decimal sem casas excedentes
      * @param moeda moeda não reservada
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se inválido, exceder casas ou moeda reservada
      */
     public static QuantiaMonetaria exato(BigDecimal valor, Moeda moeda) {
@@ -133,6 +140,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param moeda moeda não reservada
      * @param arredondamento política retida
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou moeda reservada
      */
     public static QuantiaMonetaria exato(BigDecimal valor, Moeda moeda, MetodoArredondamento arredondamento) {
@@ -147,6 +155,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param unidadesPrincipais unidades inteiras
      * @param moeda moeda não reservada
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se moeda inválida/reservada
      */
     public static QuantiaMonetaria deInteiro(long unidadesPrincipais, Moeda moeda) {
@@ -160,6 +169,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param moeda moeda não reservada
      * @param arredondamento política retida
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou moeda reservada
      */
     public static QuantiaMonetaria deInteiro(
@@ -176,6 +186,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param unidadesMinimas unidades mínimas
      * @param moeda moeda não reservada
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se moeda inválida/reservada
      */
     public static QuantiaMonetaria deUnidadesMinimas(long unidadesMinimas, Moeda moeda) {
@@ -189,6 +200,7 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      * @param moeda moeda não reservada
      * @param arredondamento política retida
      * @return quantia monetária imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou moeda reservada
      */
     public static QuantiaMonetaria deUnidadesMinimas(
@@ -204,7 +216,8 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      *
      * @param outro operando de mesma moeda
      * @return soma monetária
-     * @throws IllegalArgumentException se {@code outro} for nulo ou de moeda diferente
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se {@code outro} for de moeda diferente
      */
     public QuantiaMonetaria somar(QuantiaMonetaria outro) {
         exigirMesmaMoeda(outro);
@@ -217,7 +230,8 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
      *
      * @param outro subtraendo de mesma moeda
      * @return diferença monetária
-     * @throws IllegalArgumentException se {@code outro} for nulo ou de moeda diferente
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se {@code outro} for de moeda diferente
      */
     public QuantiaMonetaria subtrair(QuantiaMonetaria outro) {
         exigirMesmaMoeda(outro);

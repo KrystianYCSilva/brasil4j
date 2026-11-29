@@ -41,7 +41,7 @@ public final class CalculadoraFinanceira {
      *
      * @param arredondamento política final não nula
      * @return calculadora configurada
-     * @throws IllegalArgumentException se {@code arredondamento} for nulo
+     * @throws NullPointerException se {@code arredondamento} for nulo
      */
     public static CalculadoraFinanceira de(MetodoArredondamento arredondamento) {
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
@@ -57,14 +57,13 @@ public final class CalculadoraFinanceira {
      * @param arredondamento política final não nula
      * @param precisaoIntermediaria contexto intermediário com precisão em {@code 1..90} e modo diferente de {@link RoundingMode#UNNECESSARY}
      * @return calculadora configurada
-     * @throws IllegalArgumentException se qualquer argumento for nulo ou violar os limites
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se a precisão intermediária violar os limites
      */
     public static CalculadoraFinanceira de(
             MetodoArredondamento arredondamento, MathContext precisaoIntermediaria) {
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
-        if (precisaoIntermediaria == null) {
-            throw new IllegalArgumentException("O MathContext intermediário não pode ser nulo.");
-        }
+        Objects.requireNonNull(precisaoIntermediaria, "O MathContext intermediário não pode ser nulo.");
         int p = precisaoIntermediaria.getPrecision();
         if (p < 1 || p > PRECISAO_MAXIMA_CONTEXTO) {
             throw new IllegalArgumentException(
@@ -104,7 +103,8 @@ public final class CalculadoraFinanceira {
      *
      * @param calculo expressão financeira não nula
      * @return quantia em Reais
-     * @throws IllegalArgumentException se {@code calculo} ou seu retorno forem nulos, subclasses não confiáveis ou fora dos limites
+     * @throws NullPointerException se {@code calculo} for nulo
+     * @throws IllegalArgumentException se o retorno de {@code calculo} for nulo, subclasse não confiável ou estiver fora dos limites
      */
     public Real calcularReais(CalculoFinanceiro calculo) {
         BigDecimal escalado = avaliarEEscalar(calculo, 2);
@@ -116,6 +116,7 @@ public final class CalculadoraFinanceira {
      *
      * @param calculo expressão financeira não nula
      * @return quantia em Dólar
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se {@code calculo} ou seu retorno forem inválidos
      */
     public Dolar calcularDolares(CalculoFinanceiro calculo) {
@@ -128,6 +129,7 @@ public final class CalculadoraFinanceira {
      *
      * @param calculo expressão financeira não nula
      * @return quantia em Euro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se {@code calculo} ou seu retorno forem inválidos
      */
     public Euro calcularEuros(CalculoFinanceiro calculo) {
@@ -141,6 +143,7 @@ public final class CalculadoraFinanceira {
      * @param moeda moeda alvo
      * @param calculo expressão financeira não nula
      * @return instância canônica ({@link Real}, {@link Dolar}, {@link Euro} ou {@link QuantiaMonetaria})
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se a moeda, o cálculo ou o retorno forem inválidos
      */
     public Dinheiro calcularMoeda(Moeda moeda, CalculoFinanceiro calculo) {
@@ -237,10 +240,9 @@ public final class CalculadoraFinanceira {
     }
 
     private BigDecimal avaliarEEscalar(CalculoFinanceiro calculo, int casasDecimais) {
-        if (calculo == null) {
-            throw new IllegalArgumentException("A função de cálculo financeiro não pode ser nula.");
-        }
-        BigDecimal resultadoIntermediario = calculo.calcular(precisaoIntermediaria);
+        Objects.requireNonNull(calculo, "A função de cálculo financeiro não pode ser nula.");
+        BigDecimal resultadoIntermediario =
+                AritmeticaMonetaria.exigirRetornoDecimalPadrao(calculo.calcular(precisaoIntermediaria));
         return AritmeticaMonetaria.aplicarArredondamentoIntermediario(
                 resultadoIntermediario, casasDecimais, arredondamento);
     }

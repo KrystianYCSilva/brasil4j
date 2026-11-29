@@ -18,7 +18,8 @@ public interface LeitorMonetario {
      * @param moeda moeda alvo não nula
      * @param arredondamento política de arredondamento a reter para cálculos futuros
      * @return instância canônica de {@link Dinheiro} ({@link Real}, {@link Dolar}, {@link Euro} ou {@link QuantiaMonetaria})
-     * @throws IllegalArgumentException se qualquer argumento for nulo ou {@code texto} violar a gramática estrita
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se {@code texto} violar a gramática estrita
      */
     Dinheiro lerMoeda(String texto, Moeda moeda, MetodoArredondamento arredondamento);
 
@@ -28,7 +29,8 @@ public interface LeitorMonetario {
      * @param texto representação textual esperada
      * @param moeda moeda alvo não nula
      * @return instância canônica de {@link Dinheiro}
-     * @throws IllegalArgumentException se qualquer argumento for nulo ou inválido
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se algum argumento for inválido
      */
     default Dinheiro lerMoeda(String texto, Moeda moeda) {
         return lerMoeda(texto, moeda, MetodoArredondamento.ABNT_NBR_5891);
@@ -39,7 +41,8 @@ public interface LeitorMonetario {
      *
      * @param texto representação textual esperada para {@code BRL}
      * @return quantia em {@link Real}
-     * @throws IllegalArgumentException se {@code texto} for nulo ou inválido
+     * @throws NullPointerException se {@code texto} for nulo
+     * @throws IllegalArgumentException se {@code texto} for inválido
      */
     default Real lerReais(String texto) {
         return lerReais(texto, MetodoArredondamento.ABNT_NBR_5891);
@@ -51,7 +54,8 @@ public interface LeitorMonetario {
      * @param texto representação textual esperada para {@code BRL}
      * @param arredondamento política retida
      * @return quantia em {@link Real}
-     * @throws IllegalArgumentException se qualquer argumento for nulo ou inválido, ou se a implementação devolver um valor que não seja {@link Real}
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se algum argumento for inválido, ou se a implementação devolver um valor ausente ou que não seja {@link Real}
      */
     default Real lerReais(String texto, MetodoArredondamento arredondamento) {
         return AritmeticaMonetaria.exigirResultadoDoLeitor(lerMoeda(texto, Moeda.BRL, arredondamento), Real.class);
@@ -62,7 +66,8 @@ public interface LeitorMonetario {
      *
      * @param texto representação textual esperada para {@code USD}
      * @return quantia em {@link Dolar}
-     * @throws IllegalArgumentException se {@code texto} for nulo ou inválido
+     * @throws NullPointerException se {@code texto} for nulo
+     * @throws IllegalArgumentException se {@code texto} for inválido
      */
     default Dolar lerDolares(String texto) {
         return lerDolares(texto, MetodoArredondamento.ABNT_NBR_5891);
@@ -74,7 +79,8 @@ public interface LeitorMonetario {
      * @param texto representação textual esperada para {@code USD}
      * @param arredondamento política retida
      * @return quantia em {@link Dolar}
-     * @throws IllegalArgumentException se qualquer argumento for nulo ou inválido, ou se a implementação devolver um valor que não seja {@link Dolar}
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se algum argumento for inválido, ou se a implementação devolver um valor ausente ou que não seja {@link Dolar}
      */
     default Dolar lerDolares(String texto, MetodoArredondamento arredondamento) {
         return AritmeticaMonetaria.exigirResultadoDoLeitor(lerMoeda(texto, Moeda.USD, arredondamento), Dolar.class);
@@ -85,7 +91,8 @@ public interface LeitorMonetario {
      *
      * @param texto representação textual esperada para {@code EUR}
      * @return quantia em {@link Euro}
-     * @throws IllegalArgumentException se {@code texto} for nulo ou inválido
+     * @throws NullPointerException se {@code texto} for nulo
+     * @throws IllegalArgumentException se {@code texto} for inválido
      */
     default Euro lerEuros(String texto) {
         return lerEuros(texto, MetodoArredondamento.ABNT_NBR_5891);
@@ -97,7 +104,8 @@ public interface LeitorMonetario {
      * @param texto representação textual esperada para {@code EUR}
      * @param arredondamento política retida
      * @return quantia em {@link Euro}
-     * @throws IllegalArgumentException se qualquer argumento for nulo ou inválido, ou se a implementação devolver um valor que não seja {@link Euro}
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se algum argumento for inválido, ou se a implementação devolver um valor ausente ou que não seja {@link Euro}
      */
     default Euro lerEuros(String texto, MetodoArredondamento arredondamento) {
         return AritmeticaMonetaria.exigirResultadoDoLeitor(lerMoeda(texto, Moeda.EUR, arredondamento), Euro.class);

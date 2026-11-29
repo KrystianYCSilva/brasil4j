@@ -119,7 +119,7 @@ class FormatadorMonetarioTest {
         assertThrowsExactly(
                 IllegalArgumentException.class,
                 () -> FormatadorMonetario.SPED.formatar(Dinheiro.exato("-1", Moeda.iso("JPY", 0))));
-        assertThrowsExactly(IllegalArgumentException.class, () -> FormatadorMonetario.SPED.formatar(null));
+        assertThrowsExactly(NullPointerException.class, () -> FormatadorMonetario.SPED.formatar(null));
         assertEquals("0,00", FormatadorMonetario.SPED.formatar(Real.exato("0.00")));
     }
 
@@ -201,10 +201,10 @@ class FormatadorMonetarioTest {
                         .exibicaoSimbolo(ExibicaoSimboloMonetario.NENHUM)
                         .formatoNegativo(FormatoNegativoMonetario.SINAL_APOS_O_SIMBOLO)
                         .build());
-        assertThrowsExactly(IllegalArgumentException.class, () -> FormatadorMonetario.builder().exibicaoSimbolo(null));
-        assertThrowsExactly(IllegalArgumentException.class, () -> FormatadorMonetario.builder().agrupamentoMilhar(null));
-        assertThrowsExactly(IllegalArgumentException.class, () -> FormatadorMonetario.builder().separadorDecimal(null));
-        assertThrowsExactly(IllegalArgumentException.class, () -> FormatadorMonetario.builder().formatoNegativo(null));
+        assertThrowsExactly(NullPointerException.class, () -> FormatadorMonetario.builder().exibicaoSimbolo(null));
+        assertThrowsExactly(NullPointerException.class, () -> FormatadorMonetario.builder().agrupamentoMilhar(null));
+        assertThrowsExactly(NullPointerException.class, () -> FormatadorMonetario.builder().separadorDecimal(null));
+        assertThrowsExactly(NullPointerException.class, () -> FormatadorMonetario.builder().formatoNegativo(null));
 
         // Moedas de 0 casas (JPY) e 3 casas (KWD)
         Moeda jpy = Moeda.iso("JPY", 0);

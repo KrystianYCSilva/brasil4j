@@ -236,7 +236,7 @@ class DinheiroNucleoTest {
         assertThrows(IllegalArgumentException.class, () -> real.somarMesmaMoeda(dolar));
         assertThrows(IllegalArgumentException.class, () -> real.subtrairMesmaMoeda(dolar));
         assertThrows(IllegalArgumentException.class, () -> real.compararMesmaMoeda(dolar));
-        assertThrows(IllegalArgumentException.class, () -> real.somarMesmaMoeda(null));
+        assertThrows(NullPointerException.class, () -> real.somarMesmaMoeda(null));
         assertThrows(IllegalArgumentException.class, () -> real.dividir(0L));
 
         QuantiaMonetaria jpy = QuantiaMonetaria.de("100", Moeda.iso("JPY", 0));
@@ -280,10 +280,10 @@ class DinheiroNucleoTest {
         assertEquals(Real.de("8.25"), Real.deCentavos(825L, MetodoArredondamento.TRUNCAMENTO));
         assertEquals(Real.de("10.00"), Real.de("10.00").abs());
         assertEquals(Real.de("25.00"), Real.de("10.00", customFloor).multiplicar(new BigDecimal("2.5")));
-        assertThrows(IllegalArgumentException.class, () -> Real.ZERO.somar(null));
-        assertThrows(IllegalArgumentException.class, () -> Real.ZERO.subtrair(null));
-        assertThrows(IllegalArgumentException.class, () -> Real.ZERO.compareTo(null));
-        assertThrows(IllegalArgumentException.class, () -> MetodoArredondamento.ABNT_NBR_5891.arredondar(null, 2));
+        assertThrows(NullPointerException.class, () -> Real.ZERO.somar(null));
+        assertThrows(NullPointerException.class, () -> Real.ZERO.subtrair(null));
+        assertThrows(NullPointerException.class, () -> Real.ZERO.compareTo(null));
+        assertThrows(NullPointerException.class, () -> MetodoArredondamento.ABNT_NBR_5891.arredondar(null, 2));
 
         // Dolar sobrecargas completas
         assertEquals(Dolar.de("5.00"), Dolar.de(new BigDecimal("5")));
@@ -301,9 +301,9 @@ class DinheiroNucleoTest {
         assertEquals(Dolar.de("3.33"), Dolar.de("10.00").dividir(3L));
         assertEquals(Dolar.de("3.34"), Dolar.de("10.00").dividir(3L, MetodoArredondamento.TETO));
         assertEquals(2, Dolar.de("10.00").alocar(java.util.Arrays.asList(BigDecimal.ONE, BigDecimal.ONE)).size());
-        assertThrows(IllegalArgumentException.class, () -> Dolar.ZERO.somar(null));
-        assertThrows(IllegalArgumentException.class, () -> Dolar.ZERO.subtrair(null));
-        assertThrows(IllegalArgumentException.class, () -> Dolar.ZERO.compareTo(null));
+        assertThrows(NullPointerException.class, () -> Dolar.ZERO.somar(null));
+        assertThrows(NullPointerException.class, () -> Dolar.ZERO.subtrair(null));
+        assertThrows(NullPointerException.class, () -> Dolar.ZERO.compareTo(null));
 
         // Euro sobrecargas completas
         assertEquals(Euro.de("5.00"), Euro.de(new BigDecimal("5")));
@@ -321,9 +321,9 @@ class DinheiroNucleoTest {
         assertEquals(Euro.de("3.33"), Euro.de("10.00").dividir(3L));
         assertEquals(Euro.de("3.34"), Euro.de("10.00").dividir(3L, MetodoArredondamento.TETO));
         assertEquals(2, Euro.de("10.00").alocar(java.util.Arrays.asList(BigDecimal.ONE, BigDecimal.ONE)).size());
-        assertThrows(IllegalArgumentException.class, () -> Euro.ZERO.somar(null));
-        assertThrows(IllegalArgumentException.class, () -> Euro.ZERO.subtrair(null));
-        assertThrows(IllegalArgumentException.class, () -> Euro.ZERO.compareTo(null));
+        assertThrows(NullPointerException.class, () -> Euro.ZERO.somar(null));
+        assertThrows(NullPointerException.class, () -> Euro.ZERO.subtrair(null));
+        assertThrows(NullPointerException.class, () -> Euro.ZERO.compareTo(null));
 
         // QuantiaMonetaria sobrecargas completas
         assertEquals(QuantiaMonetaria.de("5.00", gbp), QuantiaMonetaria.de(new BigDecimal("5"), gbp));

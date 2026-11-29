@@ -97,11 +97,11 @@ class RateioAlocacaoTest {
         Real base = Real.de("10.00");
         assertThrows(IllegalArgumentException.class, () -> base.ratear(0));
         assertThrows(IllegalArgumentException.class, () -> base.ratear(-2));
-        assertThrows(IllegalArgumentException.class, () -> base.ratear(2, null));
+        assertThrows(NullPointerException.class, () -> base.ratear(2, null));
 
-        assertThrows(IllegalArgumentException.class, () -> base.alocar(null));
+        assertThrows(NullPointerException.class, () -> base.alocar(null));
         assertThrows(IllegalArgumentException.class, () -> base.alocar(Collections.emptyList()));
-        assertThrows(IllegalArgumentException.class, () -> base.alocar(Arrays.asList(BigDecimal.ONE, null)));
+        assertThrows(NullPointerException.class, () -> base.alocar(Arrays.asList(BigDecimal.ONE, null)));
         assertThrows(
                 IllegalArgumentException.class,
                 () -> base.alocar(Arrays.asList(BigDecimal.ONE, new BigDecimal("-1"))));

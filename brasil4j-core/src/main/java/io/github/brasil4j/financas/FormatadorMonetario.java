@@ -135,9 +135,7 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
 
     @Override
     public String formatar(Dinheiro valor) {
-        if (valor == null) {
-            throw new IllegalArgumentException("O valor monetário não pode ser nulo.");
-        }
+        Objects.requireNonNull(valor, "O valor monetário não pode ser nulo.");
         Moeda moeda = valor.getMoeda();
         int casas = moeda.getCasasDecimais();
         boolean negativo = valor.isNegativo();
@@ -179,7 +177,8 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
 
     @Override
     public Dinheiro lerMoeda(String texto, Moeda moeda, MetodoArredondamento arredondamento) {
-        if (texto == null || texto.isEmpty() || texto.length() > TAMANHO_MAXIMO_LEITURA) {
+        Objects.requireNonNull(texto, "O texto monetário não pode ser nulo.");
+        if (texto.isEmpty() || texto.length() > TAMANHO_MAXIMO_LEITURA) {
             throw new IllegalArgumentException("Representação textual monetária inválida.");
         }
         MoedaPadrao m = ValidacaoMoeda.normalizarMoedaCanonica(moeda);
@@ -457,10 +456,7 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
          * @return este builder
          */
         public Builder exibicaoSimbolo(ExibicaoSimboloMonetario exibicaoSimbolo) {
-            if (exibicaoSimbolo == null) {
-                throw new IllegalArgumentException("A exibição de símbolo não pode ser nula.");
-            }
-            this.exibicaoSimbolo = exibicaoSimbolo;
+            this.exibicaoSimbolo = Objects.requireNonNull(exibicaoSimbolo, "A exibição de símbolo não pode ser nula.");
             return this;
         }
 
@@ -471,10 +467,7 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
          * @return este builder
          */
         public Builder agrupamentoMilhar(AgrupamentoMilharMonetario agrupamentoMilhar) {
-            if (agrupamentoMilhar == null) {
-                throw new IllegalArgumentException("O agrupamento de milhar não pode ser nulo.");
-            }
-            this.agrupamentoMilhar = agrupamentoMilhar;
+            this.agrupamentoMilhar = Objects.requireNonNull(agrupamentoMilhar, "O agrupamento de milhar não pode ser nulo.");
             return this;
         }
 
@@ -485,10 +478,7 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
          * @return este builder
          */
         public Builder separadorDecimal(SeparadorDecimalMonetario separadorDecimal) {
-            if (separadorDecimal == null) {
-                throw new IllegalArgumentException("O separador decimal não pode ser nulo.");
-            }
-            this.separadorDecimal = separadorDecimal;
+            this.separadorDecimal = Objects.requireNonNull(separadorDecimal, "O separador decimal não pode ser nulo.");
             return this;
         }
 
@@ -499,10 +489,7 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
          * @return este builder
          */
         public Builder formatoNegativo(FormatoNegativoMonetario formatoNegativo) {
-            if (formatoNegativo == null) {
-                throw new IllegalArgumentException("O formato negativo não pode ser nulo.");
-            }
-            this.formatoNegativo = formatoNegativo;
+            this.formatoNegativo = Objects.requireNonNull(formatoNegativo, "O formato negativo não pode ser nulo.");
             return this;
         }
 

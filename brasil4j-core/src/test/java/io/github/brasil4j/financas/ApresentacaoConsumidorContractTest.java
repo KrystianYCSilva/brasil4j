@@ -2,6 +2,7 @@ package io.github.brasil4j.financas;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import org.junit.jupiter.api.Nested;
 
 /**
@@ -13,17 +14,18 @@ class ApresentacaoConsumidorContractTest {
     private static final class FormatoPipeConsumidor implements ApresentacaoMonetaria, LeitorMonetario {
         @Override
         public String formatar(Dinheiro valor) {
-            if (valor == null || valor.isNegativo()) {
-                throw new IllegalArgumentException("Valor nulo ou negativo não suportado no layout pipe.");
+            Objects.requireNonNull(valor, "Valor nulo não suportado no layout pipe.");
+            if (valor.isNegativo()) {
+                throw new IllegalArgumentException("Valor negativo não suportado no layout pipe.");
             }
             return valor.getMoeda().getCodigo() + "|" + FormatadorMonetario.DECIMAL_PONTO.formatar(valor);
         }
 
         @Override
         public Dinheiro lerMoeda(String texto, Moeda moeda, MetodoArredondamento arredondamento) {
-            if (texto == null || moeda == null || arredondamento == null) {
-                throw new IllegalArgumentException("Argumento inválido no layout pipe.");
-            }
+            Objects.requireNonNull(texto, "Texto nulo no layout pipe.");
+            Objects.requireNonNull(moeda, "Moeda nula no layout pipe.");
+            Objects.requireNonNull(arredondamento, "Arredondamento nulo no layout pipe.");
             String prefixo = moeda.getCodigo() + "|";
             if (!texto.startsWith(prefixo)) {
                 throw new IllegalArgumentException("Cabeçalho de moeda inválido no layout pipe.");

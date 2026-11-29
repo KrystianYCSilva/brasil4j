@@ -15,7 +15,8 @@ public interface ApresentacaoMonetaria {
      *
      * @param valor montante monetário não nulo dentro do domínio desta apresentação
      * @return representação textual determinística
-     * @throws IllegalArgumentException se {@code valor} for nulo ou estiver fora do domínio suportado
+     * @throws NullPointerException se {@code valor} for nulo
+     * @throws IllegalArgumentException se {@code valor} estiver fora do domínio suportado
      */
     String formatar(Dinheiro valor);
 }

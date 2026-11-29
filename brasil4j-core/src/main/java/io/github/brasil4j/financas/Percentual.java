@@ -2,6 +2,7 @@ package io.github.brasil4j.financas;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Objects;
 
 /**
  * Taxa relativa exata e imutável com conversão sem ambiguidade entre pontos percentuais
@@ -56,7 +57,8 @@ public final class Percentual implements Comparable<Percentual> {
      *
      * @param pontosPercentuais texto decimal canônico
      * @return instância imutável de {@link Percentual}
-     * @throws IllegalArgumentException se a entrada for nula, inválida ou exceder os limites
+     * @throws NullPointerException se a entrada for nula
+     * @throws IllegalArgumentException se a entrada for inválida ou exceder os limites
      */
     public static Percentual de(String pontosPercentuais) {
         BigDecimal parsed = AritmeticaMonetaria.parseDecimalCanonico(pontosPercentuais);
@@ -68,7 +70,8 @@ public final class Percentual implements Comparable<Percentual> {
      *
      * @param pontosPercentuais valor padrão não nulo em pontos percentuais
      * @return instância imutável de {@link Percentual}
-     * @throws IllegalArgumentException se o valor for nulo, subclasse não confiável ou exceder os limites
+     * @throws NullPointerException se o valor for nulo
+     * @throws IllegalArgumentException se o valor for subclasse não confiável ou exceder os limites
      */
     public static Percentual de(BigDecimal pontosPercentuais) {
         AritmeticaMonetaria.validarLimitesDecimal(pontosPercentuais);
@@ -90,6 +93,7 @@ public final class Percentual implements Comparable<Percentual> {
      *
      * @param fatorUnitario texto decimal canônico do fator
      * @return instância imutável de {@link Percentual}
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se o texto for inválido ou exceder os limites
      */
     public static Percentual deFator(String fatorUnitario) {
@@ -101,6 +105,7 @@ public final class Percentual implements Comparable<Percentual> {
      *
      * @param fatorUnitario fator padrão não nulo
      * @return instância imutável de {@link Percentual}
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se o fator for inválido ou exceder os limites
      */
     public static Percentual deFator(BigDecimal fatorUnitario) {
@@ -185,12 +190,11 @@ public final class Percentual implements Comparable<Percentual> {
      *
      * @param outro parcela não nula
      * @return soma exata
-     * @throws IllegalArgumentException se {@code outro} for nulo ou o resultado estourar os limites
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se o resultado estourar os limites
      */
     public Percentual somar(Percentual outro) {
-        if (outro == null) {
-            throw new IllegalArgumentException("O percentual a somar não pode ser nulo.");
-        }
+        Objects.requireNonNull(outro, "O percentual a somar não pode ser nulo.");
         return deFatorInterno(fator.add(outro.fator));
     }
 
@@ -199,12 +203,11 @@ public final class Percentual implements Comparable<Percentual> {
      *
      * @param outro subtraendo não nulo
      * @return diferença exata
-     * @throws IllegalArgumentException se {@code outro} for nulo ou o resultado estourar os limites
+     * @throws NullPointerException se {@code outro} for nulo
+     * @throws IllegalArgumentException se o resultado estourar os limites
      */
     public Percentual subtrair(Percentual outro) {
-        if (outro == null) {
-            throw new IllegalArgumentException("O percentual a subtrair não pode ser nulo.");
-        }
+        Objects.requireNonNull(outro, "O percentual a subtrair não pode ser nulo.");
         return deFatorInterno(fator.subtract(outro.fator));
     }
 
@@ -232,7 +235,8 @@ public final class Percentual implements Comparable<Percentual> {
      * @param <T> subtipo monetário
      * @param valor montante base não nulo
      * @return parcela correspondente a {@code valor * fator} arredondada na escala da moeda
-     * @throws IllegalArgumentException se {@code valor} for nulo ou o resultado exceder a precisão máxima
+     * @throws NullPointerException se {@code valor} for nulo
+     * @throws IllegalArgumentException se o resultado exceder a precisão máxima
      */
     public <T extends Dinheiro> T aplicarSobre(T valor) {
         exigirDinheiro(valor);
@@ -246,6 +250,7 @@ public final class Percentual implements Comparable<Percentual> {
      * @param valor montante base não nulo
      * @param novoArredondamento política a aplicar e reter
      * @return parcela correspondente a {@code valor * fator} arredondada na escala da moeda
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido
      */
     @SuppressWarnings("unchecked")
@@ -322,7 +327,8 @@ public final class Percentual implements Comparable<Percentual> {
      * @param <T> subtipo monetário
      * @param valorLiquido valor líquido não nulo
      * @return base bruta com este percentual embutido por dentro
-     * @throws IllegalArgumentException se este percentual estiver fora de {@code [0%, 100%)} ou {@code valorLiquido} for nulo
+     * @throws NullPointerException se {@code valorLiquido} for nulo
+     * @throws IllegalArgumentException se este percentual estiver fora de {@code [0%, 100%)}
      */
     public <T extends Dinheiro> T calcularBasePorDentro(T valorLiquido) {
         exigirDinheiro(valorLiquido);
@@ -337,6 +343,7 @@ public final class Percentual implements Comparable<Percentual> {
      * @param valorLiquido valor líquido não nulo
      * @param novoArredondamento política a aplicar e reter (políticas customizadas arbitrárias podem divergir em 1 unidade mínima na recomposição)
      * @return base bruta com este percentual embutido por dentro
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se este percentual estiver fora de {@code [0%, 100%)} ou qualquer argumento for inválido
      */
     @SuppressWarnings("unchecked")
@@ -357,16 +364,12 @@ public final class Percentual implements Comparable<Percentual> {
     }
 
     private static void exigirDinheiro(Dinheiro valor) {
-        if (valor == null) {
-            throw new IllegalArgumentException("O valor monetário não pode ser nulo.");
-        }
+        Objects.requireNonNull(valor, "O valor monetário não pode ser nulo.");
     }
 
     @Override
     public int compareTo(Percentual outro) {
-        if (outro == null) {
-            throw new IllegalArgumentException("O percentual a comparar não pode ser nulo.");
-        }
+        Objects.requireNonNull(outro, "O percentual a comparar não pode ser nulo.");
         return fator.compareTo(outro.fator);
     }
 

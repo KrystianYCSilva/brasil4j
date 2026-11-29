@@ -17,9 +17,9 @@ class CalculadoraFinanceiraTest {
     @Test
     void limitesDeMathContextPropagacaoDeExcecoesERejeicoesAntiDos() {
         // MathContext inválido: nulo, precision == 0, precision > 90 ou UNNECESSARY
-        assertThrows(IllegalArgumentException.class, () -> CalculadoraFinanceira.de(null));
+        assertThrows(NullPointerException.class, () -> CalculadoraFinanceira.de(null));
         assertThrows(
-                IllegalArgumentException.class,
+                NullPointerException.class,
                 () -> CalculadoraFinanceira.de(MetodoArredondamento.ABNT_NBR_5891, null));
         assertThrows(
                 IllegalArgumentException.class,
@@ -34,7 +34,7 @@ class CalculadoraFinanceiraTest {
                         MetodoArredondamento.ABNT_NBR_5891, new MathContext(16, RoundingMode.UNNECESSARY)));
 
         // Callback nulo, retorno nulo ou subclasse maliciosa de BigDecimal
-        assertThrows(IllegalArgumentException.class, () -> CalculadoraFinanceira.emReais(null));
+        assertThrows(NullPointerException.class, () -> CalculadoraFinanceira.emReais(null));
         assertThrows(IllegalArgumentException.class, () -> CalculadoraFinanceira.emReais(mc -> null));
         assertThrows(
                 IllegalArgumentException.class,

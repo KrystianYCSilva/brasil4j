@@ -2,6 +2,7 @@ package io.github.brasil4j.financas;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Objects;
 
 /**
  * Política determinística de arredondamento decimal para valores monetários.
@@ -42,7 +43,8 @@ public interface MetodoArredondamento {
      * @param valor instância padrão não nula de {@link BigDecimal}
      * @param casasDecimais quantidade de casas decimais alvo ({@code 0..18})
      * @return valor arredondado com {@code scale() == casasDecimais}
-     * @throws IllegalArgumentException se {@code valor} for nulo, subclasse não confiável, fora dos limites ou {@code casasDecimais} fora de {@code 0..18}
+     * @throws NullPointerException se {@code valor} for nulo
+     * @throws IllegalArgumentException se {@code valor} for subclasse não confiável ou estiver fora dos limites, ou se {@code casasDecimais} estiver fora de {@code 0..18}
      */
     BigDecimal arredondar(BigDecimal valor, int casasDecimais);
 
@@ -51,12 +53,11 @@ public interface MetodoArredondamento {
      *
      * @param modo modo do JDK não nulo e diferente de {@code UNNECESSARY}
      * @return política correspondente de arredondamento
-     * @throws IllegalArgumentException se {@code modo} for nulo ou {@code UNNECESSARY}
+     * @throws NullPointerException se {@code modo} for nulo
+     * @throws IllegalArgumentException se {@code modo} for {@code UNNECESSARY}
      */
     static MetodoArredondamento fromRoundingMode(RoundingMode modo) {
-        if (modo == null) {
-            throw new IllegalArgumentException("O modo de arredondamento não pode ser nulo.");
-        }
+        Objects.requireNonNull(modo, "O modo de arredondamento não pode ser nulo.");
         switch (modo) {
             case HALF_EVEN:
                 return ABNT_NBR_5891;

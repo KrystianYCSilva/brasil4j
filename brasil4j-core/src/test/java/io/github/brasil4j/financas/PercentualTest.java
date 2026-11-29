@@ -61,8 +61,8 @@ class PercentualTest {
         BigDecimal fatorEscala41 = new BigDecimal("1E-41");
         assertThrows(IllegalArgumentException.class, () -> Percentual.deFator(fatorEscala41));
         assertThrows(IllegalArgumentException.class, () -> Percentual.de("17,5")); // vírgula rejeitada
-        assertThrows(IllegalArgumentException.class, () -> Percentual.de((String) null));
-        assertThrows(IllegalArgumentException.class, () -> Percentual.de((BigDecimal) null));
+        assertThrows(NullPointerException.class, () -> Percentual.de((String) null));
+        assertThrows(NullPointerException.class, () -> Percentual.de((BigDecimal) null));
 
         // Álgebra pura e sinais
         Percentual neg = p1.negar();
@@ -118,13 +118,13 @@ class PercentualTest {
                         return 1;
                     }
                 }));
-        assertThrows(IllegalArgumentException.class, () -> p1.aplicarSobre(null));
-        assertThrows(IllegalArgumentException.class, () -> p1.aplicarSobre(null, MetodoArredondamento.FINANCEIRO));
-        assertThrows(IllegalArgumentException.class, () -> p1.acrescentarEm(null));
-        assertThrows(IllegalArgumentException.class, () -> p1.descontarDe(null));
-        assertThrows(IllegalArgumentException.class, () -> p1.calcularBasePorDentro(null));
+        assertThrows(NullPointerException.class, () -> p1.aplicarSobre(null));
+        assertThrows(NullPointerException.class, () -> p1.aplicarSobre(null, MetodoArredondamento.FINANCEIRO));
+        assertThrows(NullPointerException.class, () -> p1.acrescentarEm(null));
+        assertThrows(NullPointerException.class, () -> p1.descontarDe(null));
+        assertThrows(NullPointerException.class, () -> p1.calcularBasePorDentro(null));
         assertThrows(
-                IllegalArgumentException.class,
+                NullPointerException.class,
                 () -> p1.calcularBasePorDentro(null, MetodoArredondamento.FINANCEIRO));
     }
 

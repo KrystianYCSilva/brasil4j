@@ -2,6 +2,7 @@ package io.github.brasil4j.financas;
 
 import java.util.Currency;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Descritor monetário composto por código identificador ASCII visível, quantidade de casas
@@ -52,7 +53,8 @@ public interface Moeda {
      * @param codigo código de três letras maiúsculas ASCII ({@code [A-Z]{3}})
      * @param casasDecimais quantidade de casas decimais ({@code 0..18})
      * @return instância imutável de moeda
-     * @throws IllegalArgumentException se o código for nulo/inválido ou as casas estiverem fora de {@code 0..18}
+     * @throws NullPointerException se {@code codigo} for nulo
+     * @throws IllegalArgumentException se o código for inválido ou as casas estiverem fora de {@code 0..18}
      */
     static Moeda iso(String codigo, int casasDecimais) {
         return ValidacaoMoeda.criarIso(codigo, casasDecimais);
@@ -65,7 +67,8 @@ public interface Moeda {
      * @param casasDecimais quantidade de casas decimais ({@code 0..18})
      * @param simbolo símbolo textual ({@code 1..16} caracteres, sem caracteres de controle ou formatação)
      * @return instância imutável de moeda
-     * @throws IllegalArgumentException se qualquer argumento for nulo ou violar os limites
+     * @throws NullPointerException se {@code codigo} ou {@code simbolo} for nulo
+     * @throws IllegalArgumentException se algum argumento violar os limites
      */
     static Moeda of(String codigo, int casasDecimais, String simbolo) {
         return ValidacaoMoeda.criarGeral(codigo, casasDecimais, simbolo);
@@ -78,12 +81,11 @@ public interface Moeda {
      * @param currency instância não nula de {@link Currency}
      * @param casasDecimais quantidade de casas decimais ({@code 0..18})
      * @return instância imutável de moeda
-     * @throws IllegalArgumentException se {@code currency} for nula ou as casas estiverem fora de {@code 0..18}
+     * @throws NullPointerException se {@code currency} for nula
+     * @throws IllegalArgumentException se as casas estiverem fora de {@code 0..18}
      */
     static Moeda fromJdkCurrency(Currency currency, int casasDecimais) {
-        if (currency == null) {
-            throw new IllegalArgumentException("A moeda do JDK não pode ser nula.");
-        }
+        Objects.requireNonNull(currency, "A moeda do JDK não pode ser nula.");
         return ValidacaoMoeda.criarGeral(
                 currency.getCurrencyCode(), casasDecimais, currency.getSymbol(Locale.ROOT));
     }

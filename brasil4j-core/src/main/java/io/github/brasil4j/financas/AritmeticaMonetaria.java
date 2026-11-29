@@ -6,6 +6,7 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Rotinas aritméticas, de rateio exato e de validação compartilhadas no pacote {@code financas}.
@@ -31,9 +32,7 @@ final class AritmeticaMonetaria {
     }
 
     static void exigirArredondamento(MetodoArredondamento arredondamento) {
-        if (arredondamento == null) {
-            throw new IllegalArgumentException("A política de arredondamento não pode ser nula.");
-        }
+        Objects.requireNonNull(arredondamento, "A política de arredondamento não pode ser nula.");
     }
 
     /**
@@ -48,14 +47,25 @@ final class AritmeticaMonetaria {
         return tipoEsperado.cast(lido);
     }
 
+    /** Valida um <b>argumento</b>: nulo falha com {@link NullPointerException}; subclasse de {@link BigDecimal} com {@link IllegalArgumentException}. */
     static void exigirBigDecimalPadrao(BigDecimal valor) {
-        if (valor == null) {
-            throw new IllegalArgumentException("O valor decimal não pode ser nulo.");
-        }
+        Objects.requireNonNull(valor, "O valor decimal não pode ser nulo.");
         if (valor.getClass() != BigDecimal.class) {
             throw new IllegalArgumentException(
                     "Subclasses customizadas de BigDecimal não são aceitas; forneça java.math.BigDecimal padrão.");
         }
+    }
+
+    /**
+     * Valida o <b>retorno</b> de um callback do consumidor ({@link CalculoFinanceiro}, {@link MetodoArredondamento}):
+     * nulo ou subclasse de {@link BigDecimal} falham com {@link IllegalArgumentException} de mensagem estática (D-17).
+     */
+    static BigDecimal exigirRetornoDecimalPadrao(BigDecimal retorno) {
+        if (retorno == null) {
+            throw new IllegalArgumentException("O valor devolvido pelo cálculo ou pela política não pode ser nulo.");
+        }
+        exigirBigDecimalPadrao(retorno);
+        return retorno;
     }
 
     static BigDecimal parseDecimalCanonico(String texto) {
@@ -65,7 +75,8 @@ final class AritmeticaMonetaria {
     }
 
     static BigDecimal parseDecimalSemLimitesEscala(String texto) {
-        if (texto == null || texto.isEmpty() || texto.length() > TAMANHO_MAXIMO_STRING) {
+        Objects.requireNonNull(texto, "O texto decimal não pode ser nulo.");
+        if (texto.isEmpty() || texto.length() > TAMANHO_MAXIMO_STRING) {
             throw new IllegalArgumentException("Representação textual monetária inválida.");
         }
         int inicio = 0;
@@ -248,8 +259,7 @@ final class AritmeticaMonetaria {
         BigDecimal ceiling =
                 normalizarZero(valorIntermediario.setScale(casasDecimais, RoundingMode.CEILING), casasDecimais);
 
-        BigDecimal candidato = customizado.arredondar(valorIntermediario, casasDecimais);
-        exigirBigDecimalPadrao(candidato);
+        BigDecimal candidato = exigirRetornoDecimalPadrao(customizado.arredondar(valorIntermediario, casasDecimais));
         if (candidato.scale() != casasDecimais) {
             throw new IllegalArgumentException(
                     "A política de arredondamento customizada deve retornar valor na escala da moeda.");
@@ -331,8 +341,8 @@ final class AritmeticaMonetaria {
     static BigDecimal dividirExato(
             BigDecimal numerador, BigDecimal denominador, int casasDestino, MetodoArredondamento arredondamento) {
         exigirArredondamento(arredondamento);
-        if (denominador == null || denominador.signum() == 0) {
-            throw new IllegalArgumentException("O divisor não pode ser nulo ou zero.");
+        if (denominador.signum() == 0) {
+            throw new IllegalArgumentException("O divisor não pode ser zero.");
         }
         if (arredondamento instanceof ModoArredondamentoPadrao) {
             BigDecimal quociente =
@@ -369,9 +379,7 @@ final class AritmeticaMonetaria {
             throw new IllegalArgumentException(
                     "A quantidade de parcelas deve estar entre 1 e 10.000.");
         }
-        if (politica == null) {
-            throw new IllegalArgumentException("A política de resíduo não pode ser nula.");
-        }
+        Objects.requireNonNull(politica, "A política de resíduo não pode ser nula.");
         BigInteger total = valor.unscaledValue();
         BigInteger n = BigInteger.valueOf(parcelas);
         BigInteger[] qr = total.divideAndRemainder(n);
@@ -392,9 +400,7 @@ final class AritmeticaMonetaria {
 
     static BigDecimal[] alocarHamiltonEscalado(
             BigDecimal valor, int casasDecimais, List<BigDecimal> pesos) {
-        if (pesos == null) {
-            throw new IllegalArgumentException("A lista de pesos não pode ser nula.");
-        }
+        Objects.requireNonNull(pesos, "A lista de pesos não pode ser nula.");
         Object[] bruto = pesos.toArray();
         if (bruto.length == 0 || bruto.length > MAXIMO_ITENS_DISTRIBUICAO) {
             throw new IllegalArgumentException(
@@ -404,9 +410,9 @@ final class AritmeticaMonetaria {
         BigDecimal[] copiaPesos = new BigDecimal[k];
         int escalaMax = 0;
         for (int i = 0; i < k; i++) {
-            Object item = bruto[i];
+            Object item = Objects.requireNonNull(bruto[i], "O peso de alocação não pode ser nulo.");
             if (!(item instanceof BigDecimal)) {
-                throw new IllegalArgumentException("O peso de alocação não pode ser nulo.");
+                throw new IllegalArgumentException("O peso de alocação deve ser um BigDecimal.");
             }
             BigDecimal p = (BigDecimal) item;
             validarLimitesDecimal(p);

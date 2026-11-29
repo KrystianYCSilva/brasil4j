@@ -95,10 +95,10 @@ class TaxaCambioTest {
                 () -> TaxaCambio.de(Moeda.BRL, Moeda.of("BRL", 2, "Reais"), "1.0"));
         assertThrows(IllegalArgumentException.class, () -> TaxaCambio.de(Moeda.USD, Moeda.BRL, "0"));
         assertThrows(IllegalArgumentException.class, () -> TaxaCambio.de(Moeda.USD, Moeda.BRL, "-5.0"));
-        assertThrows(IllegalArgumentException.class, () -> TaxaCambio.de(Moeda.USD, Moeda.BRL, (String) null));
-        assertThrows(IllegalArgumentException.class, () -> TaxaCambio.de(Moeda.USD, Moeda.BRL, (BigDecimal) null));
-        assertThrows(IllegalArgumentException.class, () -> TaxaCambio.de(null, Moeda.BRL, "5.0"));
-        assertThrows(IllegalArgumentException.class, () -> TaxaCambio.de(Moeda.USD, null, "5.0"));
+        assertThrows(NullPointerException.class, () -> TaxaCambio.de(Moeda.USD, Moeda.BRL, (String) null));
+        assertThrows(NullPointerException.class, () -> TaxaCambio.de(Moeda.USD, Moeda.BRL, (BigDecimal) null));
+        assertThrows(NullPointerException.class, () -> TaxaCambio.de(null, Moeda.BRL, "5.0"));
+        assertThrows(NullPointerException.class, () -> TaxaCambio.de(Moeda.USD, null, "5.0"));
 
         TaxaCambio usdBrl = TaxaCambio.umDolarEmReais("5.00");
         assertThrows(IllegalArgumentException.class, () -> Real.de("50.00").converter(usdBrl));
@@ -106,12 +106,12 @@ class TaxaCambioTest {
         assertThrows(IllegalArgumentException.class, () -> Real.de("50.00").paraEuro(usdBrl));
         assertThrows(IllegalArgumentException.class, () -> Dolar.de("50.00").paraEuro(usdBrl));
         assertThrows(IllegalArgumentException.class, () -> Euro.de("50.00").paraReal(usdBrl));
-        assertThrows(IllegalArgumentException.class, () -> usdBrl.getFatorAproximado(null));
+        assertThrows(NullPointerException.class, () -> usdBrl.getFatorAproximado(null));
         assertThrows(
                 IllegalArgumentException.class,
                 () -> TaxaCambio.umDolarEmReais("3").inverter().getFatorAproximado(MathContext.UNLIMITED));
-        assertThrows(IllegalArgumentException.class, () -> usdBrl.converter(null));
-        assertThrows(IllegalArgumentException.class, () -> Real.de("10.00").converter(null));
+        assertThrows(NullPointerException.class, () -> usdBrl.converter(null));
+        assertThrows(NullPointerException.class, () -> Real.de("10.00").converter(null));
 
         // Conversão invertida com política customizada entre escalas distintas (KWD/3 <-> JPY/0)
         Moeda kwd = Moeda.iso("KWD", 3);

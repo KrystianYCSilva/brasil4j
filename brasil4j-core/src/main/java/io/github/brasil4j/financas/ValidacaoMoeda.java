@@ -1,5 +1,7 @@
 package io.github.brasil4j.financas;
 
+import java.util.Objects;
+
 /**
  * Validações e fábricas de {@link Moeda} isoladas em classe sem supertipos, garantindo um grafo
  * acíclico estrito de inicialização de classes ({@code ValidacaoMoeda -> Moeda -> MoedaPadrao})
@@ -20,7 +22,8 @@ final class ValidacaoMoeda {
     }
 
     static Moeda criarIso(String codigo, int casasDecimais) {
-        if (codigo == null || codigo.length() != 3) {
+        Objects.requireNonNull(codigo, "O código da moeda não pode ser nulo.");
+        if (codigo.length() != 3) {
             throw new IllegalArgumentException(
                     "O código ISO 4217 deve conter exatamente 3 letras maiúsculas ASCII.");
         }
@@ -58,9 +61,7 @@ final class ValidacaoMoeda {
     }
 
     static MoedaPadrao capturarSnapshot(Moeda moeda) {
-        if (moeda == null) {
-            throw new IllegalArgumentException("A moeda não pode ser nula.");
-        }
+        Objects.requireNonNull(moeda, "A moeda não pode ser nula.");
         @SuppressWarnings("unused")
         Moeda init = Moeda.BRL;
         if (moeda instanceof MoedaPadrao) {
@@ -69,6 +70,9 @@ final class ValidacaoMoeda {
         String cod = moeda.getCodigo();
         int casas = moeda.getCasasDecimais();
         String simb = moeda.getSimbolo();
+        if (cod == null || simb == null) {
+            throw new IllegalArgumentException("A moeda informada devolveu código ou símbolo nulo.");
+        }
         return criarGeral(cod, casas, simb);
     }
 
@@ -130,6 +134,7 @@ final class ValidacaoMoeda {
     }
 
     private static void validarCodigoAsciiVisivel(String codigo) {
+        Objects.requireNonNull(codigo, "O código da moeda não pode ser nulo.");
         if (codigoAsciiVisivelInvalido(codigo)) {
             throw new IllegalArgumentException(
                     "O código da moeda deve conter entre 1 e 16 caracteres ASCII visíveis sem espaços.");
@@ -137,7 +142,8 @@ final class ValidacaoMoeda {
     }
 
     private static void validarSimbolo(String simbolo) {
-        if (simbolo == null || simbolo.isEmpty() || simbolo.length() > TAMANHO_MAXIMO_TEXTO) {
+        Objects.requireNonNull(simbolo, "O símbolo da moeda não pode ser nulo.");
+        if (simbolo.isEmpty() || simbolo.length() > TAMANHO_MAXIMO_TEXTO) {
             throw new IllegalArgumentException("O símbolo da moeda deve conter entre 1 e 16 caracteres.");
         }
         for (int i = 0; i < simbolo.length(); ) {

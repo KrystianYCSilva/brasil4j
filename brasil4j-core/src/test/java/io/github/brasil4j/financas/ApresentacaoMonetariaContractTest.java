@@ -40,8 +40,8 @@ public abstract class ApresentacaoMonetariaContractTest {
     }
 
     @Test
-    void rejeitaNuloComIllegalArgumentException() {
-        assertThrowsExactly(IllegalArgumentException.class, () -> apresentacao().formatar(null));
+    void rejeitaNuloComNullPointerException() {
+        assertThrowsExactly(NullPointerException.class, () -> apresentacao().formatar(null));
     }
 
     @Test

@@ -43,6 +43,7 @@ public final class TaxaCambio {
      * @param destino moeda de destino (distinta da origem)
      * @param cotacao cotação positiva textual
      * @return taxa de câmbio imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer parâmetro for inválido ou se as moedas forem equivalentes
      */
     public static TaxaCambio de(Moeda origem, Moeda destino, String cotacao) {
@@ -57,6 +58,7 @@ public final class TaxaCambio {
      * @param destino moeda de destino (distinta da origem)
      * @param cotacao cotação estritamente positiva
      * @return taxa de câmbio imutável
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer parâmetro for inválido ou se as moedas forem equivalentes
      */
     public static TaxaCambio de(Moeda origem, Moeda destino, BigDecimal cotacao) {
@@ -74,6 +76,7 @@ public final class TaxaCambio {
      *
      * @param cotacao cotação positiva textual (ex.: {@code "5.4832"})
      * @return taxa {@code USD -> BRL}
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se a cotação for inválida
      */
     public static TaxaCambio umDolarEmReais(String cotacao) {
@@ -85,6 +88,7 @@ public final class TaxaCambio {
      *
      * @param cotacao cotação estritamente positiva
      * @return taxa {@code USD -> BRL}
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se a cotação for inválida
      */
     public static TaxaCambio umDolarEmReais(BigDecimal cotacao) {
@@ -96,6 +100,7 @@ public final class TaxaCambio {
      *
      * @param cotacao cotação positiva textual
      * @return taxa {@code EUR -> BRL}
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se a cotação for inválida
      */
     public static TaxaCambio umEuroEmReais(String cotacao) {
@@ -107,6 +112,7 @@ public final class TaxaCambio {
      *
      * @param cotacao cotação estritamente positiva
      * @return taxa {@code EUR -> BRL}
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se a cotação for inválida
      */
     public static TaxaCambio umEuroEmReais(BigDecimal cotacao) {
@@ -154,12 +160,11 @@ public final class TaxaCambio {
      *
      * @param mc contexto matemático não nulo
      * @return {@code cotacaoBase.round(mc)} quando direta, ou {@code 1 / cotacaoBase} no contexto quando invertida
-     * @throws IllegalArgumentException se {@code mc} for nulo
+     * @throws NullPointerException se {@code mc} for nulo
+     * @throws IllegalArgumentException se {@code mc} tiver precisão {@code 0} em taxa invertida
      */
     public BigDecimal getFatorAproximado(MathContext mc) {
-        if (mc == null) {
-            throw new IllegalArgumentException("O MathContext não pode ser nulo.");
-        }
+        Objects.requireNonNull(mc, "O MathContext não pode ser nulo.");
         if (invertida && mc.getPrecision() == 0) {
             throw new IllegalArgumentException(
                     "Informe um MathContext com precisão finita (> 0) para fator de taxa invertida.");
@@ -184,12 +189,11 @@ public final class TaxaCambio {
      *
      * @param valor valor monetário na moeda de origem
      * @return valor convertido canônico na moeda de destino
-     * @throws IllegalArgumentException se {@code valor} for nulo ou de moeda divergente da origem
+     * @throws NullPointerException se {@code valor} for nulo
+     * @throws IllegalArgumentException se {@code valor} for de moeda divergente da origem
      */
     public Dinheiro converter(Dinheiro valor) {
-        if (valor == null) {
-            throw new IllegalArgumentException("O valor a converter não pode ser nulo.");
-        }
+        Objects.requireNonNull(valor, "O valor a converter não pode ser nulo.");
         return converter(valor, valor.getArredondamento());
     }
 
@@ -199,17 +203,15 @@ public final class TaxaCambio {
      * @param valor valor monetário na moeda de origem
      * @param arredondamento política a aplicar e reter no resultado
      * @return valor convertido canônico na moeda de destino
+     * @throws NullPointerException se qualquer argumento de referência for nulo
      * @throws IllegalArgumentException se qualquer argumento for inválido ou moeda divergente
      */
     public Dinheiro converter(Dinheiro valor, MetodoArredondamento arredondamento) {
-        if (valor == null) {
-            throw new IllegalArgumentException("O valor a converter não pode ser nulo.");
-        }
+        Objects.requireNonNull(valor, "O valor a converter não pode ser nulo.");
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
         MoedaPadrao origemEsperada = (MoedaPadrao) getMoedaOrigem();
         if (!valor.moeda.equals(origemEsperada)) {
-            throw new IllegalArgumentException(
-                    "A moeda do valor (" + valor.moeda + ") diverge da moeda de origem da taxa (" + origemEsperada + ").");
+            throw new IllegalArgumentException("A moeda do valor diverge da moeda de origem da taxa.");
         }
         MoedaPadrao destino = (MoedaPadrao) getMoedaDestino();
         int casasDestino = destino.getCasasDecimais();
@@ -221,9 +223,7 @@ public final class TaxaCambio {
 
     static Dinheiro converterParBidirecional(
             Dinheiro valor, TaxaCambio taxa, MoedaPadrao destinoEsperado, MetodoArredondamento arredondamento) {
-        if (taxa == null) {
-            throw new IllegalArgumentException("A taxa de câmbio não pode ser nula.");
-        }
+        Objects.requireNonNull(taxa, "A taxa de câmbio não pode ser nula.");
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
         MoedaPadrao origTaxa = (MoedaPadrao) taxa.getMoedaOrigem();
         MoedaPadrao destTaxa = (MoedaPadrao) taxa.getMoedaDestino();
@@ -233,9 +233,7 @@ public final class TaxaCambio {
         if (valor.moeda.equals(destTaxa) && destinoEsperado.equals(origTaxa)) {
             return taxa.inverter().converter(valor, arredondamento);
         }
-        throw new IllegalArgumentException(
-                "A taxa de câmbio (" + origTaxa + "->" + destTaxa + ") não corresponde ao par ("
-                        + valor.moeda + "->" + destinoEsperado + ").");
+        throw new IllegalArgumentException("A taxa de câmbio não corresponde ao par de moedas informado.");
     }
 
     /**

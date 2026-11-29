@@ -61,7 +61,8 @@ public final class VocabularioMoedaExtenso {
      * @param subunidadePlural nome plural da subunidade ({@code 1..48} caracteres, ex.: {@code "centavos"})
      * @param generoSubunidade gênero gramatical da subunidade
      * @return instância imutável
-     * @throws IllegalArgumentException se qualquer argumento for nulo, vazio, exceder 48 caracteres ou contiver caracteres fora do repertório
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se algum texto for vazio, exceder 48 caracteres ou contiver caracteres fora do repertório
      */
     public static VocabularioMoedaExtenso comSubunidade(
             String unidadeSingular,
@@ -87,7 +88,8 @@ public final class VocabularioMoedaExtenso {
      * @param unidadePlural nome plural da unidade principal ({@code 1..48} caracteres, ex.: {@code "ienes"})
      * @param generoUnidade gênero gramatical da unidade principal
      * @return instância imutável
-     * @throws IllegalArgumentException se qualquer argumento for nulo, exceder 48 caracteres ou contiver caracteres fora do repertório
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se algum texto exceder 48 caracteres ou contiver caracteres fora do repertório
      */
     public static VocabularioMoedaExtenso semSubunidade(
             String unidadeSingular, String unidadePlural, GeneroGramatical generoUnidade) {
@@ -104,7 +106,8 @@ public final class VocabularioMoedaExtenso {
     }
 
     private static void validarComprimento(String texto) {
-        if (texto == null || texto.isEmpty() || texto.length() > TAMANHO_MAXIMO_NOME) {
+        Objects.requireNonNull(texto, "O texto monetário não pode ser nulo.");
+        if (texto.isEmpty() || texto.length() > TAMANHO_MAXIMO_NOME) {
             throw new IllegalArgumentException("O texto monetário informado possui comprimento inválido.");
         }
     }
@@ -142,9 +145,7 @@ public final class VocabularioMoedaExtenso {
     }
 
     private static void exigirGenero(GeneroGramatical genero) {
-        if (genero == null) {
-            throw new IllegalArgumentException("O gênero gramatical não pode ser nulo.");
-        }
+        Objects.requireNonNull(genero, "O gênero gramatical não pode ser nulo.");
     }
 
     /**

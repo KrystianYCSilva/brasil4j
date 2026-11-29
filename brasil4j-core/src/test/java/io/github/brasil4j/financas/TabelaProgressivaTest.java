@@ -30,10 +30,10 @@ class TabelaProgressivaTest {
                 IllegalStateException.class,
                 () -> builder.faixaAte(Real.de("8000.00"), Percentual.de(25L)));
         assertThrows(IllegalStateException.class, () -> builder.faixaAcima(Percentual.de(25L)));
-        assertThrows(IllegalArgumentException.class, () -> tabela.apurar(null));
-        assertThrows(IllegalArgumentException.class, () -> tabela.apurar(null, ModoApuracaoProgressiva.NO_TOTAL));
+        assertThrows(NullPointerException.class, () -> tabela.apurar(null));
+        assertThrows(NullPointerException.class, () -> tabela.apurar(null, ModoApuracaoProgressiva.NO_TOTAL));
         assertThrows(
-                IllegalArgumentException.class,
+                NullPointerException.class,
                 () -> tabela.apurar(null, ModoApuracaoProgressiva.NO_TOTAL, MetodoArredondamento.FINANCEIRO));
 
         // Limite zero, negativo, repetido ou decrescente e alíquota negativa lançam IllegalArgumentException
@@ -202,7 +202,7 @@ class TabelaProgressivaTest {
 
         // faixaAcima(null) lança IAE sem selar o builder (M1)
         TabelaProgressiva.Builder<Real> bNulo = TabelaProgressiva.emReais().faixaAte("100.00", Percentual.ZERO);
-        assertThrows(IllegalArgumentException.class, () -> bNulo.faixaAcima(null));
+        assertThrows(NullPointerException.class, () -> bNulo.faixaAcima(null));
         TabelaProgressiva<Real> recuperada = bNulo.faixaAcima(Percentual.de(5L));
         assertEquals(2, recuperada.getFaixas().size());
 

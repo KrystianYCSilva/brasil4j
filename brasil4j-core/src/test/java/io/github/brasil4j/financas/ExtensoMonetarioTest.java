@@ -251,11 +251,11 @@ class ExtensoMonetarioTest {
                 IllegalArgumentException.class,
                 () -> ExtensoMonetario.PADRAO.comVocabulario(Moeda.iso("CLF", 4), VOCAB_GBP));
         assertThrowsExactly(
-                IllegalArgumentException.class,
+                NullPointerException.class,
                 () -> VocabularioMoedaExtenso.semSubunidade("real", "reais", null));
-        assertThrowsExactly(IllegalArgumentException.class, () -> ExtensoMonetario.de(null));
+        assertThrowsExactly(NullPointerException.class, () -> ExtensoMonetario.de(null));
         assertThrowsExactly(
-                IllegalArgumentException.class, () -> ExtensoMonetario.de(ModoNegativoExtenso.REJEITAR, null));
+                NullPointerException.class, () -> ExtensoMonetario.de(ModoNegativoExtenso.REJEITAR, null));
 
         assertEquals(VOCAB_GBP, VOCAB_GBP);
         assertNotEquals(VOCAB_GBP, "vocab");
