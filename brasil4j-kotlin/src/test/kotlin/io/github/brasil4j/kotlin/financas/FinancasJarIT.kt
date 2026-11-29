@@ -45,4 +45,26 @@ class FinancasJarIT {
         assertEquals("1234.56".reais(), "000000000123456".lerReaisPosicional(15))
         assertEquals("um milhão de reais", "1000000.00".reais().porExtenso())
     }
+
+    @Test
+    fun consomeExtensoesDeConversaoEResiduoPelosJarsEmpacotados() {
+        val conversao = io.github.brasil4j.financas.ConversaoMonetaria::class.java
+        val criterio = io.github.brasil4j.financas.CriterioResiduo::class.java
+        val regra = io.github.brasil4j.financas.RegraDominio::class.java
+        for (tipo in listOf(conversao, criterio, regra)) {
+            assertTrue(tipo.protectionDomain.codeSource.location.path.endsWith(".jar"))
+        }
+        val ptax = TaxaCambio.umDolarEmReais("5.00")
+        val comSpread = io.github.brasil4j.financas.ConversaoMonetaria { valor, _, arr ->
+            ptax.converter(valor, arr).multiplicar(java.math.BigDecimal("0.99"), arr)
+        }
+        assertEquals("49.50".reais(), "10.00".dolares().converter(comSpread, Moeda.BRL))
+        val ultimo = io.github.brasil4j.financas.CriterioResiduo { restos, n -> IntArray(n) { restos.size - 1 - it } }
+        assertEquals(
+            listOf("33.33".reais(), "33.33".reais(), "33.34".reais()),
+            "100.00".reais().ratear(3, ultimo)
+        )
+        val ate2 = io.github.brasil4j.financas.RegraDominio.de<Int>({ it <= 2 }, "Muitos itens.")
+        assertEquals(2, "1.00".reais().ratear(2, io.github.brasil4j.financas.PoliticaResiduo.PRIMEIRAS_PARCELAS, ate2).size)
+    }
 }

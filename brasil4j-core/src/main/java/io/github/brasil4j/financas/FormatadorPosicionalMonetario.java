@@ -99,7 +99,7 @@ public final class FormatadorPosicionalMonetario implements ApresentacaoMonetari
         }
 
         int significativos = largura - primeiroNaoZero;
-        if (significativos > AritmeticaMonetaria.PRECISAO_MAXIMA) {
+        if (significativos > LimitesMonetarios.PRECISAO_MAXIMA) {
             throw new IllegalArgumentException(
                     "O campo posicional excede a precisão máxima suportada (38 dígitos significativos).");
         }

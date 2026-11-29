@@ -138,7 +138,7 @@ final class AnalisadorMonetario {
         digitos.append(partes[1]);
 
         int significativos = contarDigitosSignificativos(digitos);
-        if (significativos > AritmeticaMonetaria.PRECISAO_MAXIMA) {
+        if (significativos > LimitesMonetarios.PRECISAO_MAXIMA) {
             throw new IllegalArgumentException(
                     "O valor monetário excede a precisão máxima suportada (38 dígitos significativos).");
         }

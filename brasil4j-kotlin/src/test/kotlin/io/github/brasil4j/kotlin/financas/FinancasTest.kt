@@ -239,4 +239,29 @@ class FinancasTest {
             "00000000012345".lerReaisPosicional(15)
         }
     }
+
+    @Test
+    fun `lambdas SAM de ConversaoMonetaria e CriterioResiduo e regra compartilhada`() {
+        val ptax = io.github.brasil4j.financas.TaxaCambio.umDolarEmReais("5.00")
+        val comSpread = io.github.brasil4j.financas.ConversaoMonetaria { valor, _, arredondamento ->
+            ptax.converter(valor, arredondamento).multiplicar(BigDecimal("0.99"), arredondamento)
+        }
+        assertEquals("49.50".reais(), "10.00".dolares().converter(comSpread, io.github.brasil4j.financas.Moeda.BRL))
+
+        val ultimo = io.github.brasil4j.financas.CriterioResiduo { restos, unidades ->
+            IntArray(unidades) { restos.size - 1 - it }
+        }
+        assertEquals(
+            listOf("33.33".reais(), "33.33".reais(), "33.34".reais()),
+            "100.00".reais().ratear(3, ultimo)
+        )
+        val limite = io.github.brasil4j.financas.RegraDominio.de<Int>({ it <= 4 }, "Muitos itens.")
+        assertEquals(
+            4,
+            "100.00".reais().ratear(4, io.github.brasil4j.financas.PoliticaResiduo.PRIMEIRAS_PARCELAS, limite).size
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            "100.00".reais().ratear(5, io.github.brasil4j.financas.PoliticaResiduo.PRIMEIRAS_PARCELAS, limite)
+        }
+    }
 }

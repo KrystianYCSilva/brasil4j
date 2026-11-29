@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -287,5 +288,42 @@ class TabelaProgressivaTest {
         assertTrue(ap1.toString().contains("75.01"));
         assertTrue(ap1.getFaixas().get(0).toString().contains("75.00"));
         assertTrue(ap1.getFaixas().get(0).getFaixa().toString().contains("7.5%"));
+    }
+
+    @Test
+    void regraFaixasNulaFalhaComNullPointerExceptionEExigeBuilderVazio() {
+        assertThrowsExactly(NullPointerException.class, () -> TabelaProgressiva.emReais().regraFaixas(null));
+        TabelaProgressiva.Builder<Real> comFaixa = TabelaProgressiva.emReais().faixaAte("10.00", Percentual.ZERO);
+        assertThrowsExactly(
+                IllegalStateException.class, () -> comFaixa.regraFaixas(RegraDominio.aceitarTudo()));
+    }
+
+    @Test
+    void regraFaixasRecebeAQuantidadePropostaERejeicaoNaoAlteraOBuilder() {
+        java.util.List<Integer> vistas = new java.util.ArrayList<>();
+        RegraDominio<Integer> ateDuas = n -> {
+            vistas.add(n);
+            return n <= 2 ? java.util.Optional.empty() : java.util.Optional.of("Máximo de duas faixas.");
+        };
+        TabelaProgressiva.Builder<Real> builder = TabelaProgressiva.emReais().regraFaixas(ateDuas);
+        builder.faixaAte("10.00", Percentual.ZERO).faixaAte("20.00", Percentual.ZERO);
+        IllegalArgumentException erro = assertThrowsExactly(
+                IllegalArgumentException.class, () -> builder.faixaAte("30.00", Percentual.ZERO));
+        assertEquals("Máximo de duas faixas.", erro.getMessage());
+        assertEquals(java.util.Arrays.asList(1, 2, 3), vistas);
+        assertEquals(3, builder.faixaAcima(Percentual.CEM).getFaixas().size());
+    }
+
+    @Test
+    void apurarComCriterioDoConsumidorDecideQuemRecebeOResiduoDaReconciliacao() {
+        TabelaProgressiva<Real> tabela = TabelaProgressiva.emReais()
+                .faixaAte("1.00", Percentual.de("0.5"))
+                .faixaAte("2.00", Percentual.de("0.5"))
+                .faixaAcima(Percentual.de("0.5"));
+        CriterioResiduo ultimo = (restos, unidades) -> new int[] {restos.length - 1};
+        ApuracaoProgressiva<Real> apuracao = tabela.apurar(
+                Real.de("2.00"), ModoApuracaoProgressiva.NO_TOTAL, MetodoArredondamento.ABNT_NBR_5891, ultimo);
+        assertEquals("0.00", apuracao.getFaixas().get(0).getValorApurado().getValor().toPlainString());
+        assertEquals("0.01", apuracao.getFaixas().get(1).getValorApurado().getValor().toPlainString());
     }
 }

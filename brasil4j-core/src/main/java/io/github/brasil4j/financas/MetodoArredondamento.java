@@ -13,6 +13,11 @@ import java.util.Objects;
  * Em divisões terminantes, o núcleo entrega o quociente decimal exato; em divisões não
  * terminantes, entrega um valor intermediário com 34 casas adicionais além de {@code casasDecimais}
  * mais um dígito <i>sticky</i> assinado.
+ *
+ * <p><b>Restrição de política customizada:</b> o resultado final tem no máximo {@code 38} dígitos, a política
+ * é chamada uma vez por operação e deve ser determinística e sem estado mutável. Em divisão não terminante o
+ * valor recebido é o quociente truncado com {@code 34} casas extras além de {@code casasDecimais}, acrescido do
+ * dígito <i>sticky</i> que preserva o sinal e a não exatidão.
  */
 @FunctionalInterface
 public interface MetodoArredondamento {

@@ -13,10 +13,8 @@ import java.util.Objects;
  */
 final class AritmeticaMonetaria {
     static final int TAMANHO_MAXIMO_STRING = 64;
-    static final int PRECISAO_MAXIMA = 38;
     static final int ESCALA_MINIMA = -18;
     static final int ESCALA_MAXIMA = 38;
-    static final int MAXIMO_ITENS_DISTRIBUICAO = 10_000;
 
     private static final int PRECISAO_INTERMEDIARIA_MAXIMA = 180;
     private static final int ESCALA_INTERMEDIARIA_MINIMA = -60;
@@ -118,7 +116,7 @@ final class AritmeticaMonetaria {
         if (valor.scale() < ESCALA_MINIMA
                 || valor.scale() > ESCALA_MAXIMA
                 || valor.unscaledValue().bitLength() > 130
-                || valor.precision() > PRECISAO_MAXIMA) {
+                || valor.precision() > LimitesMonetarios.PRECISAO_MAXIMA) {
             throw new IllegalArgumentException(
                     "O valor decimal excede os limites suportados de precisão (38) ou escala (-18..38).");
         }
@@ -141,26 +139,34 @@ final class AritmeticaMonetaria {
         ValidacaoMoeda.validarCasasDecimais(casasDecimais);
         exigirArredondamento(arredondamento);
 
-        if (arredondamento instanceof ModoArredondamentoPadrao) {
-            BigDecimal res = valorIntermediario.setScale(
-                    casasDecimais, ((ModoArredondamentoPadrao) arredondamento).roundingMode());
-            validarResultadoMonetario(res);
-            return normalizarZero(res, casasDecimais);
+        return arredondarParaMoeda(valorIntermediario, casasDecimais, arredondamento);
+    }
+
+    /**
+     * Único despacho de arredondamento para a escala da moeda: política padrão por {@link RoundingMode} ou
+     * política customizada validada contra os vizinhos {@code FLOOR} e {@code CEILING}.
+     */
+    static BigDecimal arredondarParaMoeda(BigDecimal exato, int casasDecimais, MetodoArredondamento arredondamento) {
+        RoundingMode modo = modoPadrao(arredondamento);
+        if (modo == null) {
+            return aplicarPoliticaCustomizadaValidandoVizinhos(exato, casasDecimais, arredondamento);
         }
-        return aplicarPoliticaCustomizadaValidandoVizinhos(valorIntermediario, casasDecimais, arredondamento);
+        BigDecimal res = exato.setScale(casasDecimais, modo);
+        validarResultadoMonetario(res);
+        return normalizarZero(res, casasDecimais);
+    }
+
+    /** Modo JDK da política padrão da biblioteca, ou {@code null} para política customizada. */
+    static RoundingMode modoPadrao(MetodoArredondamento arredondamento) {
+        return arredondamento instanceof ModoArredondamentoPadrao
+                ? ((ModoArredondamentoPadrao) arredondamento).roundingMode()
+                : null;
     }
 
     static BigDecimal multiplicarPorFatorValidado(
             BigDecimal valor, BigDecimal fatorCanonico, int casasDecimais, MetodoArredondamento arredondamento) {
         exigirArredondamento(arredondamento);
-        BigDecimal prodExato = valor.multiply(fatorCanonico);
-        if (arredondamento instanceof ModoArredondamentoPadrao) {
-            BigDecimal res =
-                    prodExato.setScale(casasDecimais, ((ModoArredondamentoPadrao) arredondamento).roundingMode());
-            validarResultadoMonetario(res);
-            return normalizarZero(res, casasDecimais);
-        }
-        return aplicarPoliticaCustomizadaValidandoVizinhos(prodExato, casasDecimais, arredondamento);
+        return arredondarParaMoeda(valor.multiply(fatorCanonico), casasDecimais, arredondamento);
     }
 
     static BigDecimal normalizarDecimalPlano(BigDecimal valor) {
@@ -172,7 +178,11 @@ final class AritmeticaMonetaria {
     }
 
     static BigDecimal[] reconciliarFaixasMaioresRestos(
-            BigDecimal totalEscalado, int casasDecimais, BigDecimal[] valoresExatosNaoNegativos) {
+            BigDecimal totalEscalado,
+            int casasDecimais,
+            BigDecimal[] valoresExatosNaoNegativos,
+            CriterioResiduo criterio) {
+        exigirCriterio(criterio);
         int k = valoresExatosNaoNegativos.length;
         BigInteger[] cotas = new BigInteger[k];
         BigDecimal[] fracoes = new BigDecimal[k];
@@ -197,7 +207,7 @@ final class AritmeticaMonetaria {
         }
 
         int faltantes = totalEscalado.unscaledValue().subtract(somaCotas).intValueExact();
-        distribuirUnidadesMaioresRestos(cotas, restos, faltantes);
+        distribuirResiduo(cotas, restos, faltantes, criterio);
 
         BigDecimal[] resultado = new BigDecimal[k];
         for (int i = 0; i < k; i++) {
@@ -206,28 +216,73 @@ final class AritmeticaMonetaria {
         return resultado;
     }
 
-    private static void distribuirUnidadesMaioresRestos(
-            BigInteger[] cotas, BigInteger[] restos, int faltantes) {
+    static void exigirCriterio(CriterioResiduo criterio) {
+        Objects.requireNonNull(criterio, "O critério de resíduo não pode ser nulo.");
+    }
+
+    /** Aplica a regra de quantidade de itens e, depois dela, o teto absoluto (invariante de memória). */
+    static void exigirQuantidadeDeItens(int quantidade, RegraDominio<Integer> regra) {
+        Objects.requireNonNull(regra, "A regra de quantidade de itens não pode ser nula.");
+        AplicacaoRegra.exigir(regra, quantidade, "A regra de quantidade de itens devolveu um resultado nulo.");
+        if (quantidade < 1) {
+            throw new IllegalArgumentException("A quantidade de itens deve ser positiva.");
+        }
+        if (quantidade > LimitesMonetarios.TETO_ABSOLUTO_ITENS) {
+            throw new IllegalArgumentException("A quantidade de itens excede o teto absoluto permitido.");
+        }
+    }
+
+    /**
+     * Pergunta ao critério quais dos {@code restos} (já só os elegíveis) recebem uma unidade: entrega cópia
+     * defensiva, copia o retorno e o valida (tamanho, faixa e repetição) com mensagem estática.
+     */
+    static int[] escolherResiduo(CriterioResiduo criterio, BigInteger[] restos, int unidades) {
+        int[] devolvido = criterio.escolher(restos.clone(), unidades);
+        if (devolvido == null) {
+            throw escolhaInvalida();
+        }
+        int[] escolha = devolvido.clone();
+        if (escolha.length != unidades) {
+            throw escolhaInvalida();
+        }
+        boolean[] vistos = new boolean[restos.length];
+        for (int indice : escolha) {
+            if (indice < 0 || indice >= restos.length || vistos[indice]) {
+                throw escolhaInvalida();
+            }
+            vistos[indice] = true;
+        }
+        return escolha;
+    }
+
+    private static IllegalArgumentException escolhaInvalida() {
+        return new IllegalArgumentException("O critério de resíduo devolveu uma escolha inválida.");
+    }
+
+    /** Credita uma unidade aos itens escolhidos pelo critério entre os de resto fracionário positivo. */
+    private static void distribuirResiduo(
+            BigInteger[] cotas, BigInteger[] restos, int faltantes, CriterioResiduo criterio) {
         if (faltantes <= 0) {
             return;
         }
-        int k = cotas.length;
-        Integer[] indices = new Integer[k];
-        for (int i = 0; i < k; i++) {
-            indices[i] = i;
+        int[] indiceDoElegivel = new int[cotas.length];
+        BigInteger[] elegiveis = new BigInteger[cotas.length];
+        int quantidade = 0;
+        for (int i = 0; i < cotas.length; i++) {
+            if (restos[i].signum() > 0) {
+                indiceDoElegivel[quantidade] = i;
+                elegiveis[quantidade++] = restos[i];
+            }
         }
-        Arrays.sort(indices, (a, b) -> {
-            int cmp = restos[b].compareTo(restos[a]);
-            return cmp != 0 ? cmp : a.compareTo(b);
-        });
-        for (int r = 0; r < faltantes; r++) {
-            int idx = indices[r];
-            cotas[idx] = cotas[idx].add(BigInteger.ONE);
+        int[] escolha = escolherResiduo(criterio, Arrays.copyOf(elegiveis, quantidade), faltantes);
+        for (int escolhido : escolha) {
+            int item = indiceDoElegivel[escolhido];
+            cotas[item] = cotas[item].add(BigInteger.ONE);
         }
     }
 
     static void validarResultadoMonetario(BigDecimal valor) {
-        if (valor.precision() > PRECISAO_MAXIMA) {
+        if (valor.precision() > LimitesMonetarios.PRECISAO_MAXIMA) {
             throw new IllegalArgumentException("O resultado monetário excede a precisão máxima suportada (38 dígitos).");
         }
     }
@@ -245,12 +300,7 @@ final class AritmeticaMonetaria {
         ValidacaoMoeda.validarCasasDecimais(casasDecimais);
         exigirArredondamento(arredondamento);
 
-        if (arredondamento instanceof ModoArredondamentoPadrao) {
-            BigDecimal res = valor.setScale(casasDecimais, ((ModoArredondamentoPadrao) arredondamento).roundingMode());
-            validarResultadoMonetario(res);
-            return normalizarZero(res, casasDecimais);
-        }
-        return aplicarPoliticaCustomizadaValidandoVizinhos(valor, casasDecimais, arredondamento);
+        return arredondarParaMoeda(valor, casasDecimais, arredondamento);
     }
 
     static BigDecimal aplicarPoliticaCustomizadaValidandoVizinhos(
@@ -321,13 +371,7 @@ final class AritmeticaMonetaria {
             BigDecimal valor, BigDecimal fator, int casasDecimais, MetodoArredondamento arredondamento) {
         validarLimitesDecimal(fator);
         exigirArredondamento(arredondamento);
-        BigDecimal prodExato = valor.multiply(fator);
-        if (arredondamento instanceof ModoArredondamentoPadrao) {
-            BigDecimal res = prodExato.setScale(casasDecimais, ((ModoArredondamentoPadrao) arredondamento).roundingMode());
-            validarResultadoMonetario(res);
-            return normalizarZero(res, casasDecimais);
-        }
-        return aplicarPoliticaCustomizadaValidandoVizinhos(prodExato, casasDecimais, arredondamento);
+        return arredondarParaMoeda(valor.multiply(fator), casasDecimais, arredondamento);
     }
 
     static BigDecimal dividirPorLong(
@@ -344,9 +388,9 @@ final class AritmeticaMonetaria {
         if (denominador.signum() == 0) {
             throw new IllegalArgumentException("O divisor não pode ser zero.");
         }
-        if (arredondamento instanceof ModoArredondamentoPadrao) {
-            BigDecimal quociente =
-                    numerador.divide(denominador, casasDestino, ((ModoArredondamentoPadrao) arredondamento).roundingMode());
+        RoundingMode modo = modoPadrao(arredondamento);
+        if (modo != null) {
+            BigDecimal quociente = numerador.divide(denominador, casasDestino, modo);
             validarResultadoMonetario(quociente);
             return normalizarZero(quociente, casasDestino);
         }
@@ -374,37 +418,48 @@ final class AritmeticaMonetaria {
     }
 
     static BigDecimal[] ratearEscalado(
-            BigDecimal valor, int casasDecimais, int parcelas, PoliticaResiduo politica) {
-        if (parcelas < 1 || parcelas > MAXIMO_ITENS_DISTRIBUICAO) {
-            throw new IllegalArgumentException(
-                    "A quantidade de parcelas deve estar entre 1 e 10.000.");
-        }
-        Objects.requireNonNull(politica, "A política de resíduo não pode ser nula.");
+            BigDecimal valor,
+            int casasDecimais,
+            int parcelas,
+            CriterioResiduo criterio,
+            RegraDominio<Integer> regraParcelas) {
+        exigirCriterio(criterio);
+        exigirQuantidadeDeItens(parcelas, regraParcelas);
         BigInteger total = valor.unscaledValue();
-        BigInteger n = BigInteger.valueOf(parcelas);
-        BigInteger[] qr = total.divideAndRemainder(n);
+        BigInteger[] qr = total.divideAndRemainder(BigInteger.valueOf(parcelas));
         BigInteger quociente = qr[0];
-        int restoAbs = qr[1].abs().intValue();
         BigInteger ajuste = BigInteger.valueOf(total.signum());
 
+        boolean[] recebeResiduo = new boolean[parcelas];
+        int unidades = qr[1].abs().intValue();
+        if (unidades > 0) {
+            BigInteger[] restos = new BigInteger[parcelas];
+            Arrays.fill(restos, qr[1].abs());
+            for (int escolhido : escolherResiduo(criterio, restos, unidades)) {
+                recebeResiduo[escolhido] = true;
+            }
+        }
         BigDecimal[] resultado = new BigDecimal[parcelas];
         for (int i = 0; i < parcelas; i++) {
-            boolean recebeResiduo = (politica == PoliticaResiduo.PRIMEIRAS_PARCELAS)
-                    ? (i < restoAbs)
-                    : (i >= parcelas - restoAbs);
-            BigInteger cota = recebeResiduo ? quociente.add(ajuste) : quociente;
+            BigInteger cota = recebeResiduo[i] ? quociente.add(ajuste) : quociente;
             resultado[i] = normalizarZero(new BigDecimal(cota, casasDecimais), casasDecimais);
         }
         return resultado;
     }
 
     static BigDecimal[] alocarHamiltonEscalado(
-            BigDecimal valor, int casasDecimais, List<BigDecimal> pesos) {
+            BigDecimal valor,
+            int casasDecimais,
+            List<BigDecimal> pesos,
+            CriterioResiduo criterio,
+            RegraDominio<Integer> regraPesos) {
+        exigirCriterio(criterio);
         Objects.requireNonNull(pesos, "A lista de pesos não pode ser nula.");
+        int tamanho = pesos.size();
+        exigirQuantidadeDeItens(tamanho, regraPesos);
         Object[] bruto = pesos.toArray();
-        if (bruto.length == 0 || bruto.length > MAXIMO_ITENS_DISTRIBUICAO) {
-            throw new IllegalArgumentException(
-                    "A lista de pesos deve conter entre 1 e 10.000 elementos.");
+        if (bruto.length != tamanho) {
+            throw new IllegalArgumentException("A lista de pesos foi alterada durante a alocação.");
         }
         int k = bruto.length;
         BigDecimal[] copiaPesos = new BigDecimal[k];
@@ -456,7 +511,7 @@ final class AritmeticaMonetaria {
         }
 
         int faltantes = totalAbs.subtract(somaCotas).intValueExact();
-        distribuirUnidadesMaioresRestos(cotas, restos, faltantes);
+        distribuirResiduo(cotas, restos, faltantes, criterio);
 
         for (int i = 0; i < k; i++) {
             BigInteger cotaComSinal = sinal < 0 ? cotas[i].negate() : cotas[i];

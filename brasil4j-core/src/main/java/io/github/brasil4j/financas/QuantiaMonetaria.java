@@ -297,16 +297,31 @@ public final class QuantiaMonetaria extends Dinheiro implements Comparable<Quant
     }
 
     @Override
-    public List<QuantiaMonetaria> ratear(int parcelas, PoliticaResiduo politica) {
+    public List<QuantiaMonetaria> ratear(int parcelas, CriterioResiduo criterio) {
+        return ratear(parcelas, criterio, LimitesMonetarios.REGRA_ITENS_DISTRIBUICAO_PADRAO);
+    }
+
+    @Override
+    public List<QuantiaMonetaria> ratear(int parcelas, CriterioResiduo criterio, RegraDominio<Integer> regraParcelas) {
         BigDecimal[] fatias =
-                AritmeticaMonetaria.ratearEscalado(valor, moeda.getCasasDecimais(), parcelas, politica);
+                AritmeticaMonetaria.ratearEscalado(valor, moeda.getCasasDecimais(), parcelas, criterio, regraParcelas);
         return mapearFatias(fatias, f -> new QuantiaMonetaria(moeda, f, arredondamento));
     }
 
     @Override
     public List<QuantiaMonetaria> alocar(List<BigDecimal> pesos) {
+        return alocar(pesos, PoliticaResiduo.PRIMEIRAS_PARCELAS);
+    }
+
+    @Override
+    public List<QuantiaMonetaria> alocar(List<BigDecimal> pesos, CriterioResiduo criterio) {
+        return alocar(pesos, criterio, LimitesMonetarios.REGRA_ITENS_DISTRIBUICAO_PADRAO);
+    }
+
+    @Override
+    public List<QuantiaMonetaria> alocar(List<BigDecimal> pesos, CriterioResiduo criterio, RegraDominio<Integer> regraPesos) {
         BigDecimal[] fatias =
-                AritmeticaMonetaria.alocarHamiltonEscalado(valor, moeda.getCasasDecimais(), pesos);
+                AritmeticaMonetaria.alocarHamiltonEscalado(valor, moeda.getCasasDecimais(), pesos, criterio, regraPesos);
         return mapearFatias(fatias, f -> new QuantiaMonetaria(moeda, f, arredondamento));
     }
 

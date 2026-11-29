@@ -15,6 +15,13 @@ import java.util.Optional;
  * em versão MAJOR.
  */
 public final class LimitesMonetarios {
+    /*
+     * Limites derivados (DER) e sua derivação, mantidos privados: texto decimal de 64 caracteres (38 dígitos +
+     * sinal + ponto = 40 <= 64); intermediários de arredondamento (precisão 180, escala -60..180: produto de dois
+     * operandos de 38 dígitos + 34 casas extras + margem); MathContext de 90 dígitos (>= 2 x 38 + 14); leitura de
+     * 128 caracteres (moldura 2 x 16 + 3 + 38 dígitos + 12 milhares + 1 decimal ~ 86); largura posicional 1..64.
+     */
+
     /** Precisão máxima, em dígitos, de um valor monetário ({@code 38}). */
     public static final int PRECISAO_MAXIMA = 38;
 

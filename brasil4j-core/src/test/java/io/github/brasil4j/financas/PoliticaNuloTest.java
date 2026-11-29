@@ -79,7 +79,7 @@ class PoliticaNuloTest {
                 caso("Dinheiro.multiplicar(fator)", () -> REAL.multiplicar((BigDecimal) null), MSG_DECIMAL),
                 caso("Dinheiro.multiplicar(fator, arredondamento)", () -> REAL.multiplicar(BigDecimal.ONE, null), MSG_ARREDONDAMENTO),
                 caso("Dinheiro.dividir(divisor, arredondamento)", () -> REAL.dividir(2, null), MSG_ARREDONDAMENTO),
-                caso("Dinheiro.ratear(politica)", () -> REAL.ratear(2, null), "A política de resíduo não pode ser nula."),
+                caso("Dinheiro.ratear(politica)", () -> REAL.ratear(2, null), "O critério de resíduo não pode ser nulo."),
                 caso("Dinheiro.alocar(pesos)", () -> REAL.alocar(null), "A lista de pesos não pode ser nula."),
                 caso(
                         "Dinheiro.alocar(elemento nulo)",

@@ -433,34 +433,78 @@ public abstract class Dinheiro {
     }
 
     /**
-     * Divide o valor em {@code parcelas} cotas alocando eventuais unidades mínimas residuais nas primeiras parcelas.
+     * Divide o valor em {@code parcelas} cotas, creditando as unidades mínimas residuais pelo método dos maiores
+     * restos com desempate pela primeira parcela ({@link PoliticaResiduo#PRIMEIRAS_PARCELAS}).
      *
-     * @param parcelas quantidade de parcelas ({@code >= 1})
+     * @param parcelas quantidade de parcelas, de {@code 1} a {@code 10.000} (regra padrão)
      * @return lista imutável cuja soma é idêntica a este valor
-     * @throws IllegalArgumentException se {@code parcelas < 1}
+     * @throws IllegalArgumentException se {@code parcelas} estiver fora do limite permitido
      */
     public abstract List<? extends Dinheiro> ratear(int parcelas);
 
     /**
-     * Divide o valor em {@code parcelas} cotas segundo a {@link PoliticaResiduo} informada.
+     * Divide o valor em {@code parcelas} cotas segundo o {@link CriterioResiduo} informado, com a regra padrão
+     * de quantidade ({@link LimitesMonetarios#REGRA_ITENS_DISTRIBUICAO_PADRAO}).
      *
-     * @param parcelas quantidade de parcelas ({@code >= 1})
-     * @param politica regra de distribuição das unidades residuais
+     * @param parcelas quantidade de parcelas, de {@code 1} a {@code 10.000}
+     * @param criterio critério que escolhe quem recebe as unidades residuais
      * @return lista imutável cuja soma é idêntica a este valor
-     * @throws NullPointerException se {@code politica} for nula
-     * @throws IllegalArgumentException se {@code parcelas} estiver fora do limite permitido
+     * @throws NullPointerException se {@code criterio} for nulo
+     * @throws IllegalArgumentException se {@code parcelas} estiver fora do limite permitido ou o critério
+     *     devolver uma escolha inválida
      */
-    public abstract List<? extends Dinheiro> ratear(int parcelas, PoliticaResiduo politica);
+    public abstract List<? extends Dinheiro> ratear(int parcelas, CriterioResiduo criterio);
 
     /**
-     * Aloca o valor proporcionalmente aos {@code pesos} pelo método exato dos maiores restos (Hamilton).
+     * Divide o valor em {@code parcelas} cotas com uma regra de quantidade do consumidor. A regra é avaliada com
+     * {@code parcelas}; depois dela, o núcleo impõe {@code 1..}{@link LimitesMonetarios#TETO_ABSOLUTO_ITENS}.
+     *
+     * @param parcelas quantidade de parcelas
+     * @param criterio critério que escolhe quem recebe as unidades residuais
+     * @param regraParcelas regra de quantidade de parcelas; a mensagem de rejeição é usada como está
+     * @return lista imutável cuja soma é idêntica a este valor
+     * @throws NullPointerException se {@code criterio} ou {@code regraParcelas} for nulo
+     * @throws IllegalArgumentException se a regra, o teto absoluto ou a validação do critério rejeitarem
+     */
+    public abstract List<? extends Dinheiro> ratear(
+            int parcelas, CriterioResiduo criterio, RegraDominio<Integer> regraParcelas);
+
+    /**
+     * Aloca o valor proporcionalmente aos {@code pesos} pelo método dos maiores restos (Hamilton), com desempate
+     * pela primeira posição.
      *
      * @param pesos lista não vazia de pesos {@code >= 0} com soma {@code > 0} (até 10.000 itens)
      * @return lista imutável cuja soma é idêntica a este valor
-     * @throws NullPointerException se qualquer argumento de referência for nulo
+     * @throws NullPointerException se {@code pesos} ou algum peso for nulo
      * @throws IllegalArgumentException se a lista ou qualquer peso for inválido
      */
     public abstract List<? extends Dinheiro> alocar(List<BigDecimal> pesos);
+
+    /**
+     * Aloca o valor proporcionalmente aos {@code pesos}; o {@link CriterioResiduo} escolhe quem recebe as
+     * unidades residuais entre os itens de resto positivo (peso zero nunca é creditado).
+     *
+     * @param pesos lista de pesos {@code >= 0} com soma {@code > 0}
+     * @param criterio critério de distribuição do resíduo
+     * @return lista imutável cuja soma é idêntica a este valor
+     * @throws NullPointerException se qualquer argumento de referência ou algum peso for nulo
+     * @throws IllegalArgumentException se a lista ou qualquer peso for inválido
+     */
+    public abstract List<? extends Dinheiro> alocar(List<BigDecimal> pesos, CriterioResiduo criterio);
+
+    /**
+     * Aloca o valor com uma regra de quantidade do consumidor, avaliada com {@code pesos.size()} antes de copiar
+     * a lista; depois dela, o núcleo impõe {@code 1..}{@link LimitesMonetarios#TETO_ABSOLUTO_ITENS}.
+     *
+     * @param pesos lista de pesos {@code >= 0} com soma {@code > 0}
+     * @param criterio critério de distribuição do resíduo
+     * @param regraPesos regra de quantidade de pesos; a mensagem de rejeição é usada como está
+     * @return lista imutável cuja soma é idêntica a este valor
+     * @throws NullPointerException se qualquer argumento de referência ou algum peso for nulo
+     * @throws IllegalArgumentException se a regra, o teto absoluto ou algum peso rejeitarem
+     */
+    public abstract List<? extends Dinheiro> alocar(
+            List<BigDecimal> pesos, CriterioResiduo criterio, RegraDominio<Integer> regraPesos);
 
     /**
      * Converte este valor usando {@code taxa} e preservando a política de arredondamento atual.
@@ -486,6 +530,46 @@ public abstract class Dinheiro {
     public final Dinheiro converter(TaxaCambio taxa, MetodoArredondamento novoArredondamento) {
         Objects.requireNonNull(taxa, "A taxa de câmbio não pode ser nula.");
         return taxa.converter(this, novoArredondamento);
+    }
+
+    /**
+     * Converte este valor com {@code conversao} para a moeda {@code destino}, preservando a política de
+     * arredondamento atual.
+     *
+     * <p>Passe uma referência tipada: com o literal {@code null} no segundo argumento a chamada é ambígua
+     * entre esta sobrecarga e {@link #converter(TaxaCambio, MetodoArredondamento)}.
+     *
+     * @param conversao estratégia de conversão
+     * @param destino moeda de destino
+     * @return valor convertido, na moeda {@code destino}
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se a estratégia rejeitar o par ou devolver resultado nulo ou de outra moeda
+     */
+    public final Dinheiro converter(ConversaoMonetaria conversao, Moeda destino) {
+        return converter(conversao, destino, arredondamento);
+    }
+
+    /**
+     * Converte este valor com {@code conversao} para {@code destino}. O núcleo valida os argumentos, confere que o
+     * resultado é da moeda {@code destino} por {@code (código, casas)} e reaplica {@code novoArredondamento}.
+     *
+     * @param conversao estratégia de conversão
+     * @param destino moeda de destino
+     * @param novoArredondamento política a aplicar e reter
+     * @return valor convertido, na moeda {@code destino}
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se a estratégia rejeitar o par ou devolver resultado nulo ou de outra moeda
+     */
+    public final Dinheiro converter(ConversaoMonetaria conversao, Moeda destino, MetodoArredondamento novoArredondamento) {
+        Objects.requireNonNull(conversao, "A conversão monetária não pode ser nula.");
+        Objects.requireNonNull(destino, "A moeda de destino não pode ser nula.");
+        AritmeticaMonetaria.exigirArredondamento(novoArredondamento);
+        Dinheiro convertido = conversao.converter(this, destino, novoArredondamento);
+        if (convertido == null || !Moeda.mesmaMoeda(destino, convertido.moeda)) {
+            throw new IllegalArgumentException(
+                    "A conversão devolveu um resultado nulo ou de moeda diferente da de destino.");
+        }
+        return convertido.comArredondamento(novoArredondamento);
     }
 
     static <T extends Dinheiro> List<T> mapearFatias(BigDecimal[] fatias, Function<BigDecimal, T> construtor) {

@@ -12,8 +12,6 @@ import java.util.Objects;
  * <p>O fator canônico interno respeita {@code precision <= 38} e {@code scale} em {@code 0..40}.
  */
 public final class Percentual implements Comparable<Percentual> {
-    private static final int ESCALA_MAXIMA_FATOR = 40;
-
     /** Zero por cento ({@code 0%}, fator {@code 0}). */
     public static final Percentual ZERO = new Percentual(BigDecimal.ZERO);
 
@@ -28,8 +26,8 @@ public final class Percentual implements Comparable<Percentual> {
 
     private static Percentual deFatorInterno(BigDecimal fatorBruto) {
         AritmeticaMonetaria.exigirBigDecimalPadrao(fatorBruto);
-        if (fatorBruto.scale() < -(AritmeticaMonetaria.PRECISAO_MAXIMA - 1)
-                || fatorBruto.scale() > ESCALA_MAXIMA_FATOR + AritmeticaMonetaria.PRECISAO_MAXIMA
+        if (fatorBruto.scale() < -(LimitesMonetarios.PRECISAO_MAXIMA - 1)
+                || fatorBruto.scale() > LimitesMonetarios.ESCALA_MAXIMA_PERCENTUAL + LimitesMonetarios.PRECISAO_MAXIMA
                 || fatorBruto.unscaledValue().bitLength() > 260) {
             throw new IllegalArgumentException(
                     "O fator percentual excede os limites suportados (precisão <= 38 e escala 0..40).");
@@ -39,9 +37,9 @@ public final class Percentual implements Comparable<Percentual> {
         }
         BigDecimal stripped = fatorBruto.stripTrailingZeros();
         BigDecimal canon = stripped.scale() < 0 ? stripped.setScale(0, RoundingMode.UNNECESSARY) : stripped;
-        if (canon.scale() > ESCALA_MAXIMA_FATOR
+        if (canon.scale() > LimitesMonetarios.ESCALA_MAXIMA_PERCENTUAL
                 || canon.unscaledValue().bitLength() > 130
-                || canon.precision() > AritmeticaMonetaria.PRECISAO_MAXIMA) {
+                || canon.precision() > LimitesMonetarios.PRECISAO_MAXIMA) {
             throw new IllegalArgumentException(
                     "O fator percentual excede os limites suportados (precisão <= 38 e escala 0..40).");
         }

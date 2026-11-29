@@ -13,7 +13,7 @@ import java.util.Objects;
  * {@link #getMoedaDestino()}. Ao chamar {@link #inverter()}, a cotação original é preservada
  * sem arredondamento intermediário, executando divisão exata no momento da conversão.
  */
-public final class TaxaCambio {
+public final class TaxaCambio implements ConversaoMonetaria {
     private final MoedaPadrao moedaBase;
     private final MoedaPadrao moedaCotada;
     private final BigDecimal cotacaoBase;
@@ -219,6 +219,26 @@ public final class TaxaCambio {
                 ? AritmeticaMonetaria.dividirExato(valor.valor, cotacaoBase, casasDestino, arredondamento)
                 : AritmeticaMonetaria.multiplicarPorDecimal(valor.valor, cotacaoBase, casasDestino, arredondamento);
         return Dinheiro.instanciarCanonico(destino, convertido, arredondamento);
+    }
+
+    /**
+     * Converte {@code valor} para {@code destino}: a origem de {@code valor} deve ser a moeda de origem da taxa e
+     * {@code destino} a moeda de destino da taxa, ambas por {@code (código, casas)}.
+     *
+     * @param valor valor a converter
+     * @param destino moeda de destino, igual à moeda de destino da taxa
+     * @param arredondamento política a aplicar e reter
+     * @return valor convertido
+     * @throws NullPointerException se qualquer argumento for nulo
+     * @throws IllegalArgumentException se a origem de {@code valor} ou o {@code destino} divergirem da taxa
+     */
+    @Override
+    public Dinheiro converter(Dinheiro valor, Moeda destino, MetodoArredondamento arredondamento) {
+        Objects.requireNonNull(destino, "A moeda de destino não pode ser nula.");
+        if (!Moeda.mesmaMoeda(destino, getMoedaDestino())) {
+            throw new IllegalArgumentException("A moeda de destino diverge da moeda de destino da taxa.");
+        }
+        return converter(valor, arredondamento);
     }
 
     static Dinheiro converterParBidirecional(

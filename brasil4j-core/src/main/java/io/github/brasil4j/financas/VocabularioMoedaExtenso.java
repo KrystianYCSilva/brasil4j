@@ -8,8 +8,6 @@ import java.util.Optional;
  * eventual subunidade) utilizado por {@link ExtensoMonetario}.
  */
 public final class VocabularioMoedaExtenso {
-    private static final int TAMANHO_MAXIMO_NOME = 48;
-
     /** Vocabulário padrão do Real brasileiro ({@code "real"}/{@code "reais"}, {@code "centavo"}/{@code "centavos"}). */
     public static final VocabularioMoedaExtenso BRL = comSubunidade(
             "real", "reais", GeneroGramatical.MASCULINO, "centavo", "centavos", GeneroGramatical.MASCULINO);
@@ -108,7 +106,7 @@ public final class VocabularioMoedaExtenso {
 
     private static void validarComprimento(String texto) {
         Objects.requireNonNull(texto, "O texto monetário não pode ser nulo.");
-        if (texto.isEmpty() || texto.length() > TAMANHO_MAXIMO_NOME) {
+        if (texto.isEmpty() || texto.length() > LimitesMonetarios.TAMANHO_MAXIMO_NOME_EXTENSO) {
             throw new IllegalArgumentException("O texto monetário informado possui comprimento inválido.");
         }
     }

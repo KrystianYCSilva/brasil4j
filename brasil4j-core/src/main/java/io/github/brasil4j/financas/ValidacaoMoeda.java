@@ -1,7 +1,6 @@
 package io.github.brasil4j.financas;
 
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * Validações e fábricas de {@link Moeda} isoladas em classe sem supertipos, garantindo um grafo
@@ -9,8 +8,6 @@ import java.util.Optional;
  * sem possibilidade de deadlock entre múltiplas threads (JLS §12.4.2).
  */
 final class ValidacaoMoeda {
-    private static final int TAMANHO_MAXIMO_TEXTO = 16;
-    private static final int CASAS_DECIMAIS_MAXIMAS = 18;
     private static final int CASAS_DECIMAIS_PADRAO = 2;
 
     private ValidacaoMoeda() {
@@ -126,11 +123,11 @@ final class ValidacaoMoeda {
     }
 
     private static boolean casasDecimaisInvalidas(int casasDecimais) {
-        return casasDecimais < 0 || casasDecimais > CASAS_DECIMAIS_MAXIMAS;
+        return casasDecimais < 0 || casasDecimais > LimitesMonetarios.CASAS_DECIMAIS_MAXIMAS;
     }
 
     private static boolean codigoAsciiVisivelInvalido(String codigo) {
-        if (codigo == null || codigo.isEmpty() || codigo.length() > TAMANHO_MAXIMO_TEXTO) {
+        if (codigo == null || codigo.isEmpty() || codigo.length() > LimitesMonetarios.TAMANHO_MAXIMO_CODIGO) {
             return true;
         }
         for (int i = 0; i < codigo.length(); i++) {
@@ -153,7 +150,7 @@ final class ValidacaoMoeda {
     /** Invariantes de representação do símbolo, aplicadas antes de qualquer regra (padrão ou injetada). */
     private static void validarInvariantesSimbolo(String simbolo) {
         Objects.requireNonNull(simbolo, "O símbolo da moeda não pode ser nulo.");
-        if (simbolo.isEmpty() || simbolo.length() > TAMANHO_MAXIMO_TEXTO) {
+        if (simbolo.isEmpty() || simbolo.length() > LimitesMonetarios.TAMANHO_MAXIMO_SIMBOLO) {
             throw new IllegalArgumentException("O símbolo da moeda deve conter entre 1 e 16 caracteres.");
         }
         for (int i = 0; i < simbolo.length(); ) {
@@ -172,12 +169,6 @@ final class ValidacaoMoeda {
 
     /** Aplica a regra de símbolo: rejeição vira {@link IllegalArgumentException} com a mensagem da regra. */
     private static void aplicarRegraSimbolo(RegraDominio<String> regra, String simbolo) {
-        Optional<String> rejeicao = regra.verificar(simbolo);
-        if (rejeicao == null) {
-            throw new IllegalArgumentException("A regra de símbolo devolveu um resultado nulo.");
-        }
-        if (rejeicao.isPresent()) {
-            throw new IllegalArgumentException(rejeicao.get());
-        }
+        AplicacaoRegra.exigir(regra, simbolo, "A regra de símbolo devolveu um resultado nulo.");
     }
 }

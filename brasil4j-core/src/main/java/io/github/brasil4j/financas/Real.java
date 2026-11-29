@@ -256,14 +256,31 @@ public final class Real extends Dinheiro implements Comparable<Real> {
     }
 
     @Override
-    public List<Real> ratear(int parcelas, PoliticaResiduo politica) {
-        BigDecimal[] fatias = AritmeticaMonetaria.ratearEscalado(valor, ESCALA, parcelas, politica);
+    public List<Real> ratear(int parcelas, CriterioResiduo criterio) {
+        return ratear(parcelas, criterio, LimitesMonetarios.REGRA_ITENS_DISTRIBUICAO_PADRAO);
+    }
+
+    @Override
+    public List<Real> ratear(int parcelas, CriterioResiduo criterio, RegraDominio<Integer> regraParcelas) {
+        BigDecimal[] fatias =
+                AritmeticaMonetaria.ratearEscalado(valor, ESCALA, parcelas, criterio, regraParcelas);
         return mapearFatias(fatias, f -> new Real(f, arredondamento));
     }
 
     @Override
     public List<Real> alocar(List<BigDecimal> pesos) {
-        BigDecimal[] fatias = AritmeticaMonetaria.alocarHamiltonEscalado(valor, ESCALA, pesos);
+        return alocar(pesos, PoliticaResiduo.PRIMEIRAS_PARCELAS);
+    }
+
+    @Override
+    public List<Real> alocar(List<BigDecimal> pesos, CriterioResiduo criterio) {
+        return alocar(pesos, criterio, LimitesMonetarios.REGRA_ITENS_DISTRIBUICAO_PADRAO);
+    }
+
+    @Override
+    public List<Real> alocar(List<BigDecimal> pesos, CriterioResiduo criterio, RegraDominio<Integer> regraPesos) {
+        BigDecimal[] fatias =
+                AritmeticaMonetaria.alocarHamiltonEscalado(valor, ESCALA, pesos, criterio, regraPesos);
         return mapearFatias(fatias, f -> new Real(f, arredondamento));
     }
 
