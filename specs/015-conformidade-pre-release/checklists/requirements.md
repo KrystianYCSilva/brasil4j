@@ -27,4 +27,5 @@
 - [x] `RegraDominio<T>` definida para reutilização pela Spec 013
 - [x] Impacto em testes, exemplos, Kotlin e documentação listado em `tasks.md`
 - [x] Confirmação do mantenedor sobre `Dinheiro.equals` por `(código, casas)` (`D-18`), em 2026-11-29
-- [ ] Revisão independente por outro modelo registrada (T077)
+- [x] Revisão independente do plano registrada em `research.md` (Codex, 2026-11-29): pontos aceitos incorporados; só `analysis.md` e a renumeração da Spec 013 ficam fora desta rodada
+- [ ] Revisão independente do código por outro modelo registrada (T077)

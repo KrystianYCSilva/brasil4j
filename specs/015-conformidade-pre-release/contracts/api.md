@@ -12,7 +12,7 @@ Convenção única (`DQ-1`): fábrica a partir de uma origem se chama `deX` (`de
 | 2 | `Moeda.iso(String, int)` | `Moeda.deIso(String, int)` | Javadoc: "formato ISO 4217" |
 | 3 | `Moeda.fromJdkCurrency(Currency, int)` | `Moeda.deJdk(Currency, int)` | símbolo determinístico |
 | 4 | `MetodoArredondamento.fromRoundingMode(RoundingMode)` | `MetodoArredondamento.deModoJdk(RoundingMode)` | |
-| 5 | `Dinheiro.converter(TaxaCambio)` e `(TaxaCambio, MetodoArredondamento)` | `Dinheiro.converter(ConversaoMonetaria)` e `(ConversaoMonetaria, MetodoArredondamento)` | parâmetro generalizado; `TaxaCambio` continua aceita |
+| 5 | `Dinheiro.converter(TaxaCambio)` e `(TaxaCambio, MetodoArredondamento)` | **mantidas**; novas `Dinheiro.converter(ConversaoMonetaria, Moeda)` e `(ConversaoMonetaria, Moeda, MetodoArredondamento)` | parâmetro generalizado; `TaxaCambio` continua aceita |
 | 6 | `Dinheiro.ratear(int, PoliticaResiduo)` e subclasses | `ratear(int, CriterioResiduo)` | `PoliticaResiduo implements CriterioResiduo` |
 | 7 | `FormatadorMonetario` com `boolean semSinal` privado | sem booleano; `FormatoNegativoMonetario.REJEITADO` | ver §6 |
 | 8 | `VocabularioMoedaExtenso.getSubunidadeSingular(): String` (nulo) | `Optional<String>` | também plural e gênero |
@@ -33,14 +33,19 @@ public interface RegraDominio<T> {                                  // contrato 
 
 @FunctionalInterface
 public interface ConversaoMonetaria {
-    Dinheiro converter(Dinheiro valor, MetodoArredondamento arredondamento);
-    // Implementação: não nula, <= 38 dígitos, determinística. O núcleo valida o retorno (IAE se nulo).
+    Dinheiro converter(Dinheiro valor, Moeda destino, MetodoArredondamento arredondamento);
+    // O núcleo (Dinheiro.converter) valida: valor, destino e arredondamento nao nulos (NPE); resultado nao nulo e da moeda
+    // destino por (codigo, casas) (IAE estatica); reaplica a politica solicitada (comArredondamento). A estrategia e dona do par:
+    // origem do valor e destino suportado (IAE estatica). Implementacao: deterministica, <= 38 digitos, sem efeitos colaterais.
 }
 
 @FunctionalInterface
 public interface CriterioResiduo {
     int[] escolher(BigInteger[] restos, int unidades);
-    // Devolve exatamente `unidades` índices distintos em [0, restos.length). O núcleo valida (IAE).
+    // restos: fracoes restantes POSITIVAS dos itens ELEGIVEIS (pesos zero e faixas de valor exato zero nunca aparecem), na ordem
+    // original, copia defensiva (o criterio pode modifica-la). Devolve exatamente `unidades` indices DISTINTOS relativos a esse
+    // array (0 <= i < restos.length). O nucleo copia o retorno, valida (IAE estatica) e mapeia aos itens; cada item recebe no
+    // maximo uma unidade extra. Escolha livre entre elegiveis; so PoliticaResiduo garante maiores restos.
 }
 
 public final class LimitesMonetarios {                              // construtor privado
@@ -48,6 +53,7 @@ public final class LimitesMonetarios {                              // construto
     public static final int CASAS_DECIMAIS_MAXIMAS = 18;
     public static final int TAMANHO_MAXIMO_CODIGO = 16;
     public static final int TAMANHO_MAXIMO_SIMBOLO = 16;
+    public static final int TAMANHO_MAXIMO_NOME_EXTENSO = 48;
     public static final int ESCALA_MAXIMA_PERCENTUAL = 40;
     public static final int TETO_ABSOLUTO_ITENS = 1_000_000;
     public static final RegraDominio<String> REGRA_SIMBOLO_PADRAO;             // repertório explícito (data-model M2)
@@ -56,7 +62,7 @@ public final class LimitesMonetarios {                              // construto
 }
 ```
 
-`TaxaCambio` passa a `public final class TaxaCambio implements ConversaoMonetaria`. `PoliticaResiduo` passa a `public enum PoliticaResiduo implements CriterioResiduo` (mesmas constantes, mesma ordem).
+`TaxaCambio` passa a `public final class TaxaCambio implements ConversaoMonetaria` (`converter(Dinheiro, Moeda, MetodoArredondamento)` valida origem e destino da taxa; `TaxaCambio.de` rejeita origem e destino da mesma moeda por `(código, casas)` mesmo com símbolos diferentes, `TaxaCambio.java:65`). `PoliticaResiduo` passa a `public enum PoliticaResiduo implements CriterioResiduo` (mesmas constantes, mesma ordem).
 
 ## 3. `Moeda`
 
@@ -88,8 +94,10 @@ Igualdade documentada em `Moeda`: definida pela implementação; as implementaç
 
 ```java
 // Dinheiro (todas final ou abstract como hoje)
-public final Dinheiro converter(ConversaoMonetaria conversao);                                  // NPE se nula; usa getArredondamento()
-public final Dinheiro converter(ConversaoMonetaria conversao, MetodoArredondamento novo);       // NPE se nulos; IAE se retorno inválido
+public final Dinheiro converter(TaxaCambio taxa);                                                 // inalterada
+public final Dinheiro converter(TaxaCambio taxa, MetodoArredondamento novo);                       // inalterada
+public final Dinheiro converter(ConversaoMonetaria conversao, Moeda destino);                    // NPE se nulos; usa getArredondamento()
+public final Dinheiro converter(ConversaoMonetaria conversao, Moeda destino, MetodoArredondamento novo); // NPE se nulos; IAE se retorno nulo ou de outra moeda
 public abstract List<? extends Dinheiro> ratear(int parcelas);                                  // PRIMEIRAS_PARCELAS
 public abstract List<? extends Dinheiro> ratear(int parcelas, CriterioResiduo criterio);
 public abstract List<? extends Dinheiro> ratear(int parcelas, CriterioResiduo criterio, RegraDominio<Integer> regraParcelas);
@@ -120,6 +128,8 @@ public Builder<T> regraFaixas(RegraDominio<Integer> regra);   // nova; padrão R
 Toda a superfície pública de `financas` rejeita `null` em parâmetro de referência com `NPE` (`Objects.requireNonNull(x, "mensagem estática")`). Exceções documentadas: `Moeda.mesmaMoeda(a, b)` (devolve `false`), `equals(Object)`, `compareTo` das classes `Comparable` (NPE padrão do contrato). A mensagem estática é contrato (`TQ-6`).
 
 Classes e métodos afetados (mudam de `IAE` para `NPE`): ver `research.md` R2 (47 pontos). Exemplos: `Dinheiro.somarMesmaMoeda(null)`, `Dinheiro.converter(null)`, `Percentual.somar(null)`, `TaxaCambio.converter(null)`, `TabelaProgressiva.apurar(null)`, `ExtensoMonetario.porExtenso(null)`, `FormatadorMonetario.formatar(null)`, `FormatadorMonetario.Builder.exibicaoSimbolo(null)`, `CalculadoraFinanceira.de(null)`, `MetodoArredondamento.deModoJdk(null)`, `LeitorMonetario.lerMoeda(null, …)`.
+
+Retorno nulo de callback (**não** é argumento nulo): `CalculoFinanceiro.calcular`, `MetodoArredondamento.arredondar`, `ConversaoMonetaria.converter`, `CriterioResiduo.escolher` e `LeitorMonetario.lerMoeda` que devolvem `null` continuam `IAE` estática (helper distinto do `requireNonNull` de argumentos; hoje compartilham `AritmeticaMonetaria.exigirBigDecimalPadrao`, `:51-59`). Mensagens e exceções propagadas de callbacks seguem o contrato do consumidor.
 
 Mensagens estáticas novas (substituem as que ecoavam dados):
 

@@ -22,20 +22,20 @@ Real.de((String) null);                                        // NullPointerExc
 Real.de("1").somarMesmaMoeda(Dolar.de("1"));                   // IAE "Operação inválida entre moedas distintas."
 
 // Câmbio do consumidor (spread de 1%), sem editar a biblioteca
-ConversaoMonetaria comSpread = (valor, arr) ->
+ConversaoMonetaria comSpread = (valor, destino, arr) ->
         TaxaCambio.umDolarEmReais("5.00").converter(valor, arr).multiplicar(new BigDecimal("0.99"), arr);
-Dinheiro reais = Dolar.de("10").converter(comSpread);          // BRL 49.50
+Dinheiro reais = Dolar.de("10").converter(comSpread, Moeda.BRL);   // BRL 49.50; o núcleo confere que o resultado é BRL
 
-// Critério de resíduo do consumidor: maiores restos, desempate arbitrário (ordem estável do sort)
-CriterioResiduo maioresRestos = (restos, unidades) -> {
+// Critério de resíduo do consumidor: menores restos primeiro (diferente do padrão); recebe só itens elegíveis
+CriterioResiduo menoresRestos = (restos, unidades) -> {
     Integer[] idx = new Integer[restos.length];
     for (int i = 0; i < idx.length; i++) idx[i] = i;
-    Arrays.sort(idx, (x, y) -> restos[y].compareTo(restos[x]));
+    Arrays.sort(idx, (x, y) -> restos[x].compareTo(restos[y]));
     int[] escolhidos = new int[unidades];
     for (int i = 0; i < unidades; i++) escolhidos[i] = idx[i];
     return escolhidos;
 };
-List<Real> partes = Real.de("100.00").ratear(3, maioresRestos);
+List<Real> partes = Real.de("100.00").ratear(3, menoresRestos);
 
 // Limites de política
 Real.de("1000000.00").ratear(20_000, PoliticaResiduo.PRIMEIRAS_PARCELAS,
@@ -60,7 +60,7 @@ Uf.fromSigla("SP");                                            // Optional.of(Uf
 Uf.fromSigla("sp");                                            // Optional.empty()
 ```
 
-> O critério acima tem a forma contratada: devolve exatamente `unidades` índices distintos; o núcleo rejeita o contrário com `IllegalArgumentException`. A versão testada está em `CriterioResiduoConsumidorContractTest` (T044).
+> O critério acima tem a forma contratada: recebe só os itens elegíveis (resto positivo), devolve exatamente `unidades` índices distintos relativos a eles e não é retido pelo núcleo; o núcleo rejeita o contrário com `IllegalArgumentException`. A versão testada está em `CriterioResiduoConsumidorContractTest` (T044).
 
 ## Kotlin
 
@@ -80,7 +80,8 @@ val d = calcularReais { mc -> BigDecimal.ONE.divide(BigDecimal(3), mc) }
 ./mvnw -B -pl brasil4j-core -Pmutation test-compile org.pitest:pitest-maven:mutationCoverage
 ./mvnw -B test -pl brasil4j-exemplos -am
 python scripts/check-bytecode.py
-python scripts/check-api-compatibility.py v0.2.0 . <japicmp.jar> ~/.m2/repository
+# baseline como em .github/workflows/verify.yml: git archive v0.2.0 -> pasta temporária -> sh ./mvnw -B -ntp -Dmaven.test.skip=true package
+python scripts/check-api-compatibility.py <pasta-baseline-v0.2.0-compilada> . <japicmp-0.26.1.jar> ~/.m2/repository   # compara os dois módulos
 ```
 
 Resultado esperado: sem incompatibilidade `japicmp` vs `v0.2.0`; PIT global `>= 89%`; vetores de `MoedaDeterminismoTest` idênticos nos dois JDKs.

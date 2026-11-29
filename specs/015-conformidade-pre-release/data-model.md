@@ -63,6 +63,7 @@ Invariantes de representação (`INV`, constantes `public static final int`, ver
 | `CASAS_DECIMAIS_MAXIMAS` | `18` | `ValidacaoMoeda`, `MetodoArredondamento`, `ApuracaoProgressiva` |
 | `TAMANHO_MAXIMO_CODIGO` | `16` | `ValidacaoMoeda` |
 | `TAMANHO_MAXIMO_SIMBOLO` | `16` | `ValidacaoMoeda`, `RepertorioSimbolo` |
+| `TAMANHO_MAXIMO_NOME_EXTENSO` | `48` | `VocabularioMoedaExtenso` |
 | `ESCALA_MAXIMA_PERCENTUAL` | `40` | `Percentual` |
 | `TETO_ABSOLUTO_ITENS` | `1_000_000` | teto imposto depois de qualquer regra de itens ou de faixas (invariante de memória) |
 | `REGRA_SIMBOLO_PADRAO` | `RegraDominio<String>` (repertório M2) | `Moeda.de` |
@@ -71,29 +72,35 @@ Invariantes de representação (`INV`, constantes `public static final int`, ver
 
 **Por que regra e não `int` nas políticas** (justificativa pedida pelo mantenedor): o contrato é o mesmo da Spec 013 (`Juros.REGRA_PRAZO_PADRAO`), o consumidor pode compor (`e`) e personalizar a mensagem, e uma regra expressa limites que não são um simples máximo (por exemplo múltiplos de lote). Custo: boxing de um `Integer` por chamada, desprezível frente ao `O(n log n)` do rateio. `int maximo` seria mais simples, mas inconsistente com `Juros` e sem mensagem própria.
 
-Os limites derivados (`DER`) permanecem privados e documentados em Javadoc. Constantes `static final` primitivas são inlined pelo compilador; as invariantes não mudam e o teto absoluto só muda em MAJOR (`JA-8`). A inicialização de `LimitesMonetarios` depende só de `RegraDominio` e `RepertorioSimbolo`, sem ciclo com `Moeda` (`ValidacaoMoeda` mantém o grafo de classes acíclico).
+Os limites derivados (`DER`: texto decimal `64`, escala e intermediários, `MathContext` `90`, leitura `128`, largura posicional `64`) permanecem privados e documentados em Javadoc, sem constante pública (não são contrato do consumidor); o alcance do extenso (`10^18` exclusivo) é invariante gramatical documentada em `ExtensoMonetario`. Total de constantes `INV` públicas: `6`. Constantes `static final` primitivas são inlined pelo compilador; as invariantes não mudam e o teto absoluto só muda em MAJOR (`JA-8`). A inicialização de `LimitesMonetarios` depende só de `RegraDominio` e `RepertorioSimbolo`, sem ciclo com `Moeda` (`ValidacaoMoeda` mantém o grafo de classes acíclico).
 
 ## M5 · `ConversaoMonetaria` (nova, pública, funcional)
 
-`Dinheiro converter(Dinheiro valor, MetodoArredondamento arredondamento)`.
+`Dinheiro converter(Dinheiro valor, Moeda destino, MetodoArredondamento arredondamento)` (decisão `D-19`: a assinatura carrega a moeda de destino para que o núcleo consiga validar o resultado sem conhecer a estratégia).
 
-- **Obrigações do chamador (núcleo)**: `valor` e `arredondamento` não nulos (`NullPointerException`).
-- **Obrigações da implementação**: devolver `Dinheiro` não nulo, com até `38` dígitos, determinístico e sem efeitos colaterais. O núcleo (`Dinheiro.converter`) valida o retorno: nulo → `IllegalArgumentException("A conversão monetária devolveu um valor ausente.")`.
-- **`TaxaCambio`** implementa a interface; `getMoedaOrigem()`/`getMoedaDestino()` continuam exclusivos de `TaxaCambio` (ISP: a interface não os exige, `DQ-10`).
+| Quem | Valida |
+| --- | --- |
+| Núcleo (`Dinheiro.converter(conversao, destino[, arredondamento])`) | `conversao`, `destino` e `arredondamento` não nulos (`NullPointerException`); resultado não nulo e da moeda `destino` por `(código, casas)` (`IllegalArgumentException` estática, também para retorno nulo); reaplica a política solicitada com `comArredondamento` (o `Dinheiro` já garante `<= 38` dígitos e a escala de `destino`) |
+| Estratégia (por exemplo `TaxaCambio`) | a origem do valor e o par `origem→destino` suportado (`IllegalArgumentException` estática); determinismo; sem efeitos colaterais |
+
+- **`TaxaCambio`** implementa a interface validando origem e destino da taxa e continua com `converter(Dinheiro)` e `converter(Dinheiro, MetodoArredondamento)` (destino implícito = `getMoedaDestino()`); `Dinheiro.converter(TaxaCambio[, MetodoArredondamento])` permanece como atalho. `getMoedaOrigem()`/`getMoedaDestino()` não entram na interface (ISP, `DQ-10`).
 - `Real.paraDolar(TaxaCambio)`, `paraEuro(TaxaCambio)` e `converterParBidirecional` ficam em `TaxaCambio` (inversão de par é específica de taxa).
+- **Testes**: `ConversaoMonetariaContractTest` verifica moeda e escala do resultado, política retida, rejeições (nulos, destino divergente, origem não suportada, retorno nulo) com `TaxaCambio` e com uma lambda de consumidor.
 
 ## M6 · `CriterioResiduo` (nova, pública, funcional) e `PoliticaResiduo`
 
-`int[] escolher(BigInteger[] restos, int unidades)`: `restos[i]` é o resto não negativo da parcela `i` numa escala comum (para `ratear` todos iguais); devolve exatamente `unidades` índices distintos em `[0, restos.length)` que recebem uma unidade mínima adicional; ordem do retorno irrelevante.
+`int[] escolher(BigInteger[] restos, int unidades)` (decisão `D-20`).
 
-Validação pelo núcleo (`IllegalArgumentException` estática): retorno nulo, tamanho diferente de `unidades`, índice fora de faixa ou repetido. Invariante preservada: soma das partes = total.
+- **Elegibilidade**: o núcleo monta o array só com os itens de resto fracionário **positivo** (em `alocar`, peso `> 0` e fração `> 0`; em `NO_TOTAL`, faixa com valor exato `> 0` e fração `> 0`; em `ratear`, todos têm fração `r/n > 0` quando há resíduo). Peso zero, faixa de valor exato zero e itens já exatos nunca são vistos pelo critério, logo nunca são creditados, e cada item elegível fica em `{piso, teto}` da cota exata.
+- **Escolha**: livre entre os elegíveis. O critério recebe `restos` (cópia defensiva) e devolve exatamente `unidades` índices distintos relativos a esse array; `unidades <= restos.length` é garantido pelo núcleo e `unidades == 0` não invoca o critério. O núcleo copia o retorno (nenhuma referência ao array do consumidor é retida), valida (`null`, tamanho, faixa, repetição → `IllegalArgumentException` estática) e mapeia aos itens originais.
+- **Efeito sobre Hamilton**: `PoliticaResiduo` é o método dos maiores restos com desempate por posição (`PRIMEIRAS_PARCELAS`: menor índice; `ULTIMAS_PARCELAS`: maior índice). Um critério de consumidor define sua própria sobra e **não** herda a propriedade de maiores restos; a soma exata e a faixa `{piso, teto}` por item são garantidas pelo núcleo.
+- **`POR_FAIXA`** não invoca o critério; `criterio == null` continua `NullPointerException` mesmo nesse modo.
+- **Equivalência** com o comportamento atual: em `ratear`, `PRIMEIRAS_PARCELAS` reproduz `i < resto` e `ULTIMAS_PARCELAS` reproduz `i >= parcelas - resto`; em `alocar`/`NO_TOTAL`, `PRIMEIRAS_PARCELAS` reproduz `distribuirUnidadesMaioresRestos` (`AritmeticaMonetaria.java:198-216`); itens de resto zero nunca recebem unidade hoje, o que a elegibilidade apenas explicita.
 
 | Constante (`PoliticaResiduo`) | Semântica |
 | --- | --- |
 | `PRIMEIRAS_PARCELAS` | maiores restos; empate → menor índice (padrão de `ratear`, `alocar` e `NO_TOTAL`) |
 | `ULTIMAS_PARCELAS` | maiores restos; empate → maior índice |
-
-Equivalência com o comportamento atual: em `ratear`, os restos são todos iguais, logo as constantes reproduzem `i < resto` e `i >= parcelas - resto`; em `alocar`/`NO_TOTAL`, `PRIMEIRAS_PARCELAS` reproduz `distribuirUnidadesMaioresRestos` (`AritmeticaMonetaria.java:198-216`).
 
 ## M7 · `FormatoNegativoMonetario` e `FormatadorMonetario`
 
@@ -114,7 +121,7 @@ Move, sem alterar comportamento: `extrairUnscaledValidado`, `extrairDigitosParte
 
 ## M10 · `TabelaProgressiva` e `ApuracaoProgressiva`
 
-`TabelaProgressiva.Builder`: `regraFaixas(RegraDominio<Integer>)` (padrão `LimitesMonetarios.REGRA_FAIXAS_PADRAO`, `1..999`; avaliada com a quantidade de faixas limitadas após cada `faixaAte`; o teto absoluto `1.000.000` é imposto depois da regra; `IllegalStateException` se chamada após a primeira faixa) e `apurar(T, ModoApuracaoProgressiva, MetodoArredondamento, CriterioResiduo)` (a sobrecarga de `3` parâmetros usa `PoliticaResiduo.PRIMEIRAS_PARCELAS`). `ModoApuracaoProgressiva` inalterado (`D-06`). `POR_FAIXA` ignora o critério (soma dos arredondamentos individuais, sem reconciliação).
+`TabelaProgressiva.Builder.regraFaixas(RegraDominio<Integer>)` (padrão `LimitesMonetarios.REGRA_FAIXAS_PADRAO`, `1..999`) conta apenas as faixas **limitadas** (a faixa aberta de `faixaAcima` não conta; o total pode chegar a `limite + 1`); é avaliada em cada `faixaAte` com a quantidade **proposta** (`faixas atuais + 1`) **antes** de alterar o estado, de modo que uma rejeição deixa o `Builder` inalterado e reutilizável; o teto absoluto `1.000.000` é imposto depois da regra; `IllegalStateException` se chamada após a primeira faixa. `apurar(T, ModoApuracaoProgressiva, MetodoArredondamento, CriterioResiduo)` (a sobrecarga de `3` parâmetros usa `PoliticaResiduo.PRIMEIRAS_PARCELAS`). `ModoApuracaoProgressiva` inalterado (`D-06`). `POR_FAIXA` ignora o critério (soma dos arredondamentos individuais, sem reconciliação).
 
 ## M11 · `AritmeticaMonetaria` (package-private)
 
