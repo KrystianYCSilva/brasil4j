@@ -1,0 +1,81 @@
+# Quickstart · Spec 015 — Conformidade de contratos antes da v0.3.0
+
+Exemplos de uso da superfície nova e comandos de verificação. Os trechos Java são compilados como testes em `brasil4j-exemplos` (T068).
+
+## Java 8
+
+```java
+// Moeda determinística (mesmo resultado em JDK 8 e 21)
+Moeda usd = Moeda.deJdk(Currency.getInstance("USD"), 2);      // Moeda.USD, símbolo "US$"
+Moeda iene = Moeda.deJdk(Currency.getInstance("JPY"), 0);     // símbolo "JPY"
+Moeda bra = Moeda.de("BRX", 2, "R$");                          // repertório padrão
+
+// Regra de símbolo do consumidor (aceita emoji); invariantes (1..16 unidades) continuam valendo
+RegraDominio<String> aceitaEmoji = RegraDominio.de(s -> !s.isEmpty());
+Moeda moeda = Moeda.de("XCN", 2, "🪙", aceitaEmoji);
+
+// Nulos e mensagens estáticas
+Real.de((String) null);                                        // NullPointerException
+Real.de("1").somarMesmaMoeda(Dolar.de("1"));                   // IAE "Operação inválida entre moedas distintas."
+
+// Câmbio do consumidor (spread de 1%), sem editar a biblioteca
+ConversaoMonetaria comSpread = (valor, arr) ->
+        TaxaCambio.umDolarEmReais("5.00").converter(valor, arr).multiplicar(new BigDecimal("0.99"), arr);
+Dinheiro reais = Dolar.de("10").converter(comSpread);          // BRL 49.50
+
+// Critério de resíduo do consumidor: maiores restos, desempate arbitrário (ordem estável do sort)
+CriterioResiduo maioresRestos = (restos, unidades) -> {
+    Integer[] idx = new Integer[restos.length];
+    for (int i = 0; i < idx.length; i++) idx[i] = i;
+    Arrays.sort(idx, (x, y) -> restos[y].compareTo(restos[x]));
+    int[] escolhidos = new int[unidades];
+    for (int i = 0; i < unidades; i++) escolhidos[i] = idx[i];
+    return escolhidos;
+};
+List<Real> partes = Real.de("100.00").ratear(3, maioresRestos);
+
+// Limites de política
+Real.de("1000000.00").ratear(20_000, PoliticaResiduo.PRIMEIRAS_PARCELAS, 25_000);
+TabelaProgressiva<Real> tabela = TabelaProgressiva.emReais().maximoFaixas(1_500)
+        .faixaAte("2000.00", Percentual.de("0")).faixaAcima(Percentual.de("10"));
+
+// SPED sem sinal via enum
+FormatadorMonetario sped = FormatadorMonetario.builder()
+        .exibicaoSimbolo(ExibicaoSimboloMonetario.NENHUM)
+        .agrupamentoMilhar(AgrupamentoMilharMonetario.NENHUM)
+        .separadorDecimal(SeparadorDecimalMonetario.VIRGULA)
+        .formatoNegativo(FormatoNegativoMonetario.REJEITADO)
+        .build();                                              // igual a FormatadorMonetario.SPED
+
+// Extenso: subunidade opcional
+VocabularioMoedaExtenso.BRL.getSubunidadeSingular();           // Optional.of("centavo")
+
+// geografia
+Uf.fromSigla("SP");                                            // Optional.of(Uf.SP)
+Uf.fromSigla("sp");                                            // Optional.empty()
+```
+
+> O critério acima tem a forma contratada: devolve exatamente `unidades` índices distintos; o núcleo rejeita o contrário com `IllegalArgumentException`. A versão testada está em `CriterioResiduoConsumidorContractTest` (T044).
+
+## Kotlin
+
+```kotlin
+val a = "10,00".lerReais()                                  // sobrecarga sem argumentos (sem padrão)
+val b = "10,00".lerReais(FormatadorMonetario.PT_BR, MetodoArredondamento.FINANCEIRO)
+val c = 100.reaisInteiros().aplicar(10.porCento())          // usa o arredondamento do receptor
+val d = calcularReais { mc -> BigDecimal.ONE.divide(BigDecimal(3), mc) }
+```
+
+## Verificação
+
+```sh
+./mvnw -B clean verify                       # JDK 8 e JDK 21 (Corretto)
+./mvnw -B -pl brasil4j-core -Dtest=MoedaDeterminismoTest,EcoDiagnosticoTest,PoliticaNuloTest test
+./mvnw -B -pl brasil4j-core test -Dtest='*ContractTest'
+./mvnw -B -pl brasil4j-core -Pmutation test-compile org.pitest:pitest-maven:mutationCoverage
+./mvnw -B test -pl brasil4j-exemplos -am
+python scripts/check-bytecode.py
+python scripts/check-api-compatibility.py v0.2.0 . <japicmp.jar> ~/.m2/repository
+```
+
+Resultado esperado: sem incompatibilidade `japicmp` vs `v0.2.0`; PIT global `>= 89%`; vetores de `MoedaDeterminismoTest` idênticos nos dois JDKs.
