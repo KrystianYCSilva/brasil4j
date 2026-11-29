@@ -1,5 +1,6 @@
 package io.github.brasil4j.financas;
 
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -63,9 +64,9 @@ class ExtensoSubunidadeCaracterizacaoTest {
         assertEquals("real", real.getUnidadeSingular());
         assertEquals("reais", real.getUnidadePlural());
         assertTrue(real.temSubunidade());
-        assertEquals("centavo", real.getSubunidadeSingular());
-        assertEquals("centavos", real.getSubunidadePlural());
-        assertEquals(GeneroGramatical.MASCULINO, real.getGeneroSubunidade());
+        assertEquals(Optional.of("centavo"), real.getSubunidadeSingular());
+        assertEquals(Optional.of("centavos"), real.getSubunidadePlural());
+        assertEquals(Optional.of(GeneroGramatical.MASCULINO), real.getGeneroSubunidade());
         assertFalse(
                 VocabularioMoedaExtenso.semSubunidade("iene", "ienes", GeneroGramatical.MASCULINO).temSubunidade());
     }

@@ -1,5 +1,6 @@
 package io.github.brasil4j.financas;
 
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EmptySource;
@@ -8,6 +9,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 /**
@@ -115,5 +117,24 @@ class VocabularioMoedaExtensoTest {
                 () -> VocabularioMoedaExtenso.comSubunidade(
                         "real", "reais", GeneroGramatical.MASCULINO, "centavo", "cent×vos",
                         GeneroGramatical.MASCULINO));
+    }
+
+    @Test
+    void gettersDeSubunidadeDevolvemOptionalPresenteQuandoHaSubunidade() {
+        VocabularioMoedaExtenso real = VocabularioMoedaExtenso.BRL;
+        assertTrue(real.temSubunidade());
+        assertEquals(Optional.of("centavo"), real.getSubunidadeSingular());
+        assertEquals(Optional.of("centavos"), real.getSubunidadePlural());
+        assertEquals(Optional.of(GeneroGramatical.MASCULINO), real.getGeneroSubunidade());
+    }
+
+    @Test
+    void gettersDeSubunidadeDevolvemOptionalVazioNuncaNuloSemSubunidade() {
+        VocabularioMoedaExtenso iene =
+                VocabularioMoedaExtenso.semSubunidade("iene", "ienes", GeneroGramatical.MASCULINO);
+        assertFalse(iene.temSubunidade());
+        assertEquals(Optional.empty(), iene.getSubunidadeSingular());
+        assertEquals(Optional.empty(), iene.getSubunidadePlural());
+        assertEquals(Optional.empty(), iene.getGeneroSubunidade());
     }
 }

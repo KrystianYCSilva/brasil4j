@@ -2,6 +2,7 @@ package io.github.brasil4j.financas;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -266,9 +267,12 @@ class ExtensoMonetarioTest {
         assertEquals("libra esterlina", VOCAB_GBP.getUnidadeSingular());
         assertEquals("libras esterlinas", VOCAB_GBP.getUnidadePlural());
         assertEquals(GeneroGramatical.FEMININO, VOCAB_GBP.getGeneroUnidade());
-        assertEquals("penny", VOCAB_GBP.getSubunidadeSingular());
-        assertEquals("pence", VOCAB_GBP.getSubunidadePlural());
-        assertEquals(GeneroGramatical.MASCULINO, VOCAB_GBP.getGeneroSubunidade());
+        assertEquals(Optional.of("penny"), VOCAB_GBP.getSubunidadeSingular());
+        assertEquals(Optional.of("pence"), VOCAB_GBP.getSubunidadePlural());
+        assertEquals(Optional.of(GeneroGramatical.MASCULINO), VOCAB_GBP.getGeneroSubunidade());
+        assertEquals(Optional.empty(), VOCAB_JPY.getSubunidadeSingular());
+        assertEquals(Optional.empty(), VOCAB_JPY.getSubunidadePlural());
+        assertEquals(Optional.empty(), VOCAB_JPY.getGeneroSubunidade());
         assertTrue(VOCAB_GBP.toString().contains("libra esterlina"));
     }
 }

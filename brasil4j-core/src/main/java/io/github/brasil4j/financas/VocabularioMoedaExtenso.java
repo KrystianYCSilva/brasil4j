@@ -1,6 +1,7 @@
 package io.github.brasil4j.financas;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Vocabulário imutável (nomes no singular/plural e gênero gramatical da unidade principal e da
@@ -185,29 +186,39 @@ public final class VocabularioMoedaExtenso {
     }
 
     /**
-     * Retorna nome singular da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}.
+     * Retorna o nome singular da subunidade.
      *
-     * @return nome singular da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}
+     * @return nome singular da subunidade; vazio quando {@link #temSubunidade()} for {@code false} (nunca {@code null})
      */
-    public String getSubunidadeSingular() {
-        return subunidadeSingular;
+    public Optional<String> getSubunidadeSingular() {
+        return Optional.ofNullable(subunidadeSingular);
     }
 
     /**
-     * Retorna nome plural da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}.
+     * Retorna o nome plural da subunidade.
      *
-     * @return nome plural da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}
+     * @return nome plural da subunidade; vazio quando {@link #temSubunidade()} for {@code false} (nunca {@code null})
      */
-    public String getSubunidadePlural() {
-        return subunidadePlural;
+    public Optional<String> getSubunidadePlural() {
+        return Optional.ofNullable(subunidadePlural);
     }
 
     /**
-     * Retorna gênero gramatical da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}.
+     * Retorna o gênero gramatical da subunidade.
      *
-     * @return gênero gramatical da subunidade, ou {@code null} quando {@link #temSubunidade()} for {@code false}
+     * @return gênero gramatical da subunidade; vazio quando {@link #temSubunidade()} for {@code false} (nunca {@code null})
      */
-    public GeneroGramatical getGeneroSubunidade() {
+    public Optional<GeneroGramatical> getGeneroSubunidade() {
+        return Optional.ofNullable(generoSubunidade);
+    }
+
+    /** Nome da subunidade para {@code quantidade}; só chamado quando {@link #temSubunidade()} for {@code true}. */
+    String nomeDaSubunidadePara(int quantidade) {
+        return quantidade == 1 ? subunidadeSingular : subunidadePlural;
+    }
+
+    /** Gênero da subunidade; só chamado quando {@link #temSubunidade()} for {@code true}. */
+    GeneroGramatical generoDaSubunidade() {
         return generoSubunidade;
     }
 

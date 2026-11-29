@@ -231,9 +231,8 @@ public final class ExtensoMonetario implements ApresentacaoMonetaria {
             if (inteiro > 0L) {
                 sb.append(" e ");
             }
-            escreverGrupo999(sb, subunidade, vocab.getGeneroSubunidade());
-            sb.append(' ')
-                    .append(subunidade == 1 ? vocab.getSubunidadeSingular() : vocab.getSubunidadePlural());
+            escreverGrupo999(sb, subunidade, vocab.generoDaSubunidade());
+            sb.append(' ').append(vocab.nomeDaSubunidadePara(subunidade));
             if (inteiro == 0L && sufixoSubunidadeIsolada == SufixoSubunidadeIsolada.DE_UNIDADE_SINGULAR) {
                 sb.append(" de ").append(vocab.getUnidadeSingular());
             }
