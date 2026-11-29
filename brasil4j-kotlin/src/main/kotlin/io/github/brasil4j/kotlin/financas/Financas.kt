@@ -19,110 +19,174 @@ import java.math.BigDecimal
 import java.math.MathContext
 
 /**
- * Interpreta este texto decimal canônico como quantia em [Real], aplicando e retendo [arredondamento].
+ * Interpreta este texto decimal canônico como quantia em [Real], aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun String.reais(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Real =
-    Real.de(this, arredondamento)
+public fun String.reais(): Real = Real.de(this)
 
 /**
- * Converte este [BigDecimal] em quantia de [Real], aplicando e retendo [arredondamento].
+ * Interpreta este texto decimal canônico como quantia em [Real], aplicando e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun BigDecimal.reais(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Real =
-    Real.de(this, arredondamento)
+public fun String.reais(arredondamento: MetodoArredondamento): Real = Real.de(this, arredondamento)
 
 /**
- * Constrói quantia em [Real] a partir de unidades inteiras de Reais (ex.: `1050L.reaisInteiros()` = `BRL 1050.00`).
+ * Converte este [BigDecimal] em quantia de [Real], aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun Long.reaisInteiros(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Real =
-    Real.deInteiro(this, arredondamento)
+public fun BigDecimal.reais(): Real = Real.de(this)
 
 /**
- * Constrói quantia em [Real] a partir de unidades inteiras de Reais (ex.: `1050.reaisInteiros()` = `BRL 1050.00`).
+ * Converte este [BigDecimal] em quantia de [Real], aplicando e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun Int.reaisInteiros(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Real =
-    Real.deInteiro(this.toLong(), arredondamento)
+public fun BigDecimal.reais(arredondamento: MetodoArredondamento): Real = Real.de(this, arredondamento)
 
 /**
- * Constrói quantia em [Real] a partir do total inteiro de centavos (ex.: `1050L.centavosReais()` = `BRL 10.50`).
+ * Constrói quantia em [Real] a partir de unidades inteiras, aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun Long.centavosReais(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Real =
-    Real.deCentavos(this, arredondamento)
+public fun Long.reaisInteiros(): Real = Real.deInteiro(this)
 
 /**
- * Interpreta este texto decimal canônico como quantia em [Dolar], aplicando e retendo [arredondamento].
+ * Constrói quantia em [Real] a partir de unidades inteiras, retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun String.dolares(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Dolar =
-    Dolar.de(this, arredondamento)
+public fun Long.reaisInteiros(arredondamento: MetodoArredondamento): Real = Real.deInteiro(this, arredondamento)
 
 /**
- * Converte este [BigDecimal] em quantia de [Dolar], aplicando e retendo [arredondamento].
+ * Constrói quantia em [Real] a partir de unidades inteiras, aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun BigDecimal.dolares(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Dolar =
-    Dolar.de(this, arredondamento)
+public fun Int.reaisInteiros(): Real = Real.deInteiro(this.toLong())
 
 /**
- * Constrói quantia em [Dolar] a partir de unidades inteiras de Dólar.
+ * Constrói quantia em [Real] a partir de unidades inteiras, retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun Long.dolaresInteiros(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Dolar =
-    Dolar.deInteiro(this, arredondamento)
+public fun Int.reaisInteiros(arredondamento: MetodoArredondamento): Real = Real.deInteiro(this.toLong(), arredondamento)
 
 /**
- * Constrói quantia em [Dolar] a partir de unidades inteiras de Dólar.
+ * Constrói quantia em [Real] a partir do total inteiro de centavos, aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun Int.dolaresInteiros(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Dolar =
-    Dolar.deInteiro(this.toLong(), arredondamento)
+public fun Long.centavosReais(): Real = Real.deCentavos(this)
 
 /**
- * Constrói quantia em [Dolar] a partir do total inteiro de cents.
+ * Constrói quantia em [Real] a partir do total inteiro de centavos, retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun Long.centavosDolares(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Dolar =
-    Dolar.deCentavos(this, arredondamento)
+public fun Long.centavosReais(arredondamento: MetodoArredondamento): Real = Real.deCentavos(this, arredondamento)
 
 /**
- * Interpreta este texto decimal canônico como quantia em [Euro], aplicando e retendo [arredondamento].
+ * Interpreta este texto decimal canônico como quantia em [Dolar], aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun String.euros(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Euro =
-    Euro.de(this, arredondamento)
+public fun String.dolares(): Dolar = Dolar.de(this)
 
 /**
- * Converte este [BigDecimal] em quantia de [Euro], aplicando e retendo [arredondamento].
+ * Interpreta este texto decimal canônico como quantia em [Dolar], aplicando e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun BigDecimal.euros(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Euro =
-    Euro.de(this, arredondamento)
+public fun String.dolares(arredondamento: MetodoArredondamento): Dolar = Dolar.de(this, arredondamento)
 
 /**
- * Constrói quantia em [Euro] a partir de unidades inteiras de Euro.
+ * Converte este [BigDecimal] em quantia de [Dolar], aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun Long.eurosInteiros(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Euro =
-    Euro.deInteiro(this, arredondamento)
+public fun BigDecimal.dolares(): Dolar = Dolar.de(this)
 
 /**
- * Constrói quantia em [Euro] a partir de unidades inteiras de Euro.
+ * Converte este [BigDecimal] em quantia de [Dolar], aplicando e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun Int.eurosInteiros(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Euro =
-    Euro.deInteiro(this.toLong(), arredondamento)
+public fun BigDecimal.dolares(arredondamento: MetodoArredondamento): Dolar = Dolar.de(this, arredondamento)
 
 /**
- * Constrói quantia em [Euro] a partir do total inteiro de centavos de Euro.
+ * Constrói quantia em [Dolar] a partir de unidades inteiras, aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun Long.centavosEuros(arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891): Euro =
-    Euro.deCentavos(this, arredondamento)
+public fun Long.dolaresInteiros(): Dolar = Dolar.deInteiro(this)
 
 /**
- * Interpreta este texto decimal na [moeda] informada, devolvendo o subtipo canônico de [Dinheiro].
+ * Constrói quantia em [Dolar] a partir de unidades inteiras, retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun String.emMoeda(
-    moeda: Moeda,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Dinheiro = Dinheiro.de(this, moeda, arredondamento)
+public fun Long.dolaresInteiros(arredondamento: MetodoArredondamento): Dolar = Dolar.deInteiro(this, arredondamento)
 
 /**
- * Converte este [BigDecimal] na [moeda] informada, devolvendo o subtipo canônico de [Dinheiro].
+ * Constrói quantia em [Dolar] a partir de unidades inteiras, aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
  */
-public fun BigDecimal.emMoeda(
-    moeda: Moeda,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Dinheiro = Dinheiro.de(this, moeda, arredondamento)
+public fun Int.dolaresInteiros(): Dolar = Dolar.deInteiro(this.toLong())
+
+/**
+ * Constrói quantia em [Dolar] a partir de unidades inteiras, retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Int.dolaresInteiros(arredondamento: MetodoArredondamento): Dolar = Dolar.deInteiro(this.toLong(), arredondamento)
+
+/**
+ * Constrói quantia em [Dolar] a partir do total inteiro de centavos, aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Long.centavosDolares(): Dolar = Dolar.deCentavos(this)
+
+/**
+ * Constrói quantia em [Dolar] a partir do total inteiro de centavos, retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Long.centavosDolares(arredondamento: MetodoArredondamento): Dolar = Dolar.deCentavos(this, arredondamento)
+
+/**
+ * Interpreta este texto decimal canônico como quantia em [Euro], aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun String.euros(): Euro = Euro.de(this)
+
+/**
+ * Interpreta este texto decimal canônico como quantia em [Euro], aplicando e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun String.euros(arredondamento: MetodoArredondamento): Euro = Euro.de(this, arredondamento)
+
+/**
+ * Converte este [BigDecimal] em quantia de [Euro], aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun BigDecimal.euros(): Euro = Euro.de(this)
+
+/**
+ * Converte este [BigDecimal] em quantia de [Euro], aplicando e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun BigDecimal.euros(arredondamento: MetodoArredondamento): Euro = Euro.de(this, arredondamento)
+
+/**
+ * Constrói quantia em [Euro] a partir de unidades inteiras, aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Long.eurosInteiros(): Euro = Euro.deInteiro(this)
+
+/**
+ * Constrói quantia em [Euro] a partir de unidades inteiras, retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Long.eurosInteiros(arredondamento: MetodoArredondamento): Euro = Euro.deInteiro(this, arredondamento)
+
+/**
+ * Constrói quantia em [Euro] a partir de unidades inteiras, aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Int.eurosInteiros(): Euro = Euro.deInteiro(this.toLong())
+
+/**
+ * Constrói quantia em [Euro] a partir de unidades inteiras, retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Int.eurosInteiros(arredondamento: MetodoArredondamento): Euro = Euro.deInteiro(this.toLong(), arredondamento)
+
+/**
+ * Constrói quantia em [Euro] a partir do total inteiro de centavos, aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Long.centavosEuros(): Euro = Euro.deCentavos(this)
+
+/**
+ * Constrói quantia em [Euro] a partir do total inteiro de centavos, retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Long.centavosEuros(arredondamento: MetodoArredondamento): Euro = Euro.deCentavos(this, arredondamento)
+
+/**
+ * Interpreta este valor na [moeda] informada, devolvendo o subtipo canônico de [Dinheiro] e aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun String.emMoeda(moeda: Moeda): Dinheiro = Dinheiro.de(this, moeda)
+
+/**
+ * Interpreta este valor na [moeda] informada, devolvendo o subtipo canônico de [Dinheiro] e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun String.emMoeda(moeda: Moeda, arredondamento: MetodoArredondamento): Dinheiro = Dinheiro.de(this, moeda, arredondamento)
+
+/**
+ * Interpreta este valor na [moeda] informada, devolvendo o subtipo canônico de [Dinheiro] e aplicando [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun BigDecimal.emMoeda(moeda: Moeda): Dinheiro = Dinheiro.de(this, moeda)
+
+/**
+ * Interpreta este valor na [moeda] informada, devolvendo o subtipo canônico de [Dinheiro] e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun BigDecimal.emMoeda(moeda: Moeda, arredondamento: MetodoArredondamento): Dinheiro = Dinheiro.de(this, moeda, arredondamento)
 
 /** Soma dois valores em [Real] preservando a política de arredondamento do receptor. */
 public operator fun Real.plus(outro: Real): Real = this.somar(outro)
@@ -321,56 +385,124 @@ public operator fun Percentual.minus(outro: Percentual): Percentual = this.subtr
 /** Inverte o sinal deste [Percentual]. */
 public operator fun Percentual.unaryMinus(): Percentual = this.negar()
 
-/** Aplica [percentual] sobre este valor monetário preservando o subtipo [T] e retendo [arredondamento]. */
-public fun <T : Dinheiro> T.aplicar(
-    percentual: Percentual,
-    arredondamento: MetodoArredondamento = this.arredondamento
-): T = percentual.aplicarSobre(this, arredondamento)
+/**
+ * Aplica [percentual] sobre este valor monetário, preservando o subtipo [T] e a política de arredondamento do receptor. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun <T : Dinheiro> T.aplicar(percentual: Percentual): T = percentual.aplicarSobre(this)
 
-/** Acrescenta [percentual] a este valor monetário (`this + aplicar(percentual)`), preservando o subtipo [T]. */
-public fun <T : Dinheiro> T.acrescentar(
-    percentual: Percentual,
-    arredondamento: MetodoArredondamento = this.arredondamento
-): T = percentual.acrescentarEm(this, arredondamento)
+/**
+ * Aplica [percentual] sobre este valor monetário, preservando o subtipo [T] e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun <T : Dinheiro> T.aplicar(percentual: Percentual, arredondamento: MetodoArredondamento): T = percentual.aplicarSobre(this, arredondamento)
 
-/** Desconta [percentual] deste valor monetário (`this - aplicar(percentual)`), preservando o subtipo [T]. */
-public fun <T : Dinheiro> T.descontar(
-    percentual: Percentual,
-    arredondamento: MetodoArredondamento = this.arredondamento
-): T = percentual.descontarDe(this, arredondamento)
+/**
+ * Acrescenta [percentual] a este valor monetário (`this + aplicar(percentual)`), preservando o subtipo [T] e a política de arredondamento do receptor. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun <T : Dinheiro> T.acrescentar(percentual: Percentual): T = percentual.acrescentarEm(this)
 
-/** Calcula a base "por dentro" (*gross-up*: `this / (1 - fator)`) para [percentual] em `[0%, 100%)`. */
-public fun <T : Dinheiro> T.basePorDentro(
-    percentual: Percentual,
-    arredondamento: MetodoArredondamento = this.arredondamento
-): T = percentual.calcularBasePorDentro(this, arredondamento)
+/**
+ * Acrescenta [percentual] a este valor monetário (`this + aplicar(percentual)`), preservando o subtipo [T] e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun <T : Dinheiro> T.acrescentar(percentual: Percentual, arredondamento: MetodoArredondamento): T = percentual.acrescentarEm(this, arredondamento)
 
-/** Avalia [bloco] no [MathContext] informado e entrega [Real] arredondado com [arredondamento]. */
+/**
+ * Desconta [percentual] deste valor monetário (`this - aplicar(percentual)`), preservando o subtipo [T] e a política de arredondamento do receptor. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun <T : Dinheiro> T.descontar(percentual: Percentual): T = percentual.descontarDe(this)
+
+/**
+ * Desconta [percentual] deste valor monetário (`this - aplicar(percentual)`), preservando o subtipo [T] e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun <T : Dinheiro> T.descontar(percentual: Percentual, arredondamento: MetodoArredondamento): T = percentual.descontarDe(this, arredondamento)
+
+/**
+ * Calcula a base "por dentro" (*gross-up*: `this / (1 - fator)`) para [percentual] em `[0%, 100%)`, preservando o subtipo [T] e a política de arredondamento do receptor. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun <T : Dinheiro> T.basePorDentro(percentual: Percentual): T = percentual.calcularBasePorDentro(this)
+
+/**
+ * Calcula a base "por dentro" (*gross-up*: `this / (1 - fator)`) para [percentual] em `[0%, 100%)`, preservando o subtipo [T] e retendo [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun <T : Dinheiro> T.basePorDentro(percentual: Percentual, arredondamento: MetodoArredondamento): T = percentual.calcularBasePorDentro(this, arredondamento)
+
+/**
+ * Avalia [bloco] no [MathContext] padrão ([MathContext.DECIMAL128]) e entrega [Real] arredondado com [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun calcularReais(bloco: (MathContext) -> BigDecimal): Real = CalculadoraFinanceira.PADRAO.calcularReais { mc -> bloco(mc) }
+
+/**
+ * Avalia [bloco] no [MathContext] padrão ([MathContext.DECIMAL128]) e entrega [Real] arredondado com [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun calcularReais(arredondamento: MetodoArredondamento, bloco: (MathContext) -> BigDecimal): Real = CalculadoraFinanceira.de(arredondamento).calcularReais { mc -> bloco(mc) }
+
+/**
+ * Avalia [bloco] no [MathContext] informado e entrega [Real] arredondado com [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
 public fun calcularReais(
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891,
-    precisao: MathContext = MathContext.DECIMAL128,
+    arredondamento: MetodoArredondamento,
+    precisao: MathContext,
     bloco: (MathContext) -> BigDecimal
 ): Real = CalculadoraFinanceira.de(arredondamento, precisao).calcularReais { mc -> bloco(mc) }
 
-/** Avalia [bloco] no [MathContext] informado e entrega [Dolar] arredondado com [arredondamento]. */
+/**
+ * Avalia [bloco] no [MathContext] padrão ([MathContext.DECIMAL128]) e entrega [Dolar] arredondado com [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun calcularDolares(bloco: (MathContext) -> BigDecimal): Dolar = CalculadoraFinanceira.PADRAO.calcularDolares { mc -> bloco(mc) }
+
+/**
+ * Avalia [bloco] no [MathContext] padrão ([MathContext.DECIMAL128]) e entrega [Dolar] arredondado com [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun calcularDolares(arredondamento: MetodoArredondamento, bloco: (MathContext) -> BigDecimal): Dolar = CalculadoraFinanceira.de(arredondamento).calcularDolares { mc -> bloco(mc) }
+
+/**
+ * Avalia [bloco] no [MathContext] informado e entrega [Dolar] arredondado com [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
 public fun calcularDolares(
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891,
-    precisao: MathContext = MathContext.DECIMAL128,
+    arredondamento: MetodoArredondamento,
+    precisao: MathContext,
     bloco: (MathContext) -> BigDecimal
 ): Dolar = CalculadoraFinanceira.de(arredondamento, precisao).calcularDolares { mc -> bloco(mc) }
 
-/** Avalia [bloco] no [MathContext] informado e entrega [Euro] arredondado com [arredondamento]. */
+/**
+ * Avalia [bloco] no [MathContext] padrão ([MathContext.DECIMAL128]) e entrega [Euro] arredondado com [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun calcularEuros(bloco: (MathContext) -> BigDecimal): Euro = CalculadoraFinanceira.PADRAO.calcularEuros { mc -> bloco(mc) }
+
+/**
+ * Avalia [bloco] no [MathContext] padrão ([MathContext.DECIMAL128]) e entrega [Euro] arredondado com [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun calcularEuros(arredondamento: MetodoArredondamento, bloco: (MathContext) -> BigDecimal): Euro = CalculadoraFinanceira.de(arredondamento).calcularEuros { mc -> bloco(mc) }
+
+/**
+ * Avalia [bloco] no [MathContext] informado e entrega [Euro] arredondado com [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
 public fun calcularEuros(
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891,
-    precisao: MathContext = MathContext.DECIMAL128,
+    arredondamento: MetodoArredondamento,
+    precisao: MathContext,
     bloco: (MathContext) -> BigDecimal
 ): Euro = CalculadoraFinanceira.de(arredondamento, precisao).calcularEuros { mc -> bloco(mc) }
 
-/** Avalia [bloco] no [MathContext] informado e entrega o subtipo canônico de [Dinheiro] para [moeda]. */
+/**
+ * Avalia [bloco] no [MathContext] padrão ([MathContext.DECIMAL128]) e entrega o subtipo canônico de [Dinheiro] para [moeda], arredondado com [MetodoArredondamento.ABNT_NBR_5891]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun calcularEmMoeda(moeda: Moeda, bloco: (MathContext) -> BigDecimal): Dinheiro = CalculadoraFinanceira.PADRAO.calcularMoeda(moeda) { mc -> bloco(mc) }
+
+/**
+ * Avalia [bloco] no [MathContext] padrão ([MathContext.DECIMAL128]) e entrega o subtipo canônico de [Dinheiro] para [moeda], arredondado com [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
 public fun calcularEmMoeda(
     moeda: Moeda,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891,
-    precisao: MathContext = MathContext.DECIMAL128,
+    arredondamento: MetodoArredondamento,
+    bloco: (MathContext) -> BigDecimal
+): Dinheiro = CalculadoraFinanceira.de(arredondamento).calcularMoeda(moeda) { mc -> bloco(mc) }
+
+/**
+ * Avalia [bloco] no [MathContext] informado e entrega o subtipo canônico de [Dinheiro] para [moeda], arredondado com [arredondamento]. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun calcularEmMoeda(
+    moeda: Moeda,
+    arredondamento: MetodoArredondamento,
+    precisao: MathContext,
     bloco: (MathContext) -> BigDecimal
 ): Dinheiro = CalculadoraFinanceira.de(arredondamento, precisao).calcularMoeda(moeda) { mc -> bloco(mc) }
 
@@ -438,9 +570,15 @@ public fun tabelaProgressivaEmMoeda(
 ): TabelaProgressiva<Dinheiro> =
     EscopoTabelaProgressiva(TabelaProgressiva.paraMoeda(moeda)).apply(bloco).construir()
 
-/** Formata este [Dinheiro] com a estratégia [apresentacao] informada (padrão [FormatadorMonetario.PT_BR]). */
-public fun Dinheiro.formatar(apresentacao: ApresentacaoMonetaria = FormatadorMonetario.PT_BR): String =
-    apresentacao.formatar(this)
+/**
+ * Formata este [Dinheiro] no perfil [FormatadorMonetario.PT_BR] (`"R$ 1.234,56"`). Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Dinheiro.formatar(): String = FormatadorMonetario.PT_BR.formatar(this)
+
+/**
+ * Formata este [Dinheiro] com a estratégia [apresentacao] informada. Um `null` vindo de Java falha com `NullPointerException` (verificação do parâmetro ou do núcleo).
+ */
+public fun Dinheiro.formatar(apresentacao: ApresentacaoMonetaria): String = apresentacao.formatar(this)
 
 /** Formata este [Dinheiro] no perfil comercial brasileiro [FormatadorMonetario.PT_BR] (`"R$ 1.234,56"`). */
 public fun Dinheiro.formatarPtBr(): String = FormatadorMonetario.PT_BR.formatar(this)
@@ -469,102 +607,195 @@ public fun Dinheiro.formatarPosicional(largura: Int): String =
     FormatadorPosicionalMonetario.deLargura(largura).formatar(this)
 
 /**
- * Escreve este [Dinheiro] por extenso em português usando [apresentacao] (padrão [ExtensoMonetario.PADRAO]).
+ * Escreve este [Dinheiro] por extenso em português com [ExtensoMonetario.PADRAO].
+ *
+ * @throws IllegalArgumentException se o valor for negativo, se não houver vocabulário registrado para `(codigo, casasDecimais)` ou se a parte inteira exceder 999 quadrilhões
+ *
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun Dinheiro.porExtenso(): String = ExtensoMonetario.PADRAO.formatar(this)
+
+/**
+ * Escreve este [Dinheiro] por extenso em português usando [apresentacao].
  *
  * @throws IllegalArgumentException se a estratégia rejeitar negativos (como [ExtensoMonetario.PADRAO]), se não houver vocabulário registrado para `(codigo, casasDecimais)` ou se a parte inteira exceder 999 quadrilhões
+ *
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun Dinheiro.porExtenso(apresentacao: ApresentacaoMonetaria = ExtensoMonetario.PADRAO): String =
-    apresentacao.formatar(this)
+public fun Dinheiro.porExtenso(apresentacao: ApresentacaoMonetaria): String = apresentacao.formatar(this)
+
+/**
+ * Interpreta estritamente esta string como [Real] com [FormatadorMonetario.PT_BR] e [MetodoArredondamento.ABNT_NBR_5891].
+ *
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerReais(): Real = FormatadorMonetario.PT_BR.lerReais(this)
+
+/**
+ * Interpreta estritamente esta string como [Real] usando [leitor] e [MetodoArredondamento.ABNT_NBR_5891].
+ *
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerReais(leitor: LeitorMonetario): Real = leitor.lerReais(this)
 
 /**
  * Interpreta estritamente esta string como [Real] usando [leitor] e retendo [arredondamento].
  *
- * @throws IllegalArgumentException se a string não obedecer exatamente ao formato esperado por [leitor]
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerReais(
-    leitor: LeitorMonetario = FormatadorMonetario.PT_BR,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Real = leitor.lerReais(this, arredondamento)
+public fun String.lerReais(leitor: LeitorMonetario, arredondamento: MetodoArredondamento): Real = leitor.lerReais(this, arredondamento)
+
+/**
+ * Interpreta estritamente esta string como [Dolar] com [FormatadorMonetario.PT_BR] e [MetodoArredondamento.ABNT_NBR_5891].
+ *
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerDolares(): Dolar = FormatadorMonetario.PT_BR.lerDolares(this)
+
+/**
+ * Interpreta estritamente esta string como [Dolar] usando [leitor] e [MetodoArredondamento.ABNT_NBR_5891].
+ *
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerDolares(leitor: LeitorMonetario): Dolar = leitor.lerDolares(this)
 
 /**
  * Interpreta estritamente esta string como [Dolar] usando [leitor] e retendo [arredondamento].
  *
- * @throws IllegalArgumentException se a string não obedecer exatamente ao formato esperado por [leitor]
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerDolares(
-    leitor: LeitorMonetario = FormatadorMonetario.PT_BR,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Dolar = leitor.lerDolares(this, arredondamento)
+public fun String.lerDolares(leitor: LeitorMonetario, arredondamento: MetodoArredondamento): Dolar = leitor.lerDolares(this, arredondamento)
+
+/**
+ * Interpreta estritamente esta string como [Euro] com [FormatadorMonetario.PT_BR] e [MetodoArredondamento.ABNT_NBR_5891].
+ *
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerEuros(): Euro = FormatadorMonetario.PT_BR.lerEuros(this)
+
+/**
+ * Interpreta estritamente esta string como [Euro] usando [leitor] e [MetodoArredondamento.ABNT_NBR_5891].
+ *
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerEuros(leitor: LeitorMonetario): Euro = leitor.lerEuros(this)
 
 /**
  * Interpreta estritamente esta string como [Euro] usando [leitor] e retendo [arredondamento].
  *
- * @throws IllegalArgumentException se a string não obedecer exatamente ao formato esperado por [leitor]
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerEuros(
-    leitor: LeitorMonetario = FormatadorMonetario.PT_BR,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Euro = leitor.lerEuros(this, arredondamento)
+public fun String.lerEuros(leitor: LeitorMonetario, arredondamento: MetodoArredondamento): Euro = leitor.lerEuros(this, arredondamento)
+
+/**
+ * Interpreta estritamente esta string em [moeda] com [FormatadorMonetario.PT_BR] e [MetodoArredondamento.ABNT_NBR_5891].
+ *
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerMoeda(moeda: Moeda): Dinheiro = FormatadorMonetario.PT_BR.lerMoeda(this, moeda)
+
+/**
+ * Interpreta estritamente esta string em [moeda] usando [leitor] e [MetodoArredondamento.ABNT_NBR_5891].
+ *
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerMoeda(moeda: Moeda, leitor: LeitorMonetario): Dinheiro = leitor.lerMoeda(this, moeda)
 
 /**
  * Interpreta estritamente esta string em [moeda] usando [leitor] e retendo [arredondamento].
  *
- * @throws IllegalArgumentException se a string ou [moeda] forem inválidas
+ * @throws IllegalArgumentException se o texto não obedecer exatamente ao formato esperado
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerMoeda(
-    moeda: Moeda,
-    leitor: LeitorMonetario = FormatadorMonetario.PT_BR,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Dinheiro = leitor.lerMoeda(this, moeda, arredondamento)
+public fun String.lerMoeda(moeda: Moeda, leitor: LeitorMonetario, arredondamento: MetodoArredondamento): Dinheiro = leitor.lerMoeda(this, moeda, arredondamento)
 
 /**
- * Interpreta estritamente esta string no perfil fiscal [FormatadorMonetario.SPED] como [Real].
+ * Interpreta estritamente esta string no perfil fiscal [FormatadorMonetario.SPED] como [Real], com [MetodoArredondamento.ABNT_NBR_5891].
  *
  * @throws IllegalArgumentException se a string violar o formato SPED (`1234,56`) ou trouxer sinal (`-` ou `+`)
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerReaisSped(
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Real = FormatadorMonetario.SPED.lerReais(this, arredondamento)
+public fun String.lerReaisSped(): Real = FormatadorMonetario.SPED.lerReais(this)
 
 /**
- * Interpreta estritamente este campo posicional de [largura] exata (`1..64`, CNAB) como [Real] (2 casas).
- * A largura e a escala são responsabilidade do chamador: o campo não carrega ponto decimal.
+ * Interpreta estritamente esta string no perfil fiscal [FormatadorMonetario.SPED] como [Real], retendo [arredondamento].
+ *
+ * @throws IllegalArgumentException se a string violar o formato SPED (`1234,56`) ou trouxer sinal (`-` ou `+`)
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerReaisSped(arredondamento: MetodoArredondamento): Real = FormatadorMonetario.SPED.lerReais(this, arredondamento)
+
+/**
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) como [Real] (2 casas), com [MetodoArredondamento.ABNT_NBR_5891]. A largura e a escala são responsabilidade do chamador.
  *
  * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerReaisPosicional(
-    largura: Int,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Real = FormatadorPosicionalMonetario.deLargura(largura).lerReais(this, arredondamento)
+public fun String.lerReaisPosicional(largura: Int): Real = FormatadorPosicionalMonetario.deLargura(largura).lerReais(this)
 
 /**
- * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) como [Dolar].
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) como [Real] (2 casas), retendo [arredondamento]. A largura e a escala são responsabilidade do chamador.
  *
  * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerDolaresPosicional(
-    largura: Int,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Dolar = FormatadorPosicionalMonetario.deLargura(largura).lerDolares(this, arredondamento)
+public fun String.lerReaisPosicional(largura: Int, arredondamento: MetodoArredondamento): Real = FormatadorPosicionalMonetario.deLargura(largura).lerReais(this, arredondamento)
 
 /**
- * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) como [Euro].
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) como [Dolar] (2 casas), com [MetodoArredondamento.ABNT_NBR_5891]. A largura e a escala são responsabilidade do chamador.
  *
  * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerEurosPosicional(
-    largura: Int,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Euro = FormatadorPosicionalMonetario.deLargura(largura).lerEuros(this, arredondamento)
+public fun String.lerDolaresPosicional(largura: Int): Dolar = FormatadorPosicionalMonetario.deLargura(largura).lerDolares(this)
 
 /**
- * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) na [moeda] informada.
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) como [Dolar] (2 casas), retendo [arredondamento]. A largura e a escala são responsabilidade do chamador.
  *
- * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, [moeda] for inválida, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
  */
-public fun String.lerMoedaPosicional(
-    largura: Int,
-    moeda: Moeda,
-    arredondamento: MetodoArredondamento = MetodoArredondamento.ABNT_NBR_5891
-): Dinheiro = FormatadorPosicionalMonetario.deLargura(largura).lerMoeda(this, moeda, arredondamento)
+public fun String.lerDolaresPosicional(largura: Int, arredondamento: MetodoArredondamento): Dolar = FormatadorPosicionalMonetario.deLargura(largura).lerDolares(this, arredondamento)
 
+/**
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) como [Euro] (2 casas), com [MetodoArredondamento.ABNT_NBR_5891]. A largura e a escala são responsabilidade do chamador.
+ *
+ * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerEurosPosicional(largura: Int): Euro = FormatadorPosicionalMonetario.deLargura(largura).lerEuros(this)
+
+/**
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) como [Euro] (2 casas), retendo [arredondamento]. A largura e a escala são responsabilidade do chamador.
+ *
+ * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerEurosPosicional(largura: Int, arredondamento: MetodoArredondamento): Euro = FormatadorPosicionalMonetario.deLargura(largura).lerEuros(this, arredondamento)
+
+/**
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) na [moeda] informada, com [MetodoArredondamento.ABNT_NBR_5891].
+ *
+ * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerMoedaPosicional(largura: Int, moeda: Moeda): Dinheiro = FormatadorPosicionalMonetario.deLargura(largura).lerMoeda(this, moeda)
+
+/**
+ * Interpreta estritamente este campo posicional de [largura] exata (`1..64`) na [moeda] informada, retendo [arredondamento].
+ *
+ * @throws IllegalArgumentException se [largura] estiver fora de `1..64`, `length != largura`, houver caracteres não ASCII `0..9` ou mais de 38 dígitos significativos
+ * @throws NullPointerException se um `null` vindo de Java chegar ao núcleo
+ */
+public fun String.lerMoedaPosicional(largura: Int, moeda: Moeda, arredondamento: MetodoArredondamento): Dinheiro = FormatadorPosicionalMonetario.deLargura(largura).lerMoeda(this, moeda, arredondamento)

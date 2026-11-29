@@ -74,8 +74,8 @@ description: "Task list for Spec 015 — Conformidade de contratos antes da v0.3
 - [X] T038 [US3] `TCORE/financas/FormatadorMonetarioTest.java` (red, inclui as asserções `toString` de `:147-148` que citam `semSinal`): `Builder` com `REJEITADO` igual a `SPED`, rejeição de negativo e de sinal **na parte numérica** da leitura, ida e volta com símbolos literais `X-` e `(X)`, combinações com símbolo e agrupamento.
 - [X] T039 [US3] `CORE/financas/FormatoNegativoMonetario.java` e `FormatadorMonetario.java`: `REJEITADO`, remover `semSinal`, atualizar `SPED`, `build()`, `equals`, `hashCode`, `toString`, Javadoc (T005 e T038 verdes); commit atômico com T038.
 - [X] T040 [US3] Extrair `CORE/financas/AnalisadorMonetario.java` (gramática de leitura, `data-model.md` M8) com T005 verde a cada passo; `FormatadorMonetario` com complexidade por método `<= 10` e menos de `330` linhas.
-- [ ] T041 [US3] `TKT/FinancasSobrecargasTest.kt` (red) e `KT/Financas.kt`: sobrecargas no lugar de argumentos padrão (`contracts/api.md` §9), chamadas Java às sobrecargas, argumentos nomeados migrados; KDoc em cada sobrecarga e nota de que `null` vindo de Java gera o `NullPointerException` do núcleo; T013 verde (resultados idênticos).
-- [ ] T042 [US3] Green, Dokka sem avisos, commit.
+- [X] T041 [US3] `TKT/FinancasSobrecargasTest.kt` (red) e `KT/Financas.kt`: sobrecargas no lugar de argumentos padrão (`contracts/api.md` §9), chamadas Java às sobrecargas, argumentos nomeados migrados; KDoc em cada sobrecarga e nota de que `null` vindo de Java gera o `NullPointerException` do núcleo; T013 verde (resultados idênticos).
+- [X] T042 [US3] Green, Dokka sem avisos, commit.
 
 ## Phase 6: US4 — Extensibilidade e limites (P1)
 
