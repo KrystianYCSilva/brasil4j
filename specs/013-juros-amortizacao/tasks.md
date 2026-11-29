@@ -39,35 +39,35 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 ## Phase 1: Setup
 
-- [ ] T005 Aguardar a integração das Specs 012 e 015 em `develop`, alinhar os artefatos aos nomes da API pós-015 (`Moeda`, `Dinheiro`, mensagens de `CalculadoraFinanceira`, `RegraDominio`/`LimitesMonetarios` existentes, `F-25`/`F-26`), rebasear `feature/013-juros-amortizacao` e registrar o commit base (`ab25b44`) e a **última tag de release** (`v0.2.0`, base do japicmp) (`VII.1`, `IV.4`)
-- [ ] T006 Baseline: `./mvnw -B clean verify` em JDK 8 e 21 e PIT (`-Pmutation`) antes de qualquer código; anotar a pontuação base (`TQ-2`, `TQ-10`)
-- [ ] T007 Repetir o gate pré-código após o rebase: Design Decisions contra `.context/standards/review-checklist.md`, conflitos com a 012 (numeração `F-25`/`F-26`, documentos) e a análise `analysis.md` §2. **Só então** os vetores ficam congelados (`I.1`, `VI`)
-- [ ] T008 Congelar os vetores de `research.md` (D3–D9, D17) em `brasil4j-core/src/test/java/io/github/brasil4j/financas/VetoresJuros.java`, como constantes nomeadas e rastreáveis a `F-25`/`F-26` (`TQ-5`). Depende de T007
+- [X] T005 Aguardar a integração das Specs 012 e 015 em `develop`, alinhar os artefatos aos nomes da API pós-015 (`Moeda`, `Dinheiro`, mensagens de `CalculadoraFinanceira`, `RegraDominio`/`LimitesMonetarios` existentes, `F-25`/`F-26`), rebasear `feature/013-juros-amortizacao` e registrar o commit base (`ab25b44`) e a **última tag de release** (`v0.2.0`, base do japicmp) (`VII.1`, `IV.4`)
+- [X] T006 Baseline: `./mvnw -B clean verify` em JDK 8 e 21 e PIT (`-Pmutation`) antes de qualquer código; anotar a pontuação base (`TQ-2`, `TQ-10`)
+- [X] T007 Repetir o gate pré-código após o rebase: Design Decisions contra `.context/standards/review-checklist.md`, conflitos com a 012 (numeração `F-25`/`F-26`, documentos) e a análise `analysis.md` §2. **Só então** os vetores ficam congelados (`I.1`, `VI`)
+- [X] T008 Congelar os vetores de `research.md` (D3–D9, D17) em `brasil4j-core/src/test/java/io/github/brasil4j/financas/VetoresJuros.java`, como constantes nomeadas e rastreáveis a `F-25`/`F-26` (`TQ-5`). Depende de T007
 
 ## Phase 2: Foundational (bloqueia as user stories)
 
-- [ ] T009 **Reuso** (sem RED/GREEN próprio): `RegraDominio`, o contrato abstrato `RegraDominioContractTest` e `RegraDominioPadraoTest`/`RegraDominioConsumidorContractTest` já existem (Spec 015) e não são recriados nem alterados. As regras padrão da 013 estendem o contrato existente quando suas constantes nascem: `REGRA_PRAZO_PADRAO` (T024), `REGRA_FATOR_SIMPLES_PADRAO` (T028) e `PRIMEIRA_PARCELA_AMORTIZA` (T046).
-- [ ] T010 **Reuso**: aplicar as regras pelo auxiliar existente `AplicacaoRegra.exigir` (rejeição → `IllegalArgumentException` com a mensagem da regra; `Optional` nulo → `IllegalArgumentException` estática) e usar `LimitesMonetarios.PRECISAO_MAXIMA`/`ESCALA_MAXIMA_PERCENTUAL` no formato `Percentual`; nenhuma constante nova em `LimitesMonetarios`
-- [ ] T011 TDD RED `PrazoTest.java` e `ConvencaoDiasTest.java`:
+- [X] T009 **Reuso** (sem RED/GREEN próprio): `RegraDominio`, o contrato abstrato `RegraDominioContractTest` e `RegraDominioPadraoTest`/`RegraDominioConsumidorContractTest` já existem (Spec 015) e não são recriados nem alterados. As regras padrão da 013 estendem o contrato existente quando suas constantes nascem: `REGRA_PRAZO_PADRAO` (T024), `REGRA_FATOR_SIMPLES_PADRAO` (T028) e `PRIMEIRA_PARCELA_AMORTIZA` (T046).
+- [X] T010 **Reuso**: aplicar as regras pelo auxiliar existente `AplicacaoRegra.exigir` (rejeição → `IllegalArgumentException` com a mensagem da regra; `Optional` nulo → `IllegalArgumentException` estática) e usar `LimitesMonetarios.PRECISAO_MAXIMA`/`ESCALA_MAXIMA_PERCENTUAL` no formato `Percentual`; nenhuma constante nova em `LimitesMonetarios`
+- [X] T011 TDD RED `PrazoTest.java` e `ConvencaoDiasTest.java`:
   - teto estrutural `0..1000000`/`1..100000` (fronteiras e mensagem exata), MDC (`45/30 == 3/2`);
   - `ZERO`/`UM_PERIODO`, `isInteiro`, `compareTo`, `toString`;
   - `emDias` nas quatro bases, incluindo `366/365`; ausência de `emPeriodos`.
-- [ ] T012 GREEN `Prazo.java` e `ConvencaoDias.java` com Javadoc (`JA-15`)
-- [ ] T013 Caracterizar (`TQ-2`) a validação de `MathContext` de `CalculadoraFinanceira` na forma pós-015 (nulo → `NullPointerException`, `0`, `91`, `UNNECESSARY`, mensagens exatas); extrair `ValidacaoContexto.java` (pacote-privada) com a suíte verde
-- [ ] T014 TDD RED `PotenciaFracionariaTest` (a) potência dirigida: `FLOOR <= exato <= CEILING` e igualdade quando `w` cobre o valor exato (`1.01^12`), expoentes `0`, `1`, `36600`
-- [ ] T015 GREEN potência dirigida
-- [ ] T016 TDD RED `PotenciaFracionariaTest` (b) raiz:
+- [X] T012 GREEN `Prazo.java` e `ConvencaoDias.java` com Javadoc (`JA-15`)
+- [X] T013 Caracterizar (`TQ-2`) a validação de `MathContext` de `CalculadoraFinanceira` na forma pós-015 (nulo → `NullPointerException`, `0`, `91`, `UNNECESSARY`, mensagens exatas); extrair `ValidacaoContexto.java` (pacote-privada) com a suíte verde
+- [X] T014 TDD RED `PotenciaFracionariaTest` (a) potência dirigida: `FLOOR <= exato <= CEILING` e igualdade quando `w` cobre o valor exato (`1.01^12`), expoentes `0`, `1`, `36600`
+- [X] T015 GREEN potência dirigida
+- [X] T016 TDD RED `PotenciaFracionariaTest` (b) raiz:
   - candidato de Newton com semente `strictfp` e `n = ⌈log2(w/10)⌉ + 1`;
   - envoltória verificada para `q` em `2, 12, 252, 365, 1000` e sementes de `1E-40` a `1E+38`;
   - semente degradada força a falha de verificação e a dobra de `w` (ramo coberto).
-- [ ] T017 GREEN raiz verificada
-- [ ] T018 TDD RED `PotenciaFracionariaTest` (c) decisão:
+- [X] T017 GREEN raiz verificada
+- [X] T018 TDD RED `PotenciaFracionariaTest` (c) decisão:
   - vetores exatos e empates em sete modos: `56.25%`/`½` com precisão `1`; fator `125%`/`½`; `21%` e `-19%`; `1.01^12` com `P = 24/25`;
   - incremento minúsculo `10^-40`, `1/1000`;
   - comparação exata alcançando a igualdade (`c` no ponto crítico).
-- [ ] T019 GREEN decisão por monotonicidade e comparação exata
-- [ ] T020 TDD RED `PotenciaFracionariaTest` (d) guarda `10^±180` inclusiva: `900%^180` e `-90%^180` aceitos, `9900%^(181/2)` rejeitado, faixa `179 < |t| <= 181` decidida em decimal, `|t| > 181` rejeitado sem calcular
-- [ ] T021 GREEN guarda; refatorar `PotenciaFracionaria` (complexidade `<= 10`)
+- [X] T019 GREEN decisão por monotonicidade e comparação exata
+- [X] T020 TDD RED `PotenciaFracionariaTest` (d) guarda `10^±180` inclusiva: `900%^180` e `-90%^180` aceitos, `9900%^(181/2)` rejeitado, faixa `179 < |t| <= 181` decidida em decimal, `|t| > 181` rejeitado sem calcular
+- [X] T021 GREEN guarda; refatorar `PotenciaFracionaria` (complexidade `<= 10`)
 
 **Checkpoint**: blocos fundamentais verdes em JDK 8 e 21.
 
