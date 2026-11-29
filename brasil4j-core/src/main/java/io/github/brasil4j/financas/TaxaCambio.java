@@ -64,7 +64,7 @@ public final class TaxaCambio implements ConversaoMonetaria {
     public static TaxaCambio de(Moeda origem, Moeda destino, BigDecimal cotacao) {
         MoedaPadrao orig = ValidacaoMoeda.normalizarMoedaCanonica(origem);
         MoedaPadrao dest = ValidacaoMoeda.normalizarMoedaCanonica(destino);
-        if (orig.equals(dest)) {
+        if (ValidacaoMoeda.mesmaMoeda(orig, dest)) {
             throw new IllegalArgumentException("A moeda de origem e a moeda de destino devem ser distintas.");
         }
         BigDecimal norm = normalizarCotacaoPositiva(cotacao);
@@ -210,7 +210,7 @@ public final class TaxaCambio implements ConversaoMonetaria {
         Objects.requireNonNull(valor, "O valor a converter não pode ser nulo.");
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
         MoedaPadrao origemEsperada = (MoedaPadrao) getMoedaOrigem();
-        if (!valor.moeda.equals(origemEsperada)) {
+        if (!ValidacaoMoeda.mesmaMoeda(valor.moeda, origemEsperada)) {
             throw new IllegalArgumentException("A moeda do valor diverge da moeda de origem da taxa.");
         }
         MoedaPadrao destino = (MoedaPadrao) getMoedaDestino();
@@ -247,10 +247,10 @@ public final class TaxaCambio implements ConversaoMonetaria {
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
         MoedaPadrao origTaxa = (MoedaPadrao) taxa.getMoedaOrigem();
         MoedaPadrao destTaxa = (MoedaPadrao) taxa.getMoedaDestino();
-        if (valor.moeda.equals(origTaxa) && destinoEsperado.equals(destTaxa)) {
+        if (ValidacaoMoeda.mesmaMoeda(valor.moeda, origTaxa) && ValidacaoMoeda.mesmaMoeda(destinoEsperado, destTaxa)) {
             return taxa.converter(valor, arredondamento);
         }
-        if (valor.moeda.equals(destTaxa) && destinoEsperado.equals(origTaxa)) {
+        if (ValidacaoMoeda.mesmaMoeda(valor.moeda, destTaxa) && ValidacaoMoeda.mesmaMoeda(destinoEsperado, origTaxa)) {
             return taxa.inverter().converter(valor, arredondamento);
         }
         throw new IllegalArgumentException("A taxa de câmbio não corresponde ao par de moedas informado.");
@@ -270,14 +270,14 @@ public final class TaxaCambio implements ConversaoMonetaria {
         }
         TaxaCambio t = (TaxaCambio) outro;
         return invertida == t.invertida
-                && moedaBase.equals(t.moedaBase)
-                && moedaCotada.equals(t.moedaCotada)
+                && ValidacaoMoeda.mesmaMoeda(moedaBase, t.moedaBase)
+                && ValidacaoMoeda.mesmaMoeda(moedaCotada, t.moedaCotada)
                 && cotacaoBase.equals(t.cotacaoBase);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(moedaBase, moedaCotada, cotacaoBase, invertida);
+        return Objects.hash(ValidacaoMoeda.hashMoeda(moedaBase), ValidacaoMoeda.hashMoeda(moedaCotada), cotacaoBase, invertida);
     }
 
     /**

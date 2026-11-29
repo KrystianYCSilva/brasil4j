@@ -119,8 +119,10 @@ class MoedaArredondamentoTest {
     void equivalenciaDeMoedaSimetricaPorCodigoECasas() {
         Moeda brlCustomSimbolo = Moeda.de("BRL", 2, "Reais");
         assertTrue(Moeda.mesmaMoeda(Moeda.BRL, brlCustomSimbolo));
-        assertEquals(Moeda.BRL, brlCustomSimbolo);
-        assertEquals(Moeda.BRL.hashCode(), brlCustomSimbolo.hashCode());
+        // Igualdade da biblioteca inclui o símbolo (D-14); a equivalência contábil é Moeda.mesmaMoeda.
+        assertNotEquals(Moeda.BRL, brlCustomSimbolo);
+        assertEquals(Moeda.de("BRL", 2, "Reais"), brlCustomSimbolo);
+        assertEquals(Moeda.de("BRL", 2, "Reais").hashCode(), brlCustomSimbolo.hashCode());
 
         Moeda brlQuatroCasas = Moeda.de("BRL", 4, "R$");
         assertFalse(Moeda.mesmaMoeda(Moeda.BRL, brlQuatroCasas));

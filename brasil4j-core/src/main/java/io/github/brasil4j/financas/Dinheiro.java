@@ -582,7 +582,7 @@ public abstract class Dinheiro {
 
     final void exigirMesmaMoeda(Dinheiro outro) {
         Objects.requireNonNull(outro, "O operando monetário não pode ser nulo.");
-        if (!moeda.equals(outro.moeda)) {
+        if (!ValidacaoMoeda.mesmaMoeda(moeda, outro.moeda)) {
             throw new IllegalArgumentException("Operação inválida entre moedas distintas.");
         }
     }
@@ -600,13 +600,13 @@ public abstract class Dinheiro {
             return false;
         }
         Dinheiro d = (Dinheiro) outro;
-        return moeda.equals(d.moeda) && valor.equals(d.valor);
+        return ValidacaoMoeda.mesmaMoeda(moeda, d.moeda) && valor.equals(d.valor);
     }
 
     /** {@inheritDoc} */
     @Override
     public final int hashCode() {
-        return Objects.hash(moeda, valor);
+        return 31 * ValidacaoMoeda.hashMoeda(moeda) + valor.hashCode();
     }
 
     abstract Dinheiro criarMesmoSubtipo(BigDecimal valorEscalado, MetodoArredondamento novoArredondamento);

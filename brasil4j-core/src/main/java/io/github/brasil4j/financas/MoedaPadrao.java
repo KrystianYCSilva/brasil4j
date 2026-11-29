@@ -41,12 +41,12 @@ final class MoedaPadrao implements Moeda {
             return false;
         }
         MoedaPadrao outra = (MoedaPadrao) outro;
-        return casasDecimais == outra.casasDecimais && codigo.equals(outra.codigo);
+        return casasDecimais == outra.casasDecimais && codigo.equals(outra.codigo) && simbolo.equals(outra.simbolo);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(codigo, casasDecimais);
+        return Objects.hash(codigo, casasDecimais, simbolo);
     }
 
     @Override

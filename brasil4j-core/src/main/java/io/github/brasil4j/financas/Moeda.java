@@ -10,6 +10,13 @@ import java.util.Objects;
  * <p>Consumidores podem usar as constantes prontas ({@link #BRL}, {@link #USD}, {@link #EUR}),
  * códigos ISO 4217 via {@link #deIso(String, int)} ou implementar esta interface para unidades
  * customizadas. Valores monetários capturam um instantâneo imutável ao construir instâncias.
+ *
+ * <p><b>Igualdade:</b> é definida pela implementação. As implementações da biblioteca comparam
+ * {@code (código, casas, símbolo)} em {@code equals} e {@code hashCode}; {@code toString} é o código. Quem precisa
+ * de outra noção implementa a própria {@code Moeda}. A <b>compatibilidade aritmética</b> não usa
+ * {@code equals}: {@code Dinheiro}, {@code TaxaCambio} e {@code TabelaProgressiva} comparam
+ * {@code (código, casas)} (símbolo ignorado) via {@link #mesmaMoeda(Moeda, Moeda)}, inclusive em suas próprias
+ * igualdade e {@code hashCode}.
  */
 public interface Moeda {
     /** Real brasileiro ({@code BRL}, {@code 2} casas decimais, símbolo {@code R$}). */

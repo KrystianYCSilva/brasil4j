@@ -99,6 +99,16 @@ final class ValidacaoMoeda {
         return snap;
     }
 
+    /** Compatibilidade aritmética de instantâneos: mesmo {@code (código, casas)}, símbolo ignorado (D-18). */
+    static boolean mesmaMoeda(MoedaPadrao a, MoedaPadrao b) {
+        return a.getCasasDecimais() == b.getCasasDecimais() && a.getCodigo().equals(b.getCodigo());
+    }
+
+    /** {@code hashCode} coerente com {@link #mesmaMoeda(MoedaPadrao, MoedaPadrao)}. */
+    static int hashMoeda(MoedaPadrao moeda) {
+        return 31 * moeda.getCodigo().hashCode() + moeda.getCasasDecimais();
+    }
+
     static boolean mesmaMoeda(Moeda a, Moeda b) {
         if (a == null || b == null) {
             return false;

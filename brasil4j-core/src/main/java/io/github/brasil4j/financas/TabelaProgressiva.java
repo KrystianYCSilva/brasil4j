@@ -236,7 +236,7 @@ public final class TabelaProgressiva<T extends Dinheiro> {
 
     private void exigirBaseValida(T baseCalculo) {
         Objects.requireNonNull(baseCalculo, "A base de cálculo não pode ser nula.");
-        if (!moeda.equals(baseCalculo.moeda)) {
+        if (!ValidacaoMoeda.mesmaMoeda(moeda, baseCalculo.moeda)) {
             throw new IllegalArgumentException("A moeda da base diverge da moeda da tabela.");
         }
         if (baseCalculo.isNegativo()) {
@@ -253,12 +253,12 @@ public final class TabelaProgressiva<T extends Dinheiro> {
             return false;
         }
         TabelaProgressiva<?> outra = (TabelaProgressiva<?>) obj;
-        return Objects.equals(moeda, outra.moeda) && Objects.equals(faixas, outra.faixas);
+        return ValidacaoMoeda.mesmaMoeda(moeda, outra.moeda) && Objects.equals(faixas, outra.faixas);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(moeda, faixas);
+        return 31 * ValidacaoMoeda.hashMoeda(moeda) + faixas.hashCode();
     }
 
     @Override
@@ -341,7 +341,7 @@ public final class TabelaProgressiva<T extends Dinheiro> {
             exigirAberto();
             AritmeticaMonetaria.exigirQuantidadeDeItens(acumulador.size() + 1, regraFaixas);
             Objects.requireNonNull(limiteSuperior, "O limite superior da faixa não pode ser nulo.");
-            if (!moeda.equals(limiteSuperior.moeda)) {
+            if (!ValidacaoMoeda.mesmaMoeda(moeda, limiteSuperior.moeda)) {
                 throw new IllegalArgumentException("A moeda do limite diverge da moeda da tabela.");
             }
             if (limiteSuperior.valor.compareTo(ultimoLimite.valor) <= 0) {
