@@ -16,24 +16,24 @@ description: "Task list for Spec 015 — Conformidade de contratos antes da v0.3
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirmar `feature/015-conformidade-pre-release` a partir de `develop` em `6dd2aef` e registrar a base (`VII.1`).
-- [ ] T002 Baseline `./mvnw -B clean verify` em JDK 8 e JDK 21; registrar contagem de testes e JaCoCo por módulo.
-- [ ] T003 Baseline PIT (`-Pmutation`) por pacote; registrar `financas` em `research.md` R11 (`TQ-10`).
-- [ ] T004 Revisar o Design Decisions de `plan.md` contra `.context/standards/review-checklist.md`; corrigir o plano antes de qualquer código.
+- [X] T001 Confirmar `feature/015-conformidade-pre-release` a partir de `develop` em `6dd2aef` e registrar a base (`VII.1`).
+- [X] T002 Baseline `./mvnw -B clean verify` em JDK 8 e JDK 21; registrar contagem de testes e JaCoCo por módulo.
+- [X] T003 Baseline PIT (`-Pmutation`) por pacote; registrar `financas` em `research.md` R11 (`TQ-10`).
+- [X] T004 Revisar o Design Decisions de `plan.md` contra `.context/standards/review-checklist.md`; corrigir o plano antes de qualquer código.
 
 ## Phase 2: Caracterização (rede de segurança, antes de qualquer mudança; `TQ-2`)
 
-- [ ] T005 [P] `TCORE/financas/FormatadorMonetarioCaracterizacaoTest.java`: vetores congelados de `formatar` e `lerMoeda` em `PT_BR`, `CONTABIL_PT_BR`, `NUMERO_PT_BR`, `SPED`, `DECIMAL_PONTO` e `Builder`, incluindo exceções exatas e mensagens (base da extração `AnalisadorMonetario`).
-- [ ] T006 Reproduzir a divergência JDK 8/21: sonda temporária (fora do repositório) que imprime `Currency.getInstance("USD").getSymbol(Locale.ROOT)` e `Character.getType` de `U+20BF` e `U+20C0` nos dois JDKs; gravar o resultado em `research.md` R1 e remover o marcador "a reproduzir".
-- [ ] T007 Inventariar os símbolos usados nos testes existentes (`grep` em `TCORE/financas`, `TKT`, `EX`) e conferir cada um contra o repertório M2 de `data-model.md`; os vetores de espaço Unicode de `TCORE/financas/FormatadorMonetarioTest.java:100,240` (NBSP, `U+1680`, `U+2000..`, bordas) passam a ser criados com `RegraDominio.aceitarTudo()` para continuar testando a rejeição **no formatador**; registrar em `research.md` R9 qualquer outro símbolo que passe a ser rejeitado e decidir.
-- [ ] T008 [P] `TCORE/financas/ArredondamentoCaracterizacaoTest.java`: política padrão e customizada (vizinho `FLOOR`/`CEILING`) pelos cinco caminhos de `AritmeticaMonetaria.java:133,146,237,315,337` via API pública (`Dinheiro.de`, `multiplicar`, `Percentual.aplicarSobre`, `converter` direto e invertido, `dividir`, `apurar NO_TOTAL`), zero normalizado e divisão não terminante.
-- [ ] T009 [P] `TCORE/financas/ResiduoCaracterizacaoTest.java`: `ratear` com `PRIMEIRAS_PARCELAS`/`ULTIMAS_PARCELAS` (restos `0..n-1`, total negativo), `alocar` com empates e pesos de escalas distintas, reconciliação `NO_TOTAL` com empates.
-- [ ] T010 [P] `TCORE/financas/MoedaCompatibilidadeCaracterizacaoTest.java`: congelar **só o que se preserva**: compatibilidade aritmética entre `QuantiaMonetaria` de símbolos diferentes (soma, comparação, conversão), captura de instantâneo de implementação do consumidor e `mesmaMoeda`. A expectativa antiga de igualdade de `MoedaPadrao` (sem símbolo) **não** é congelada: a nova expectativa entra como RED em T054/T056.
-- [ ] T011 [P] `TCORE/financas/TaxaCambioConversaoCaracterizacaoTest.java`: conversão direta, invertida, `inverter()`, `converterParBidirecional`, arredondamento retido.
-- [ ] T012 [P] `TCORE/financas/ExtensoSubunidadeCaracterizacaoTest.java`: saídas de `ExtensoMonetario` com e sem subunidade, moedas de `0`/`2`/`3` casas.
-- [ ] T013 [P] `TKT/FinancasChamadasCaracterizacaoTest.kt`: toda chamada Kotlin que usa argumento padrão (cada função de `contracts/api.md` §9) com resultado congelado.
-- [ ] T014 `TCORE/trabalhista/ctps/CtpsProfileTest.java`: conferir cobertura de UF válida, inválida, minúscula, com espaço, vazia; acrescentar os casos ausentes.
-- [ ] T015 Rodar T005–T014 em JDK 8 e 21 (todos verdes contra o código atual) e fazer commit `test(015): caracteriza ...`.
+- [X] T005 [P] `TCORE/financas/FormatadorMonetarioCaracterizacaoTest.java`: vetores congelados de `formatar` e `lerMoeda` em `PT_BR`, `CONTABIL_PT_BR`, `NUMERO_PT_BR`, `SPED`, `DECIMAL_PONTO` e `Builder`, incluindo exceções exatas e mensagens (base da extração `AnalisadorMonetario`).
+- [X] T006 Reproduzir a divergência JDK 8/21: sonda temporária (fora do repositório) que imprime `Currency.getInstance("USD").getSymbol(Locale.ROOT)` e `Character.getType` de `U+20BF` e `U+20C0` nos dois JDKs; gravar o resultado em `research.md` R1 e remover o marcador "a reproduzir".
+- [X] T007 Inventariar os símbolos usados nos testes existentes (`grep` em `TCORE/financas`, `TKT`, `EX`) e conferir cada um contra o repertório M2 de `data-model.md`; os vetores de espaço Unicode de `TCORE/financas/FormatadorMonetarioTest.java:100,240` (NBSP, `U+1680`, `U+2000..`, bordas) passam a ser criados com `RegraDominio.aceitarTudo()` para continuar testando a rejeição **no formatador**; registrar em `research.md` R9 qualquer outro símbolo que passe a ser rejeitado e decidir.
+- [X] T008 [P] `TCORE/financas/ArredondamentoCaracterizacaoTest.java`: política padrão e customizada (vizinho `FLOOR`/`CEILING`) pelos cinco caminhos de `AritmeticaMonetaria.java:133,146,237,315,337` via API pública (`Dinheiro.de`, `multiplicar`, `Percentual.aplicarSobre`, `converter` direto e invertido, `dividir`, `apurar NO_TOTAL`), zero normalizado e divisão não terminante.
+- [X] T009 [P] `TCORE/financas/ResiduoCaracterizacaoTest.java`: `ratear` com `PRIMEIRAS_PARCELAS`/`ULTIMAS_PARCELAS` (restos `0..n-1`, total negativo), `alocar` com empates e pesos de escalas distintas, reconciliação `NO_TOTAL` com empates.
+- [X] T010 [P] `TCORE/financas/MoedaCompatibilidadeCaracterizacaoTest.java`: congelar **só o que se preserva**: compatibilidade aritmética entre `QuantiaMonetaria` de símbolos diferentes (soma, comparação, conversão), captura de instantâneo de implementação do consumidor e `mesmaMoeda`. A expectativa antiga de igualdade de `MoedaPadrao` (sem símbolo) **não** é congelada: a nova expectativa entra como RED em T054/T056.
+- [X] T011 [P] `TCORE/financas/TaxaCambioConversaoCaracterizacaoTest.java`: conversão direta, invertida, `inverter()`, `converterParBidirecional`, arredondamento retido.
+- [X] T012 [P] `TCORE/financas/ExtensoSubunidadeCaracterizacaoTest.java`: saídas de `ExtensoMonetario` com e sem subunidade, moedas de `0`/`2`/`3` casas.
+- [X] T013 [P] `TKT/FinancasChamadasCaracterizacaoTest.kt`: toda chamada Kotlin que usa argumento padrão (cada função de `contracts/api.md` §9) com resultado congelado.
+- [X] T014 `TCORE/trabalhista/ctps/CtpsProfileTest.java`: conferir cobertura de UF válida, inválida, minúscula, com espaço, vazia; acrescentar os casos ausentes.
+- [X] T015 Rodar T005–T014 em JDK 8 e 21 (todos verdes contra o código atual) e fazer commit `test(015): caracteriza ...`.
 
 ## Phase 3: US2 — Diagnósticos estáticos e política de nulos (P1)
 
