@@ -146,8 +146,9 @@ class FormatadorMonetarioTest {
         assertEquals("-1234.56", FormatadorMonetario.DECIMAL_PONTO.formatar(negativo));
         assertEquals("-1.234,56", FormatadorMonetario.NUMERO_PT_BR.formatar(negativo));
         assertNotEquals(FormatadorMonetario.SPED, semMilharComVirgula);
-        assertTrue(FormatadorMonetario.SPED.toString().contains("semSinal=true"));
-        assertTrue(semMilharComVirgula.toString().contains("semSinal=false"));
+        assertTrue(FormatadorMonetario.SPED.toString().contains("negativo=REJEITADO"));
+        assertFalse(FormatadorMonetario.SPED.toString().contains("semSinal"));
+        assertTrue(semMilharComVirgula.toString().contains("negativo=SINAL_ANTES_DO_SIMBOLO"));
     }
 
     @Test
@@ -325,5 +326,75 @@ class FormatadorMonetarioTest {
         assertThrowsExactly(
                 IllegalArgumentException.class,
                 () -> FormatadorMonetario.CONTABIL_PT_BR.lerReais("(R$ 0,00)"));
+    }
+
+    private static FormatadorMonetario rejeitado(ExibicaoSimboloMonetario exibicao, AgrupamentoMilharMonetario milhar) {
+        return FormatadorMonetario.builder()
+                .exibicaoSimbolo(exibicao)
+                .agrupamentoMilhar(milhar)
+                .separadorDecimal(SeparadorDecimalMonetario.VIRGULA)
+                .formatoNegativo(FormatoNegativoMonetario.REJEITADO)
+                .build();
+    }
+
+    @Test
+    void builderComRejeitadoEhIgualAoSpedEDevolveAConstante() {
+        FormatadorMonetario equivalente =
+                rejeitado(ExibicaoSimboloMonetario.NENHUM, AgrupamentoMilharMonetario.NENHUM);
+        assertSame(FormatadorMonetario.SPED, equivalente);
+        assertEquals(FormatadorMonetario.SPED, equivalente);
+        assertEquals(FormatadorMonetario.SPED.hashCode(), equivalente.hashCode());
+        assertEquals(FormatoNegativoMonetario.REJEITADO, FormatadorMonetario.SPED.getFormatoNegativo());
+    }
+
+    @Test
+    void rejeitadoRejeitaNegativoNaFormatacaoComMensagemEstatica() {
+        FormatadorMonetario comSimbolo =
+                rejeitado(ExibicaoSimboloMonetario.SIMBOLO_COM_ESPACO, AgrupamentoMilharMonetario.PONTO);
+        IllegalArgumentException erro = assertThrowsExactly(
+                IllegalArgumentException.class, () -> comSimbolo.formatar(Real.exato("-1234.56")));
+        assertEquals("Este perfil não admite sinal: valores negativos são rejeitados.", erro.getMessage());
+        assertEquals("R$ 1.234,56", comSimbolo.formatar(Real.exato("1234.56")));
+        assertEquals("R$ 0,00", comSimbolo.formatar(Real.exato("0.00")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-R$ 1,00", "R$ -1,00", "+R$ 1,00", "R$ +1,00", "(R$ 1,00)", "R$ (1,00)", "R$ 1,00-"})
+    void rejeitadoRejeitaSinalEParentesesNaLeituraComSimboloEAgrupamento(String texto) {
+        FormatadorMonetario comSimbolo =
+                rejeitado(ExibicaoSimboloMonetario.SIMBOLO_COM_ESPACO, AgrupamentoMilharMonetario.PONTO);
+        IllegalArgumentException erro =
+                assertThrowsExactly(IllegalArgumentException.class, () -> comSimbolo.lerReais(texto));
+        assertEquals("Representação textual monetária inválida para o formato configurado.", erro.getMessage());
+        assertEquals(Real.exato("1234.56"), comSimbolo.lerReais("R$ 1.234,56"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"X-", "(X)", "-", "R1"})
+    void rejeitadoFazIdaEVoltaComSimbolosLiteraisQueTemSinalOuParenteses(String simbolo) {
+        Moeda moeda = Moeda.de("ESP", 2, simbolo);
+        FormatadorMonetario formatador =
+                rejeitado(ExibicaoSimboloMonetario.SIMBOLO_COM_ESPACO, AgrupamentoMilharMonetario.PONTO);
+        Dinheiro valor = Dinheiro.exato("42.10", moeda);
+        assertEquals(simbolo + " 42,10", formatador.formatar(valor));
+        assertEquals(valor, formatador.lerMoeda(formatador.formatar(valor), moeda));
+        assertThrowsExactly(
+                IllegalArgumentException.class, () -> formatador.lerMoeda(simbolo + " -42,10", moeda));
+        assertThrowsExactly(
+                IllegalArgumentException.class, () -> formatador.lerMoeda("-" + simbolo + " 42,10", moeda));
+    }
+
+    @Test
+    void rejeitadoCombinaComCodigoSemSimboloEComQualquerSeparador() {
+        FormatadorMonetario comCodigo = FormatadorMonetario.builder()
+                .exibicaoSimbolo(ExibicaoSimboloMonetario.CODIGO_COM_ESPACO)
+                .separadorDecimal(SeparadorDecimalMonetario.PONTO)
+                .agrupamentoMilhar(AgrupamentoMilharMonetario.NENHUM)
+                .formatoNegativo(FormatoNegativoMonetario.REJEITADO)
+                .build();
+        assertEquals("BRL 1234.56", comCodigo.formatar(Real.exato("1234.56")));
+        assertEquals(Real.exato("1234.56"), comCodigo.lerReais("BRL 1234.56"));
+        assertThrowsExactly(IllegalArgumentException.class, () -> comCodigo.lerReais("BRL -1234.56"));
+        assertThrowsExactly(IllegalArgumentException.class, () -> comCodigo.formatar(Real.exato("-0.01")));
     }
 }

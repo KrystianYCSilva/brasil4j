@@ -40,19 +40,19 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
      * ({@code "1234,56"}).
      *
      * <p>A regra geral do Guia Prático da EFD-ICMS/IPI veda sinal em campos numéricos com casas decimais
-     * (fonte {@code F-22} em {@code docs/fontes.md}). Por isso este perfil rejeita valores negativos em
-     * {@link #formatar(Dinheiro)} e qualquer sinal ({@code '-'}, {@code '+'} ou parênteses) em
+     * (fonte {@code F-22} em {@code docs/fontes.md}). Por isso este perfil usa
+     * {@link FormatoNegativoMonetario#REJEITADO}: rejeita valores negativos em {@link #formatar(Dinheiro)} e
+     * qualquer sinal ({@code '-'}, {@code '+'} ou parênteses) em
      * {@link #lerMoeda(String, Moeda, MetodoArredondamento)}, com {@link IllegalArgumentException} de
      * mensagem estática. Para registros que carregam o sinal em campo próprio (por exemplo
      * {@code IND_DC}), formate {@code valor.abs()}. Para sinal algébrico use {@link #NUMERO_PT_BR},
-     * {@link #DECIMAL_PONTO} ou um {@link Builder} (o resultado de um {@link Builder} nunca é igual a este perfil).
+     * {@link #DECIMAL_PONTO} ou um {@link Builder}. Um {@link Builder} equivalente devolve esta mesma constante.
      */
     public static final FormatadorMonetario SPED = new FormatadorMonetario(
             ExibicaoSimboloMonetario.NENHUM,
             AgrupamentoMilharMonetario.NENHUM,
             SeparadorDecimalMonetario.VIRGULA,
-            FormatoNegativoMonetario.SINAL_ANTES_DO_SIMBOLO,
-            true);
+            FormatoNegativoMonetario.REJEITADO);
 
     /** Perfil técnico com ponto decimal e sem separador de milhar ({@code "1234.56"} / {@code "-1234.56"}). */
     public static final FormatadorMonetario DECIMAL_PONTO = new FormatadorMonetario(
@@ -65,27 +65,16 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
     private final AgrupamentoMilharMonetario agrupamentoMilhar;
     private final SeparadorDecimalMonetario separadorDecimal;
     private final FormatoNegativoMonetario formatoNegativo;
-    private final boolean semSinal;
 
     private FormatadorMonetario(
             ExibicaoSimboloMonetario exibicaoSimbolo,
             AgrupamentoMilharMonetario agrupamentoMilhar,
             SeparadorDecimalMonetario separadorDecimal,
             FormatoNegativoMonetario formatoNegativo) {
-        this(exibicaoSimbolo, agrupamentoMilhar, separadorDecimal, formatoNegativo, false);
-    }
-
-    private FormatadorMonetario(
-            ExibicaoSimboloMonetario exibicaoSimbolo,
-            AgrupamentoMilharMonetario agrupamentoMilhar,
-            SeparadorDecimalMonetario separadorDecimal,
-            FormatoNegativoMonetario formatoNegativo,
-            boolean semSinal) {
         this.exibicaoSimbolo = exibicaoSimbolo;
         this.agrupamentoMilhar = agrupamentoMilhar;
         this.separadorDecimal = separadorDecimal;
         this.formatoNegativo = formatoNegativo;
-        this.semSinal = semSinal;
     }
 
     /**
@@ -139,7 +128,7 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
         Moeda moeda = valor.getMoeda();
         int casas = moeda.getCasasDecimais();
         boolean negativo = valor.isNegativo();
-        if (negativo && semSinal) {
+        if (negativo && formatoNegativo == FormatoNegativoMonetario.REJEITADO) {
             throw new IllegalArgumentException("Este perfil não admite sinal: valores negativos são rejeitados.");
         }
         String digitosBrutos = valor.getValor().unscaledValue().abs().toString();
@@ -186,7 +175,7 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
 
         String negPref = prefixoNegativo(m);
         String negSuf = formatoNegativo == FormatoNegativoMonetario.PARENTESES_CONTABIL ? ")" : "";
-        if (!semSinal && possuiMoldura(texto, negPref, negSuf)) {
+        if (formatoNegativo != FormatoNegativoMonetario.REJEITADO && possuiMoldura(texto, negPref, negSuf)) {
             String corpo = extrairCorpo(texto, negPref, negSuf);
             BigInteger unscaled = extrairUnscaledValidado(corpo, m.getCasasDecimais());
             if (unscaled != null) {
@@ -413,13 +402,12 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
         return exibicaoSimbolo == outro.exibicaoSimbolo
                 && agrupamentoMilhar == outro.agrupamentoMilhar
                 && separadorDecimal == outro.separadorDecimal
-                && formatoNegativo == outro.formatoNegativo
-                && semSinal == outro.semSinal;
+                && formatoNegativo == outro.formatoNegativo;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(exibicaoSimbolo, agrupamentoMilhar, separadorDecimal, formatoNegativo, semSinal);
+        return Objects.hash(exibicaoSimbolo, agrupamentoMilhar, separadorDecimal, formatoNegativo);
     }
 
     @Override
@@ -432,8 +420,6 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
                 + separadorDecimal
                 + ", negativo="
                 + formatoNegativo
-                + ", semSinal="
-                + semSinal
                 + "]";
     }
 
@@ -514,6 +500,9 @@ public final class FormatadorMonetario implements ApresentacaoMonetaria, LeitorM
                     new FormatadorMonetario(exibicaoSimbolo, agrupamentoMilhar, separadorDecimal, formatoNegativo);
             if (PT_BR.equals(candidato)) {
                 return PT_BR;
+            }
+            if (SPED.equals(candidato)) {
+                return SPED;
             }
             return candidato;
         }

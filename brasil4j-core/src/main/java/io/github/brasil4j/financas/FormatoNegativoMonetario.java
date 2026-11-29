@@ -11,5 +11,13 @@ public enum FormatoNegativoMonetario {
     SINAL_APOS_O_SIMBOLO,
 
     /** Notação contábil entre parênteses (ex.: {@code "(R$ 1.234,56)"} ou {@code "(1.234,56)"}). */
-    PARENTESES_CONTABIL
+    PARENTESES_CONTABIL,
+
+    /**
+     * Valores negativos são rejeitados: {@code formatar} lança {@link IllegalArgumentException} para negativo e
+     * {@code lerMoeda} rejeita qualquer sinal ({@code '-'}, {@code '+'}) ou parênteses na parte numérica, com
+     * mensagem estática (por exemplo, o perfil {@link FormatadorMonetario#SPED}). Um símbolo ou código da moeda
+     * que contenha esses caracteres literalmente continua válido na moldura.
+     */
+    REJEITADO
 }
