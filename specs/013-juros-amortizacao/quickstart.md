@@ -42,8 +42,8 @@ Juros ampliado = Juros.PADRAO
         .comRegraFatorSimples(RegraDominio.aceitarTudo());
 ampliado.montanteSimples(capital, Percentual.de("-50"), Prazo.periodos(3)); // BRL -500.00
 Juros teto = Juros.com(new MathContext(34, RoundingMode.CEILING));
-teto.jurosCompostos(Real.de("1.00", MetodoArredondamento.TETO), Percentual.deFator("1E-40"), Prazo.fracao(1, 1000)); // BRL 0.01
-juros.jurosCompostos(Real.de("1.00", MetodoArredondamento.TETO), Percentual.deFator("1E-40"), Prazo.fracao(1, 1000)); // BRL 0.00 (taxa abaixo de 10^-40)
+teto.jurosCompostos(Real.de("1.00", MetodoArredondamento.TETO), Percentual.deFator(new BigDecimal("1E-40")), Prazo.fracao(1, 1000)); // BRL 0.01
+juros.jurosCompostos(Real.de("1.00", MetodoArredondamento.TETO), Percentual.deFator(new BigDecimal("1E-40")), Prazo.fracao(1, 1000)); // BRL 0.00 (taxa abaixo de 10^-40)
 
 // 5. Cronogramas Price e SAC reconciliados ao centavo
 CronogramaAmortizacao<Real> price = SistemaAmortizacao.PRICE.gerar(capital, umPorCento, 12);

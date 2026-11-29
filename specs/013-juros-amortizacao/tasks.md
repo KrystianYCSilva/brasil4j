@@ -73,31 +73,31 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 ## Phase 3: User Story 1 — Juros simples e compostos (P1)
 
-- [ ] T022 [US1] TDD RED `JurosConfiguracaoTest.java`:
+- [X] T022 [US1] TDD RED `JurosConfiguracaoTest.java`:
   - `PADRAO`, `com`, `comPrecisaoIntermediaria` (mensagens de `ValidacaoContexto`), `comRegraPrazo`, `comRegraFatorSimples` (nulo → `NullPointerException`), imutabilidade dos *withers*;
   - `equals`/`hashCode`/`toString`.
-- [ ] T023 [US1] GREEN configuração de `Juros.java`
-- [ ] T024 [US1] TDD RED `JurosRegraPrazoTest.java`:
+- [X] T023 [US1] GREEN configuração de `Juros.java`
+- [X] T024 [US1] TDD RED `JurosRegraPrazoTest.java`:
   - **padrão**: `36600` e `1/1000` aceitos; `36601` e `1/1001` rejeitados com mensagem exata em todos os métodos que recebem `Prazo`, antes de calcular;
   - **customização**: regra ampliada aceita `1/100000` (taxa `10^-40` → fator `CEILING` `1.000…001`, taxa `PADRAO` `0`); regra restritiva do consumidor rejeita com a mensagem dele.
-- [ ] T025 [US1] GREEN aplicação da regra de prazo
-- [ ] T026 [US1] TDD RED `JurosFatoresTest.java`:
+- [X] T025 [US1] GREEN aplicação da regra de prazo
+- [X] T026 [US1] TDD RED `JurosFatoresTest.java`:
   - `fatorSimples` racional (precisão `1`, `56%` → `2`; `45/30` → `1.015`);
   - `fatorComposto` (`1.01^12`, `1.01^(3/2)`, `FLOOR`/`CEILING`);
   - prazo `0`, taxa `0%`, taxa `<= -100%`, nulos (`NullPointerException`).
-- [ ] T027 [US1] GREEN fatores
-- [ ] T028 [US1] TDD RED `JurosRegraFatorSimplesTest.java`:
+- [X] T027 [US1] GREEN fatores
+- [X] T028 [US1] TDD RED `JurosRegraFatorSimplesTest.java`:
   - **padrão**: `-50%` com `p = 1` → `0.5`; `p = 2` e `p = 3` rejeitados com mensagem exata em `fatorSimples`, `taxaProporcional`, `jurosSimples` e `montanteSimples`;
   - **customização**: `aceitarTudo()` → fator `-0.5` e montante `-R$ 500.00`; regra do consumidor (por exemplo, fator `>= 0.5`).
-- [ ] T029 [US1] GREEN regra de fator simples
-- [ ] T030 [US1] TDD RED `JurosMonetarioTest.java`:
+- [X] T029 [US1] GREEN regra de fator simples
+- [X] T030 [US1] TDD RED `JurosMonetarioTest.java`:
   - identidade `juros ≡ taxa.aplicarSobre(capital)` e `montante ≡ taxa.acrescentarEm(capital)` para simples e compostos;
   - `Real`, `Dolar`, `Euro`, `QuantiaMonetaria`, `0` e `3` casas; sete modos e política customizada; política explícita retida;
   - capital negativo; montante `>= 0` para capital `> 0`;
   - limite `10^-40` (`PADRAO` → `0.00` com `TETO`; contexto `CEILING` → `0.01`); resultado acima de `38` dígitos;
   - vetores `1126.83`/`126.83`/`1015.04`/`1015.00` e bases `360`/`365`.
-- [ ] T031 [US1] GREEN operações monetárias e `OperacoesTipadas.java` (moeda com mensagem estática, recriação pelo receptor)
-- [ ] T032 [US1] Refatorar US1 com a suíte verde (complexidade `<= 10`, DocLint, sem duplicação); registrar red/green/refactor
+- [X] T031 [US1] GREEN operações monetárias e `OperacoesTipadas.java` (moeda com mensagem estática, recriação pelo receptor)
+- [X] T032 [US1] Refatorar US1 com a suíte verde (complexidade `<= 10`, DocLint, sem duplicação); registrar red/green/refactor
 
 ## Phase 4: User Story 2 — Taxas equivalentes e séries (P1)
 
