@@ -149,6 +149,8 @@ Linha de base (`.context/standards/testing.md`): `89.5%` global (`826/923`), `fi
 
 **Linha de base medida em 2026-11-29 (T003; JDK 21, `-Pmutation`, `develop` em `6dd2aef`, antes de qualquer mudança desta spec)**: global `1495/1672` mortos (`89.4%`), força do teste `90%`, `18` mutantes sem cobertura. Por pacote (mortos/gerados): `financas` `1093/1251` (`87.4%`), `identidade` `119/122` (`97.5%`), `identidade.cnpj` `32/38` (`84.2%`), `identidade.cpf` `20/23` (`87.0%`), `identidade.nis` `21/25` (`84.0%`), `geografia` `22/23` (`95.7%`), `mascara` `67/68` (`98.5%`), `trabalhista.ctps` `38/38` (`100%`), `verificacao` `83/84` (`98.8%`). A linha de `testing.md` (`89.5%`, `826/923`) é anterior à entrada de `financas` no escopo do PIT; a meta de `88%` para `financas` parte de `87.4%`.
 
+**Medição final em 2026-11-29 (T072; JDK 21, `-Pmutation`, depois das US1 a US7)**: global `1549/1700` mortos (`91.1%`; baseline `89.4%`), força do teste `92%`, `13` sem cobertura. `financas` `1146/1278` (`89.7%`; baseline `87.4%`; meta `88%` atingida; `132` sobreviventes, concentrados em `AritmeticaMonetaria` `36`, `AnalisadorMonetario` `17`, `ValidacaoMoeda` `11` e os subtipos `Real`/`Dolar`/`Euro` `7` cada, sobretudo mutações de limites internos e de mensagens em caminhos de validação defensivos que já têm teste de comportamento). Demais pacotes sem regressão: `geografia` `23/24`, `identidade` `119/122`, `identidade.cnpj` `32/38`, `identidade.cpf` `20/23`, `identidade.nis` `21/25`, `mascara` `67/68`, `trabalhista.ctps` `38/38`, `verificacao` `83/84`. `pitest.mutationThreshold` sobe de `89` para `90` (nunca baixa).
+
 ## R12 · Adendo retroativo do Design Quality Gate da Spec 008 (US6)
 
 Texto a acrescentar ao fim de `specs/008-nucleo-monetario/plan.md` (T062):
