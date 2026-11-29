@@ -84,3 +84,20 @@ brasil4j-kotlin/
 ```
 
 **Structure Decision**: Pacotes `io.github.brasil4j.financas` e `io.github.brasil4j.kotlin.financas` nos dois artefatos existentes do reator, mantendo todos os auxiliares internos `package-private` fora da superfície monitorada pelo `japicmp`.
+
+## Adendo retroativo do Design Quality Gate (Spec 015, 2026-11-28)
+
+A Spec 008 foi planejada antes da constituição `v0.6.0`. A auditoria de 2026-11-28 aplicou os lenses de `review-checklist.md` ao código entregue. Estado por lens e fechamento:
+
+| Lens | Achado | Fechamento |
+| --- | --- | --- |
+| 1 Correção / determinismo | símbolo dependente de locale e de Unicode do JDK (`VI.1`, `IV.1`) | Spec 015 US1 |
+| 2 Clean code | booleano de modo e getters nulos (`DQ-4`, `DQ-5`) | Spec 015 US3 |
+| 3 SOLID | `instanceof` repetido `x5`; enum fechado de resíduo (`DQ-8`) | Spec 015 US4 |
+| 5 Contratos e extensibilidade | câmbio e resíduo fechados (`DQ-16`, `DQ-17`) | Spec 015 US4 |
+| 7 API Java | nulo como `IllegalArgumentException`, eco em mensagens (`JA-5`, `JA-6`, `V.4`) | Spec 015 US2 |
+| 8 Kotlin | argumentos padrão (`KA-6`) | Spec 015 US3 |
+| 10 Testes | sem contratos para `Moeda`/`MetodoArredondamento` (`TQ-3`) | Spec 015 US5 |
+| 11 Proveniência | "norma ABNT NBR 5891" e "ISO 4217 validada" (`V.5`) | Spec 015 US6 |
+
+Os lenses 4, 6, 9 e 12 não apresentaram achados adicionais (não há mudança de pacote, o padrão Strategy já existe em `MetodoArredondamento`).

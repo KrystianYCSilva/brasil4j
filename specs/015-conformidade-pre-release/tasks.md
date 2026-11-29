@@ -102,11 +102,11 @@ description: "Task list for Spec 015 — Conformidade de contratos antes da v0.3
 
 ## Phase 8: US6 — Proveniência e governança (P2)
 
-- [ ] T058 [US6] Reescrever o Javadoc de `MetodoArredondamento.ABNT_NBR_5891` ("desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)"; identificador mantido) e de `Moeda.deIso`/`deJdk` (`research.md` R7); revisar `F-14` em `docs/fontes.md` e **`docs/descoberta/financeiro/recorte.md:25`**, que classifica a NBR 5891 como `OFICIAL`/`NORMA_TECNICA` (reescrever como convenção técnica com citação pendente).
-- [ ] T059 [US6] Busca textual `grep -rniE "conforme a norma|ISO 4217 validada|oficial|norma" brasil4j-core/src/main brasil4j-kotlin/src/main docs README.md specs/008-nucleo-monetario` (inclui `Uf.getNome`/`getCapital`); classificar cada ocorrência (aceita com fonte, reescrita, fora de escopo) e registrar o resultado no commit (`V.5`).
-- [ ] T060 [US6] `docs/fontes.md` `F-13` e `F-08`: cada alegação vinculada a escopo, edição/emenda ou vigência e evidência confirmada na fonte; se a edição não for confirmável, registrar "edição não identificada" e a data de consulta.
-- [ ] T061 [US6] `docs/fontes.md`: `F-09` apenas IBGE (BC250 2023, edição, escopo e evidência); nova **`F-24`** `CONVENCAO_TECNICA` descrevendo a relação UF→DDD (Anatel, consulta de 2026-11-26) com escopo "não é partição; `61` consta em `GO` e `DF`"; só citar plano de numeração e resolução após confirmação em fonte oficial; atualizar o Javadoc de `Uf.getDdds`.
-- [ ] T062 [US6] Acrescentar a `specs/008-nucleo-monetario/plan.md` o adendo de `research.md` R12.
+- [X] T058 [US6] Reescrever o Javadoc de `MetodoArredondamento.ABNT_NBR_5891` ("desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)"; identificador mantido) e de `Moeda.deIso`/`deJdk` (`research.md` R7); revisar `F-14` em `docs/fontes.md` e **`docs/descoberta/financeiro/recorte.md:25`**, que classifica a NBR 5891 como `OFICIAL`/`NORMA_TECNICA` (reescrever como convenção técnica com citação pendente).
+- [X] T059 [US6] Busca textual `grep -rniE "conforme a norma|ISO 4217 validada|oficial|norma" brasil4j-core/src/main brasil4j-kotlin/src/main docs README.md specs/008-nucleo-monetario` (inclui `Uf.getNome`/`getCapital`); classificar cada ocorrência (aceita com fonte, reescrita, fora de escopo) e registrar o resultado no commit (`V.5`).
+- [X] T060 [US6] `docs/fontes.md` `F-13` e `F-08`: cada alegação vinculada a escopo, edição/emenda ou vigência e evidência confirmada na fonte; se a edição não for confirmável, registrar "edição não identificada" e a data de consulta.
+- [X] T061 [US6] `docs/fontes.md`: `F-09` apenas IBGE (BC250 2023, edição, escopo e evidência); nova **`F-24`** `CONVENCAO_TECNICA` descrevendo a relação UF→DDD (Anatel, consulta de 2026-11-26) com escopo "não é partição; `61` consta em `GO` e `DF`"; só citar plano de numeração e resolução após confirmação em fonte oficial; atualizar o Javadoc de `Uf.getDdds`.
+- [X] T062 [US6] Acrescentar a `specs/008-nucleo-monetario/plan.md` o adendo de `research.md` R12.
 
 ## Phase 9: US7 — `geografia` aditivo (P2)
 

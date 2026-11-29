@@ -105,9 +105,10 @@ public enum Uf {
     }
 
     /**
-     * Retorna o nome oficial da unidade federativa.
+     * Retorna o nome da unidade federativa conforme o Mapa Político do IBGE (BC250 2023, ficha F-09 em
+     * {@code docs/fontes.md}).
      *
-     * @return nome completo, preservando a grafia oficial
+     * @return nome completo, preservando a grafia do IBGE
      */
     public String getNome() {
         return nome;
@@ -125,7 +126,7 @@ public enum Uf {
     /**
      * Retorna o nome da capital desta unidade federativa.
      *
-     * @return nome da capital com sua grafia oficial
+     * @return nome da capital conforme o Mapa Político do IBGE (BC250 2023, F-09)
      */
     public String getCapital() {
         return capital;
@@ -135,7 +136,9 @@ public enum Uf {
      * Retorna os códigos nacionais de telefonia atribuídos a localidades desta UF.
      * Um código pode aparecer em outra unidade federativa.
      *
-     * @return lista imutável de DDDs de dois dígitos, em ordem crescente
+     * @return lista imutável de DDDs de dois dígitos, em ordem crescente; a relação UF e DDD é uma convenção
+     *     técnica (F-24 em {@code docs/fontes.md}): não é uma partição (o {@code 61} consta em {@link #GO} e
+     *     {@link #DF}) e um DDD pode cobrir parte de uma UF
      */
     public List<String> getDdds() {
         return ddds;
