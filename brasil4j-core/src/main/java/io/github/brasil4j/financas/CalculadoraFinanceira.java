@@ -19,8 +19,6 @@ import java.util.Objects;
  * {@code 99.999...9}, resultando em {@code 99.99} sob {@code TRUNCAMENTO}).
  */
 public final class CalculadoraFinanceira {
-    private static final int PRECISAO_MAXIMA_CONTEXTO = 90;
-
     /**
      * Instância padrão configurada com {@link MetodoArredondamento#ABNT_NBR_5891} e
      * {@link MathContext#DECIMAL128} ({@code 34} dígitos significativos).
@@ -63,16 +61,7 @@ public final class CalculadoraFinanceira {
     public static CalculadoraFinanceira de(
             MetodoArredondamento arredondamento, MathContext precisaoIntermediaria) {
         AritmeticaMonetaria.exigirArredondamento(arredondamento);
-        Objects.requireNonNull(precisaoIntermediaria, "O MathContext intermediário não pode ser nulo.");
-        int p = precisaoIntermediaria.getPrecision();
-        if (p < 1 || p > PRECISAO_MAXIMA_CONTEXTO) {
-            throw new IllegalArgumentException(
-                    "A precisão do MathContext intermediário deve estar entre 1 e 90 dígitos.");
-        }
-        if (precisaoIntermediaria.getRoundingMode() == RoundingMode.UNNECESSARY) {
-            throw new IllegalArgumentException(
-                    "RoundingMode.UNNECESSARY não é permitido no MathContext intermediário.");
-        }
+        ValidacaoContexto.exigirValido(precisaoIntermediaria);
         if (arredondamento == MetodoArredondamento.ABNT_NBR_5891
                 && MathContext.DECIMAL128.equals(precisaoIntermediaria)) {
             return PADRAO;

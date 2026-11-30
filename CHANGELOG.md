@@ -54,6 +54,15 @@
 - Kotlin: `formatar`, `formatarPtBr`, `formatarContabilPtBr`, `formatarSped`, `formatarPosicional`, `porExtenso`, `lerReais/lerDolares/lerEuros/lerMoeda`, `lerReaisSped` e `ler*Posicional`.
 - Fontes registradas em `docs/fontes.md` como F-22 (formatação e leitura) e F-23 (valor por extenso).
 
+### Juros, equivalência e amortização (Spec 013)
+
+- `Prazo` (fração reduzida, teto `10^6/10^5`) e `ConvencaoDias` (`MES_COMERCIAL_30`, `ANO_COMERCIAL_360`, `ANO_CIVIL_365`, `ANO_DIAS_UTEIS_252`), que traduzem contagens de dias já apuradas pelo consumidor.
+- `Juros` imutável: `fatorSimples`, `fatorComposto`, `taxaProporcional`, `taxaEquivalente`, `fatorAcumulado` e `taxaAcumulada` corretamente arredondados uma única vez em todos os modos (inclusive empates), sem `double` no resultado e idênticos em JDK 8 e 21; juros e montantes simples e compostos e `aplicarSerie` genéricos em `<T extends Dinheiro>`, definidos pela taxa do prazo publicada em `Percentual`.
+- Padrões seguros substituíveis (`RegraDominio`): `Juros.REGRA_PRAZO_PADRAO` (`36600/1000`, `comRegraPrazo`), `Juros.REGRA_FATOR_SIMPLES_PADRAO` (`> 0`, `comRegraFatorSimples`) e `SistemaAmortizacao.PRIMEIRA_PARCELA_AMORTIZA` (`price(regra)`).
+- Amortização: contrato `MotorAmortizacao<T>`, `SistemaAmortizacao.PRICE` e `SAC` e valores `ParcelaAmortizacao<T>`/`CronogramaAmortizacao<T>` com invariantes universais validadas nas fábricas; o Price degenerado é rejeitado por padrão.
+- Kotlin: `jurosSimples`, `montanteSimples`, `jurosCompostos`, `montanteComposto`, `aplicarSerie`, `equivalente`, `proporcional`, `acumulada`, `amortizar(sistema|motor)`, `Int.prazoEmPeriodos` e `diasEm`, com sobrecargas explícitas.
+- Fontes registradas em `docs/fontes.md` como F-25 (juros e equivalência) e F-26 (Price e SAC), ambas `CONVENCAO_TECNICA`.
+
 ### CTPS histórica (Spec 014)
 
 - Perfil de CTPS histórica do S-2200 v2.5 (`trabalhista.ctps`, `CtpsProfile.ESOCIAL_S2200_V2_5`) em Java e Kotlin (`checkCtps`), com validação estrutural, proveniência declarada e diagnósticos que ocultam número, série e UF.
