@@ -156,8 +156,8 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 ## Phase 7: Documentação e proveniência
 
-- [ ] T056 [P] `docs/fontes.md`: linhas `F-25` e `F-26` como `CONVENCAO_TECNICA`, com evidência, revisão, escopo e vetores. Conferir o localizador B3 (*Caderno de Fórmulas — Notas Comerciais*, §3.3.1.1: título, versão, escopo) antes de citá-lo; se não for conferível, omiti-lo. Nunca usar "oficial" (`V.2`, `V.5`)
-- [ ] T057 [P] `README.md`, `brasil4j-exemplos/README.md`, `CHANGELOG.md` ("Não lançado") e `docs/arquitetura.md` (sete tipos novos em `financas`, extensões em `kotlin.financas`), incluindo as regras padrão e como substituí-las
+- [X] T056 [P] `docs/fontes.md`: linhas `F-25` e `F-26` como `CONVENCAO_TECNICA`, com evidência, revisão, escopo e vetores. Conferir o localizador B3 (*Caderno de Fórmulas — Notas Comerciais*, §3.3.1.1: título, versão, escopo) antes de citá-lo; se não for conferível, omiti-lo. Nunca usar "oficial" (`V.2`, `V.5`)
+- [X] T057 [P] `README.md`, `brasil4j-exemplos/README.md`, `CHANGELOG.md` ("Não lançado") e `docs/arquitetura.md` (sete tipos novos em `financas`, extensões em `kotlin.financas`), incluindo as regras padrão e como substituí-las
 
 ## Phase 8: Gates finais e entrega
 

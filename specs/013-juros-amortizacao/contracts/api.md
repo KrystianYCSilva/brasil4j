@@ -196,19 +196,16 @@ public final class CronogramaAmortizacao<T extends Dinheiro> {
 ## 5. Kotlin (`io.github.brasil4j.kotlin.financas`, arquivo `JurosAmortizacao.kt`)
 
 ```kotlin
-public fun <T : Dinheiro> T.jurosSimples(taxa: Percentual, prazo: Prazo, juros: Juros = Juros.PADRAO): T
-public fun <T : Dinheiro> T.jurosSimples(taxa: Percentual, prazo: Prazo, arredondamento: MetodoArredondamento, juros: Juros = Juros.PADRAO): T
-public fun <T : Dinheiro> T.montanteSimples(taxa: Percentual, prazo: Prazo, juros: Juros = Juros.PADRAO): T
-public fun <T : Dinheiro> T.montanteSimples(taxa: Percentual, prazo: Prazo, arredondamento: MetodoArredondamento, juros: Juros = Juros.PADRAO): T
-public fun <T : Dinheiro> T.jurosCompostos(taxa: Percentual, prazo: Prazo, juros: Juros = Juros.PADRAO): T
-public fun <T : Dinheiro> T.jurosCompostos(taxa: Percentual, prazo: Prazo, arredondamento: MetodoArredondamento, juros: Juros = Juros.PADRAO): T
-public fun <T : Dinheiro> T.montanteComposto(taxa: Percentual, prazo: Prazo, juros: Juros = Juros.PADRAO): T
-public fun <T : Dinheiro> T.montanteComposto(taxa: Percentual, prazo: Prazo, arredondamento: MetodoArredondamento, juros: Juros = Juros.PADRAO): T
-public fun <T : Dinheiro> T.aplicarSerie(taxas: List<Percentual>, juros: Juros = Juros.PADRAO): T
-public fun <T : Dinheiro> T.aplicarSerie(taxas: List<Percentual>, arredondamento: MetodoArredondamento, juros: Juros = Juros.PADRAO): T
-public fun Percentual.equivalente(prazo: Prazo, juros: Juros = Juros.PADRAO): Percentual
-public fun Percentual.proporcional(prazo: Prazo, juros: Juros = Juros.PADRAO): Percentual
-public fun List<Percentual>.acumulada(juros: Juros = Juros.PADRAO): Percentual
+// Cada combinação é uma sobrecarga explícita, sem argumento padrão (KA-6; política da Spec 015, D-07):
+// X ∈ {jurosSimples, montanteSimples, jurosCompostos, montanteComposto}
+public fun <T : Dinheiro> T.X(taxa: Percentual, prazo: Prazo): T
+public fun <T : Dinheiro> T.X(taxa: Percentual, prazo: Prazo, juros: Juros): T
+public fun <T : Dinheiro> T.X(taxa: Percentual, prazo: Prazo, arredondamento: MetodoArredondamento): T
+public fun <T : Dinheiro> T.X(taxa: Percentual, prazo: Prazo, arredondamento: MetodoArredondamento, juros: Juros): T
+public fun <T : Dinheiro> T.aplicarSerie(taxas: List<Percentual>): T           // + (juros), (arredondamento), (arredondamento, juros)
+public fun Percentual.equivalente(prazo: Prazo): Percentual                     // + (prazo, juros)
+public fun Percentual.proporcional(prazo: Prazo): Percentual                    // + (prazo, juros)
+public fun List<Percentual>.acumulada(): Percentual                             // + (juros)
 public fun <T : Dinheiro> T.amortizar(sistema: SistemaAmortizacao, taxaPorPeriodo: Percentual, parcelas: Int): CronogramaAmortizacao<T>
 public fun <T : Dinheiro> T.amortizar(motor: MotorAmortizacao<T>, taxaPorPeriodo: Percentual, parcelas: Int): CronogramaAmortizacao<T>
 public val Int.periodos: Prazo
