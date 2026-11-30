@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+Nenhuma mudança desde a 0.3.0.
+
 ## 0.3.0 — 2026-11-30
 
 ### NIS e composição de documentos (Specs 006 e 007)
