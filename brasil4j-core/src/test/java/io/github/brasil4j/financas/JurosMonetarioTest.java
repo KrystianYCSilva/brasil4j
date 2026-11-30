@@ -143,6 +143,14 @@ class JurosMonetarioTest {
                 () -> J.jurosCompostos((Real) null, UM_PCT, Prazo.UM_PERIODO)).getMessage());
         assertEquals("O capital não pode ser nulo.", assertThrowsExactly(NullPointerException.class,
                 () -> J.montanteSimples((Real) null, UM_PCT, Prazo.UM_PERIODO, MetodoArredondamento.TETO)).getMessage());
+        for (java.util.function.Supplier<Object> semCapital : Arrays.<java.util.function.Supplier<Object>>asList(
+                () -> J.jurosSimples((Real) null, UM_PCT, Prazo.UM_PERIODO, null),
+                () -> J.jurosCompostos((Real) null, UM_PCT, Prazo.UM_PERIODO, null),
+                () -> J.montanteComposto((Real) null, UM_PCT, Prazo.UM_PERIODO, null),
+                () -> J.aplicarSerie((Real) null, java.util.Collections.singletonList(UM_PCT), null))) {
+            assertEquals("O capital não pode ser nulo.",
+                    assertThrowsExactly(NullPointerException.class, semCapital::get).getMessage());
+        }
         assertEquals("A taxa não pode ser nula.", assertThrowsExactly(NullPointerException.class,
                 () -> J.jurosSimples(capital, null, Prazo.UM_PERIODO)).getMessage());
         assertEquals("O prazo não pode ser nulo.", assertThrowsExactly(NullPointerException.class,

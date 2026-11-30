@@ -15,7 +15,7 @@ final class ValidacaoContexto {
     private ValidacaoContexto() {
     }
 
-    static MathContext exigirValido(MathContext contexto) {
+    static void exigirValido(MathContext contexto) {
         Objects.requireNonNull(contexto, "O MathContext intermediário não pode ser nulo.");
         int precisao = contexto.getPrecision();
         if (precisao < 1 || precisao > PRECISAO_MAXIMA) {
@@ -26,6 +26,5 @@ final class ValidacaoContexto {
             throw new IllegalArgumentException(
                     "RoundingMode.UNNECESSARY não é permitido no MathContext intermediário.");
         }
-        return contexto;
     }
 }

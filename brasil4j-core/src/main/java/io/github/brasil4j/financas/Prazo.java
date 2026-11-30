@@ -139,7 +139,7 @@ public final class Prazo implements Comparable<Prazo> {
     /** {@inheritDoc} */
     @Override
     public int hashCode() {
-        return 31 * Long.hashCode(numerador) + Long.hashCode(denominador);
+        return Objects.hash(numerador, denominador);
     }
 
     /**

@@ -17,14 +17,14 @@ final class OperacoesTipadas {
         }
     }
 
+    /** Soma de valores cuja moeda já foi validada por {@link #exigirMesmaMoeda}. */
     static <T extends Dinheiro> T somar(T receptor, Dinheiro outro) {
-        exigirMesmaMoeda(receptor, outro);
         return recriar(receptor, AritmeticaMonetaria.somarEscalado(
                 receptor.valor, outro.valor, receptor.moeda.getCasasDecimais()));
     }
 
+    /** Subtração de valores cuja moeda já foi validada por {@link #exigirMesmaMoeda}. */
     static <T extends Dinheiro> T subtrair(T receptor, Dinheiro outro) {
-        exigirMesmaMoeda(receptor, outro);
         return recriar(receptor, AritmeticaMonetaria.subtrairEscalado(
                 receptor.valor, outro.valor, receptor.moeda.getCasasDecimais()));
     }

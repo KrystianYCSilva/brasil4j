@@ -291,6 +291,22 @@ class PotenciaFracionariaTest {
         }
 
         @Test
+        void digitosExtrasDoIncrementoPequeno() {
+            assertEquals(43, PotenciaFracionaria.digitosExtrasIncremento(
+                    d("1.0000000000000000000000000000000000000001"), 1, 1000));
+            assertEquals(3, PotenciaFracionaria.digitosExtrasIncremento(d("1.12"), 1, 12));
+            assertEquals(3, PotenciaFracionaria.digitosExtrasIncremento(d("0.99"), 1, 2));
+            assertEquals(0, PotenciaFracionaria.digitosExtrasIncremento(d("2"), 5, 1));
+            assertEquals(2, PotenciaFracionaria.digitosExtrasIncremento(d("1.5"), 1, 10));
+        }
+
+        @Test
+        void expoenteDecimalDeBaseMinusculaNaoSubtransborda() {
+            assertEquals(-200.0, PotenciaFracionaria.expoenteDecimal(d("1E-200"), 1, 1), 1e-9);
+            assertEquals(300.0, PotenciaFracionaria.expoenteDecimal(d("1E+300"), 1, 1), 1e-9);
+        }
+
+        @Test
         void expoenteDecimalEstimaALogaritmo() {
             assertEquals(180.0, PotenciaFracionaria.expoenteDecimal(d("10"), 180, 1), 1e-9);
             assertEquals(-90.0, PotenciaFracionaria.expoenteDecimal(d("0.01"), 45, 1), 1e-9);

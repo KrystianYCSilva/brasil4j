@@ -266,7 +266,7 @@ public final class Juros {
      */
     public <T extends Dinheiro> T jurosSimples(
             T capital, Percentual taxa, Prazo prazo, MetodoArredondamento arredondamento) {
-        exigirMonetario(capital, arredondamento);
+        exigirCapital(capital);
         return taxaProporcional(taxa, prazo).aplicarSobre(capital, arredondamento);
     }
 
@@ -299,7 +299,7 @@ public final class Juros {
      */
     public <T extends Dinheiro> T montanteSimples(
             T capital, Percentual taxa, Prazo prazo, MetodoArredondamento arredondamento) {
-        exigirMonetario(capital, arredondamento);
+        exigirCapital(capital);
         return taxaProporcional(taxa, prazo).acrescentarEm(capital, arredondamento);
     }
 
@@ -332,7 +332,7 @@ public final class Juros {
      */
     public <T extends Dinheiro> T jurosCompostos(
             T capital, Percentual taxa, Prazo prazo, MetodoArredondamento arredondamento) {
-        exigirMonetario(capital, arredondamento);
+        exigirCapital(capital);
         return taxaEquivalente(taxa, prazo).aplicarSobre(capital, arredondamento);
     }
 
@@ -365,7 +365,7 @@ public final class Juros {
      */
     public <T extends Dinheiro> T montanteComposto(
             T capital, Percentual taxa, Prazo prazo, MetodoArredondamento arredondamento) {
-        exigirMonetario(capital, arredondamento);
+        exigirCapital(capital);
         return taxaEquivalente(taxa, prazo).acrescentarEm(capital, arredondamento);
     }
 
@@ -395,7 +395,7 @@ public final class Juros {
      * @throws IllegalArgumentException se a série ou o resultado forem rejeitados
      */
     public <T extends Dinheiro> T aplicarSerie(T capital, List<Percentual> taxas, MetodoArredondamento arredondamento) {
-        exigirMonetario(capital, arredondamento);
+        exigirCapital(capital);
         return taxaAcumulada(taxas).acrescentarEm(capital, arredondamento);
     }
 
@@ -457,10 +457,6 @@ public final class Juros {
         return Objects.requireNonNull(capital, "O capital não pode ser nulo.");
     }
 
-    private static void exigirMonetario(Dinheiro capital, MetodoArredondamento arredondamento) {
-        exigirCapital(capital);
-        AritmeticaMonetaria.exigirArredondamento(arredondamento);
-    }
 
     /** Igualdade pelo contexto e pela identidade ({@code equals}) das regras configuradas. */
     @Override

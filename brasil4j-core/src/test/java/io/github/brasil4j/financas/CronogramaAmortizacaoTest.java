@@ -171,6 +171,7 @@ class CronogramaAmortizacaoTest {
         assertNotEquals(a, CronogramaAmortizacao.de(r("300.00"), UM_PCT, outra));
         assertNotEquals(a, CronogramaAmortizacao.de(r("301.00"), UM_PCT, Collections.singletonList(
                 ParcelaAmortizacao.de(1, r("301.00"), r("3.00"), r("301.00")))));
+        assertNotEquals(a.hashCode(), CronogramaAmortizacao.de(r("300.00"), Percentual.de("2"), americano()).hashCode());
         assertFalse(a.equals("cronograma"));
         assertFalse(a.equals(null));
         assertEquals("CronogramaAmortizacao[principal=BRL 300.00, taxaPorPeriodo=1%, parcelas=3, totalJuros=BRL 9.00,"

@@ -66,7 +66,7 @@ final class ProdutoFatores implements ValorExato {
             return;
         }
         int sinal = compararCom(t > 0 ? LIMITE_SUPERIOR : LIMITE_INFERIOR);
-        if (sinal != 0 && (sinal > 0) == (t > 0)) {
+        if (t > 0 ? sinal > 0 : sinal < 0) {
             throw new IllegalArgumentException(MENSAGEM_MAGNITUDE);
         }
     }

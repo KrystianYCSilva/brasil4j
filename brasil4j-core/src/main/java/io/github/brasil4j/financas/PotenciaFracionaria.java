@@ -105,9 +105,7 @@ final class PotenciaFracionaria {
             if ((e & 1) == 1) {
                 resultado = resultado.multiply(fator, contexto);
             }
-            if (e > 1) {
-                fator = fator.multiply(fator, contexto);
-            }
+            fator = fator.multiply(fator, contexto);
         }
         return resultado;
     }
@@ -129,7 +127,7 @@ final class PotenciaFracionaria {
                 return -1;
             }
             if (yInferior.compareTo(ySuperior) == 0 && cInferior.compareTo(cSuperior) == 0) {
-                return yInferior.compareTo(cInferior);
+                return 0;
             }
         }
         return y.pow(Math.toIntExact(a)).compareTo(c.pow(Math.toIntExact(b)));
@@ -149,7 +147,7 @@ final class PotenciaFracionaria {
         }
         BigDecimal limite = t > 0 ? LIMITE_SUPERIOR : LIMITE_INFERIOR;
         int sinal = compararPotencias(base, numerador, limite, denominador);
-        if (sinal != 0 && (sinal > 0) == (t > 0)) {
+        if (t > 0 ? sinal > 0 : sinal < 0) {
             throw new IllegalArgumentException(MENSAGEM_MAGNITUDE);
         }
     }
@@ -170,7 +168,7 @@ final class PotenciaFracionaria {
     }
 
     /** {@code E = max(0, -⌊log10|p·i|⌋)}: dígitos extras para que o incremento pequeno não suma (custo apenas). */
-    private static strictfp int digitosExtrasIncremento(BigDecimal base, long numerador, long denominador) {
+    static strictfp int digitosExtrasIncremento(BigDecimal base, long numerador, long denominador) {
         BigDecimal incremento = base.subtract(BigDecimal.ONE);
         int expoente = incremento.precision() - incremento.scale() - 1;
         double ordem = expoente + StrictMath.log10((double) numerador / denominador);
