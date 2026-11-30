@@ -89,6 +89,14 @@ class ParcelaAmortizacaoTest {
     }
 
     @Test
+    void nulosSaoVerificadosAntesDoNumero() {
+        assertEquals("O saldo inicial não pode ser nulo.", assertThrowsExactly(NullPointerException.class,
+                () -> ParcelaAmortizacao.de(0, null, r("0.00"), r("0.00"))).getMessage());
+        assertEquals("A amortização não pode ser nula.", assertThrowsExactly(NullPointerException.class,
+                () -> ParcelaAmortizacao.de(-1, r("1.00"), r("0.00"), null)).getMessage());
+    }
+
+    @Test
     void prestacaoAcimaDe38DigitosEhRejeitadaNaFabrica() {
         Real saldo = r("999999999999999999999999999999999999.99");
         IllegalArgumentException erro = assertThrowsExactly(IllegalArgumentException.class,

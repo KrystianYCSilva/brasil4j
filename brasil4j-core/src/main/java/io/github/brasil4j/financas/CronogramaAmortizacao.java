@@ -2,7 +2,7 @@ package io.github.brasil4j.financas;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -18,6 +18,10 @@ import java.util.Objects;
  * construção, com até {@code 38} dígitos, e retêm a política do principal. Quando o saldo zera antes da parcela
  * {@code n} (quitação antecipada), as parcelas seguintes têm todos os campos zero. A lista é copiada defensivamente e a
  * política de arredondamento não integra a igualdade.
+ *
+ * <p>A fábrica <b>não</b> confere a coerência dos juros com {@code taxaPorPeriodo}: a taxa é registrada como
+ * informada e o cálculo dos juros pertence ao motor ({@link SistemaAmortizacao} usa {@code taxa.aplicarSobre(saldo)};
+ * um {@link MotorAmortizacao} do consumidor responde pelos próprios juros).
  *
  * @param <T> subtipo monetário do principal e de todas as parcelas
  */
@@ -68,10 +72,23 @@ public final class CronogramaAmortizacao<T extends Dinheiro> {
         Objects.requireNonNull(taxaPorPeriodo, "A taxa por período não pode ser nula.");
         Objects.requireNonNull(parcelas, MENSAGEM_LISTA);
         exigirDominio(principal, taxaPorPeriodo, parcelas.size());
-        @SuppressWarnings("unchecked")
-        ParcelaAmortizacao<T>[] copia = parcelas.toArray(new ParcelaAmortizacao[0]);
+        List<ParcelaAmortizacao<T>> copia = copiar(parcelas.toArray());
         exigirEncadeamento(principal, copia);
-        return new CronogramaAmortizacao<>(principal, taxaPorPeriodo, Collections.unmodifiableList(Arrays.asList(copia)));
+        return new CronogramaAmortizacao<>(principal, taxaPorPeriodo, Collections.unmodifiableList(copia));
+    }
+
+    /** Cópia defensiva com o tipo de cada item verificado (uma lista bruta poluída falha com mensagem estática). */
+    @SuppressWarnings("unchecked")
+    private static <T extends Dinheiro> List<ParcelaAmortizacao<T>> copiar(Object[] itens) {
+        List<ParcelaAmortizacao<T>> copia = new ArrayList<>(itens.length);
+        for (Object item : itens) {
+            Objects.requireNonNull(item, MENSAGEM_LISTA);
+            if (!(item instanceof ParcelaAmortizacao)) {
+                throw new IllegalArgumentException("A lista de parcelas deve conter somente parcelas de amortização.");
+            }
+            copia.add((ParcelaAmortizacao<T>) item);
+        }
+        return copia;
     }
 
     /** Domínio comum aos cronogramas e aos motores nativos, validado antes de alocar ou iterar. */
@@ -87,10 +104,10 @@ public final class CronogramaAmortizacao<T extends Dinheiro> {
         }
     }
 
-    private static void exigirEncadeamento(Dinheiro principal, ParcelaAmortizacao<?>[] parcelas) {
+    private static void exigirEncadeamento(Dinheiro principal, List<? extends ParcelaAmortizacao<?>> parcelas) {
         Dinheiro saldoEsperado = principal;
-        for (int k = 0; k < parcelas.length; k++) {
-            ParcelaAmortizacao<?> parcela = Objects.requireNonNull(parcelas[k], MENSAGEM_LISTA);
+        for (int k = 0; k < parcelas.size(); k++) {
+            ParcelaAmortizacao<?> parcela = parcelas.get(k);
             if (parcela.getNumero() != k + 1) {
                 throw new IllegalArgumentException("A numeração das parcelas deve ser contígua a partir de 1.");
             }

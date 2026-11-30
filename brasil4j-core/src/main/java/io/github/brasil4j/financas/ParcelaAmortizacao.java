@@ -45,12 +45,12 @@ public final class ParcelaAmortizacao<T extends Dinheiro> {
      *     {@code 38} dígitos
      */
     public static <T extends Dinheiro> ParcelaAmortizacao<T> de(int numero, T saldoInicial, T juros, T amortizacao) {
-        if (numero < 1) {
-            throw new IllegalArgumentException("O número da parcela deve ser positivo.");
-        }
         Objects.requireNonNull(saldoInicial, "O saldo inicial não pode ser nulo.");
         Objects.requireNonNull(juros, "Os juros não podem ser nulos.");
         Objects.requireNonNull(amortizacao, "A amortização não pode ser nula.");
+        if (numero < 1) {
+            throw new IllegalArgumentException("O número da parcela deve ser positivo.");
+        }
         OperacoesTipadas.exigirMesmaMoeda(saldoInicial, juros);
         OperacoesTipadas.exigirMesmaMoeda(saldoInicial, amortizacao);
         if (saldoInicial.isNegativo()) {

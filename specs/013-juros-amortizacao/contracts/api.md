@@ -164,6 +164,9 @@ public final class CronogramaAmortizacao<T extends Dinheiro> {
   - `numero` contíguo `1..n`, `saldoInicial_1 == principal`, `saldoInicial_k == saldoFinal_{k-1}` e `saldoFinal_n == 0`;
   - totais calculados e validados (`38` dígitos) na construção, retendo a política do principal;
   - a lista é copiada defensivamente; o `MetodoArredondamento` não integra a igualdade.
+  - a cópia verifica o tipo de cada item: uma lista bruta poluída falha com `IllegalArgumentException("A lista de parcelas deve conter somente parcelas de amortização.")`;
+  - a fábrica **não** confere a coerência dos juros com `taxaPorPeriodo` (registrada como informada): os juros pertencem ao motor (`taxa.aplicarSobre(saldo)` nos nativos; o motor do consumidor responde pelos seus).
+- Ordem de validação de `ParcelaAmortizacao.de`: nulos (`NullPointerException`) antes de `numero >= 1` e das demais invariantes.
 - **Quitação antecipada**: quando o saldo zera antes da parcela `n`, as parcelas seguintes têm todos os campos zero. É o único caso em que `saldoInicial` pode ser `0`.
 
 **Geração nativa** (`SistemaAmortizacao.gerar`, `price(regra)`):

@@ -131,6 +131,16 @@ class CronogramaAmortizacaoTest {
     }
 
     @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void listaPoluidaPorTipoBrutoFalhaComMensagemEstatica() {
+        List poluida = new ArrayList(americano());
+        poluida.add(1, "não é parcela");
+        IllegalArgumentException erro = assertThrowsExactly(IllegalArgumentException.class,
+                () -> CronogramaAmortizacao.de(r("300.00"), UM_PCT, poluida));
+        assertEquals("A lista de parcelas deve conter somente parcelas de amortização.", erro.getMessage());
+    }
+
+    @Test
     void totaisAcimaDe38DigitosSaoRejeitadosNaFabrica() {
         Real principal = r("900000000000000000000000000000000000.00");
         Real juros = r("400000000000000000000000000000000000.00");
