@@ -165,9 +165,9 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
   - `ArchitectureTest` sem alteração e verde; japicmp contra a última tag (T005) sem incompatibilidade;
   - busca confirmando que nenhum arquivo novo importa tipos da Spec 012 nem de `identidade` (`FR-010`, `AR-5`);
   - `./mvnw -B clean verify` em JDK 8 e 21 (JaCoCo `>= 90/85`, DocLint, Dokka); `python3 scripts/check-bytecode.py`; PIT no limiar vigente (`90`) sem rebaixá-lo.
-- [ ] T059 Revisão independente do código por outro modelo, com a checklist de 12 lentes (`VI.9`); registrar achados em `analysis.md`
-- [ ] T060 Resolver os achados MUST FIX e SHOULD FIX, cada um primeiro como teste RED
-- [ ] T061 Após T060: **repetir** os gates afetados de T058, reexecutar a análise de consistência e registrar a evidência final em `analysis.md` §5 (comandos, datas ISO 8601, pontuações)
+- [X] T059 Revisão independente do código por outro modelo, com a checklist de 12 lentes (`VI.9`); registrar achados em `analysis.md`
+- [X] T060 Resolver os achados MUST FIX e SHOULD FIX, cada um primeiro como teste RED
+- [X] T061 Após T060: **repetir** os gates afetados de T058, reexecutar a análise de consistência e registrar a evidência final em `analysis.md` §5 (comandos, datas ISO 8601, pontuações)
 - [ ] T062 Abrir PR `feature/013-juros-amortizacao` → `develop` com todos os checks verdes (`VII.2`, `VII.3`)
 
 ## Dependencies & Execution Order

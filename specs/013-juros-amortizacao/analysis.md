@@ -5,6 +5,72 @@
 - **Escopo:** análise pré-código (estilo `speckit-analyze`, somente leitura) entre `spec.md`, `plan.md`, `tasks.md`, `contracts/api.md`, `research.md` e a constituição v0.6.0. Nenhum código de produção foi escrito.
 - **Origem:** rascunho da sessão Antigravity `9afeb0a6`, verificado de forma independente.
 
+## 00. Análise v3: implementação, revisão e evidência (2026-11-30)
+
+Esta seção prevalece sobre as seções seguintes, que ficam como histórico.
+
+**Ajustes depois da Spec 015** (`a821d91`):
+- a branch foi rebaseada sobre `ab25b44`, que já contém as Specs 012 e 015;
+- `RegraDominio`, `AplicacaoRegra` e `LimitesMonetarios` são reutilizados da 015, sem nova definição;
+- as fontes foram renumeradas para **F-25** (juros e equivalência) e **F-26** (Price e SAC), porque a F-24 pertence à 015 (UF→DDD);
+- os nomes seguem a convenção `deX` e a política de nulos é NPE;
+- o gate de mutação é 90%.
+
+**Ciclos TDD:** o RED de cada comportamento está no corpo dos commits.
+
+| Comportamento | Commit | RED | GREEN |
+| --- | --- | --- | --- |
+| `Prazo` e `ConvencaoDias` | `e41b46e` | 11 falhas por UOE | 30 |
+| `PotenciaFracionaria` | `e41b46e` | 85 falhas por UOE | 85 |
+| Juros simples e compostos (US1) | `f276673` | 16 falhas e 319 erros | 341 |
+| Séries | `3e62eb1` | 3 falhas e 13 erros | 16 |
+| Parcela e cronograma | `dd4b5a6` | 7 falhas e 11 erros | 18 |
+| Motores Price, SAC e motor americano do consumidor | `dd4b5a6` | 11 falhas e 36 erros | 57 |
+| Kotlin | `f7a1394` | 1 falha e 4 erros | 6 |
+
+A caracterização de `CalculadoraFinanceira` ficou verde antes e depois da extração de `ValidacaoContexto`.
+
+**Vetores:**
+- 91 linhas (13 casos × 7 modos, fator e taxa) congeladas em `JurosVetoresEquivalenceTest`, com valores esperados de um oráculo Python `decimal` de 250 dígitos, independente da implementação.
+- A saída é idêntica em JDK 8 e 21.
+
+**Revisão independente de código (T059).** O Codex estava sem créditos e o Antigravity sem cota (reinício em cerca de 86 h). Por isso as duas revisões foram feitas por modelos Claude, o que dá **independência menor que a de um fornecedor diferente**.
+- **Claude Sonnet (12 lentes):** APROVA, sem MUST nem SHOULD FIX. Ele fez fuzz contra oráculos exatos, com 0 divergências: 3.000 casos de `fatorComposto` nos 6 modos e 20.000 cronogramas Price. Deixou quatro sugestões.
+- **Claude Opus (revisão numérica adversarial):** REFUTADO por **término e desempenho**, sem nenhum valor errado. Foram comparados cerca de 96 mil casos com o oráculo exato, e a saída foi idêntica byte a byte em JDK 8 e 21. O defeito:
+  - em `taxaAcumulada` com `UP`, quando ∏(1+i) = 1 exatamente, a envoltória cruzava o zero e o laço dobrava a precisão sem decidir;
+  - com 10.000 itens isso levava 487 s.
+
+**Correções (T060), com TDD:**
+- **`a8f78e4`:** quando a envoltória cruza o zero, o sinal é decidido uma vez por comparação exata. O produto exato em árvore é calculado uma única vez e reaproveitado. `strictfp` em `exigirMagnitude`. D3 (passo 6) e D6 atualizados.
+  - RED: `ArredondamentoTerminacaoTest`, 25 casos com limite de 2 s, estourou o tempo. Um dublê com envoltória que nunca fica exata não terminava em nenhum dos 7 modos.
+  - Depois:
+
+    | Série | Antes | Depois |
+    | --- | --- | --- |
+    | 10.000 itens em `UP` | 486.604 ms | 330 ms (JDK 21) e 403 ms (JDK 8) |
+    | `casos7` | 59.127 ms | 181 ms (JDK 8) |
+
+- **`f5aa581`:**
+  - cópia tipada das parcelas, com IAE para lista crua poluída;
+  - documentação de que a fábrica não confere os juros contra a taxa;
+  - nulos verificados antes do número da parcela.
+- **`55f1bd7`:** `Int.periodos` passa a `Int.prazoEmPeriodos`.
+
+Nenhum achado foi rejeitado. A salvaguarda geral por bisseção não foi implementada: fora do zero a envoltória sempre termina, e um teste com um dublê demonstra isso.
+
+**Gates (T061), em `55f1bd7`:**
+
+| Gate | Resultado |
+| --- | --- |
+| `clean verify` | core 22.167 + 105 ITs, Kotlin 83 + 101 ITs, exemplos 73, iguais em JDK 21 e JDK 8 |
+| JaCoCo | core 99,5% de linhas e 95,6% de branches; Kotlin 98,5% e 100% |
+| Bytecode | 52 nos dois JARs |
+| PIT, limiar 90 | global 91,38% (1.897 de 2.076); `financas` 90,3% (1.494 de 1.654) |
+| japicmp contra v0.2.0 | exit 0, sem incompatibilidade |
+| Desempenho no domínio padrão | pior caso do fallback exato em cerca de 1 s, dentro de D2; nenhuma classe de teste passa de 2 s |
+
+**Veredito v3:** nenhum achado aberto. Pronto para o PR (T062).
+
 ## 0. Análise v2, depois da revisão do plano (2026-11-28, `d764ebc`)
 
 A revisão de plano do Codex deu **REPROVA**. Todos os pontos foram recalculados de forma independente e aceitos. As decisões do mantenedor também foram aplicadas, e a revisão está no commit `d764ebc`. As seções 1 a 4 abaixo registram a análise v1 e valem como histórico. Onde houver conflito, esta seção prevalece.
@@ -52,13 +118,13 @@ Programa descartável (`BigDecimal` de `100` dígitos, `HALF_EVEN`, raiz por New
 | SAC `1000.00/1%/12`: `83.34` ×4, `83.33` ×8, juros `65.00` | confere |
 | SAC `0.01/3`: `0.01, 0.00, 0.00` | confere |
 
-**Divergências registradas** (nenhum valor numérico estava errado): (a) Price `R$ 0.01`/`3` não "quita antes", a prestação arredondada é `0.00` e a última parcela absorve o saldo; só `R$ 0.02` quita antes; (b) `fatorSimples` só é exato para prazo inteiro; (c) critério de parada do Newton trocado por `6` iterações fixas; (d) limites de `Percentual` (`38` dígitos, escala `40`) ausentes no rascunho; (e) caso Price degenerado `R$ 1.00`/`1200` não previsto; (f) IDs `F-22`/`F-23` pertencem à Spec 012, corrigidos para `F-24`/`F-25`.
+**Divergências registradas** (nenhum valor numérico estava errado): (a) Price `R$ 0.01`/`3` não "quita antes", a prestação arredondada é `0.00` e a última parcela absorve o saldo; só `R$ 0.02` quita antes; (b) `fatorSimples` só é exato para prazo inteiro; (c) critério de parada do Newton trocado por `6` iterações fixas; (d) limites de `Percentual` (`38` dígitos, escala `40`) ausentes no rascunho; (e) caso Price degenerado `R$ 1.00`/`1200` não previsto; (f) IDs `F-22`/`F-23` pertencem à Spec 012, corrigidos para `F-25`/`F-26`.
 
 ## 2. Achados da análise de consistência
 
 | # | Gravidade | Categoria | Achado | Resolução |
 | --- | --- | --- | --- | --- |
-| A1 | ALTA | Proveniência | O rascunho usava `F-22`/`F-23`, já reservados à Spec 012; `develop` usa até `F-21`. | `spec.md`, `plan.md`, `tasks.md` usam `F-24`/`F-25` (T037). Resolvido. |
+| A1 | ALTA | Proveniência | O rascunho usava `F-22`/`F-23`, já reservados à Spec 012; `develop` usa até `F-21`. | `spec.md`, `plan.md`, `tasks.md` usam `F-25`/`F-26` (T037). Resolvido. |
 | A2 | ALTA | Inconsistência de contrato | Fatores arredondados antes de subtrair `1` perdem dígitos (31 em vez de 34) e zeram taxas minúsculas; contradizia o vetor `12%` a.a. → a.m. do próprio rascunho. | Taxa efetiva `round(fatorTrabalho - 1)` em `spec.md` (Clarifications, FR-003), `contracts/api.md` e `research.md` D4. Resolvido. |
 | A3 | ALTA | Cobertura | Caso de borda do Price com prestação arredondada `<=` juros não estava especificado (amortização negativa possível). | `FR-006` com `clamp(prestação - juros, 0, saldo)`, edge case, tabela D7 e teste T025. Resolvido (decisão de negócio ao mantenedor, ver seção 4). |
 | A4 | MÉDIA | Ambiguidade | `aplicarSerie` não dizia se devolve juros ou montante. | Clarifications e `contracts/api.md`: devolve o montante. Resolvido. |
@@ -66,7 +132,7 @@ Programa descartável (`BigDecimal` de `100` dígitos, `HALF_EVEN`, raiz por New
 | A6 | MÉDIA | Determinismo | Parada do Newton por convergência cria ramo inalcançável e dependente do dado (PIT) e não prova identidade JDK 8/21. | `6` iterações fixas com demonstração de convergência (`research.md` D3); vetores congelados rodam nos dois JDKs (T010, T019, T042). Resolvido. |
 | A7 | MÉDIA | Referência cruzada | `spec.md` e `checklists/requirements.md` apontavam `research.md` D4 para o caso Price; o correto é D7. | Corrigido nos dois arquivos. Resolvido. |
 | A8 | MÉDIA | Referência cruzada | `plan.md` citava T047 para a revisão independente; em `tasks.md` é T045. `quickstart.md` citava T006/T040 e um `Real.zero()` inexistente. | `plan.md`, `quickstart.md` ajustados (`Real.deInteiro(0)`, T024, T035). Resolvido. |
-| A9 | MÉDIA | Dependência | A numeração `F-24`/`F-25` e os blocos de `README`, `CHANGELOG` e `docs/*` dependem da integração da Spec 012. | Gate T004 em `tasks.md` e decisão "Delivery order" no plano; `JurosAmortizacao.kt` separado de `Financas.kt`. Mitigado. |
+| A9 | MÉDIA | Dependência | A numeração `F-25`/`F-26` e os blocos de `README`, `CHANGELOG` e `docs/*` dependem da integração da Spec 012. | Gate T004 em `tasks.md` e decisão "Delivery order" no plano; `JurosAmortizacao.kt` separado de `Financas.kt`. Mitigado. |
 | A10 | MÉDIA | Conformidade `FR-009` | Nada verificava que 013 não importa tipos da 012. | T041 inclui a busca por imports da Spec 012. Resolvido. |
 | A11 | BAIXA | Conformidade `JA-5` | Argumentos nulos lançam `IllegalArgumentException`, não `NullPointerException`. | Documentado em `FR-008` e `contracts/api.md`; é a política já publicada em `Percentual`/`Dinheiro`/`AritmeticaMonetaria`. Aceito. |
 | A12 | BAIXA | TDD | Teste RED de interface inexistente falharia por erro de compilação, não pelo motivo esperado. | `tasks.md` (cabeçalho e T024): esqueleto mínimo que compila e lança `UnsupportedOperationException`. Resolvido. |
@@ -85,7 +151,7 @@ Contagem: **CRÍTICA** 0; **ALTA** 3 (resolvidas); **MÉDIA** 7 (6 resolvidas, 1
 | `FR-004` (operações monetárias genéricas) | T014, T015, T017, T018 |
 | `FR-005` (contrato, valores, invariantes) | T020–T024, T027, T028 |
 | `FR-006` (Price e SAC) | T025, T026, T028, T029 |
-| `FR-007` (Kotlin, exemplos, `F-24`/`F-25`) | T031–T040 |
+| `FR-007` (Kotlin, exemplos, `F-25`/`F-26`) | T031–T040 |
 | `FR-008` (erros estáticos, nulos) | T008, T012, T013, T017, T020, T022 |
 | `FR-009` (aditivo, sem Spec 012) | T041 |
 | `SC-001` (34 dígitos, JDK 8/21) | T010, T019, T042 |
@@ -101,7 +167,7 @@ Todos os requisitos e critérios têm ao menos uma tarefa; toda tarefa de códig
 - `II.1`–`II.3`: invariantes nos tipos de valor; calendário e índices fora do escopo; sem dependência entre contextos.
 - `III.1`–`III.3`: TDD por invariante, vetores congelados, `*JarIT` Java e Kotlin.
 - `IV.1`–`IV.6`: Java 8 puro (`BigDecimal.sqrt` evitado), só JDK no core, JaCoCo, japicmp `v0.2.0`, PIT `>= 89`, DocLint e Dokka.
-- `V.2`, `V.5`, `V.6`: `F-24`/`F-25` `CONVENCAO_TECNICA`, nenhum termo "oficial", convenções e sistemas como opções do consumidor.
+- `V.2`, `V.5`, `V.6`: `F-25`/`F-26` `CONVENCAO_TECNICA`, nenhum termo "oficial", convenções e sistemas como opções do consumidor.
 - `VI.1`–`VI.9`: gate completo no plano; revisão independente em T045.
 - `VII.1`–`VII.4`: branch `feature/*` de `develop`, PR com checks, `CHANGELOG`.
 
