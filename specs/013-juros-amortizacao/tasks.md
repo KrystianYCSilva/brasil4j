@@ -114,36 +114,36 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 ## Phase 5: User Story 3 — Cronogramas Price e SAC (P1)
 
-- [ ] T038 [US3] TDD RED `ParcelaAmortizacaoTest.java`:
+- [X] T038 [US3] TDD RED `ParcelaAmortizacaoTest.java`:
   - derivados calculados na fábrica, com a política de `saldoInicial`;
   - rejeições exatas: `numero < 1`, moedas diferentes com mensagem estática antes de somar, `saldoInicial < 0`, `juros < 0`, amortização fora de `0..saldo`, nulos (`NullPointerException`), `prestacao` acima de `38` dígitos;
   - `equals`/`hashCode`/`toString`.
-- [ ] T039 [US3] GREEN `ParcelaAmortizacao.java`
-- [ ] T040 [US3] TDD RED `CronogramaAmortizacaoTest.java`:
+- [X] T039 [US3] GREEN `ParcelaAmortizacao.java`
+- [X] T040 [US3] TDD RED `CronogramaAmortizacaoTest.java`:
   - encadeamento, numeração, saldo final zero, principal `> 0`, taxa `>= 0%`, `1..1200`;
   - totais calculados na construção com a política do principal; estouro de `38` dígitos na fábrica;
   - cópia defensiva, quitação antecipada, `equals`/`hashCode`/`toString`.
-- [ ] T041 [US3] GREEN `CronogramaAmortizacao.java`
-- [ ] T042 [US3] TDD RED contrato (`TQ-3`, `DQ-9`):
+- [X] T041 [US3] GREEN `CronogramaAmortizacao.java`
+- [X] T042 [US3] TDD RED contrato (`TQ-3`, `DQ-9`):
   - esqueletos de `MotorAmortizacao.java`/`SistemaAmortizacao.java` e o abstrato `MotorAmortizacaoContractTest`;
   - o contrato abstrato cobre: nulos com `NullPointerException` e entradas inválidas (principal `<= 0`, taxa negativa, `n` fora de `1..1200`) com `IllegalArgumentException`, tipos exatos e validação antes de alocar; `Σ amortização == principal`; encadeamento; saldo final zero; juros e amortizações `>= 0`; totais; preservação de subtipo e moeda; determinismo;
   - o contrato **não** impõe a regra do Price ao SAC nem ao motor americano;
   - é estendido por `PriceMotorContractTest` (padrão), `PriceToleranteMotorContractTest` (`price(aceitarTudo())`), `SacMotorContractTest` e `AmortizacaoAmericanaConsumidorContractTest`.
-- [ ] T043 [P] [US3] TDD RED `SacTest.java`: vetores D8 (`83.34 ×4`, juros `10.00 … 0.83`, `65.00`, última `84.16`), `R$ 0.01` em `3`, `0`/`3` casas (`2000`/`33666`, `20.000`/`336.666`), `0%`, `n = 1`, amortizações repetidas e zeradas
-- [ ] T044 [US3] GREEN `ConstrutorCronograma.java`, `MotorSac.java` e `SistemaAmortizacao.SAC`
-- [ ] T045 [P] [US3] TDD RED `PriceTest.java`:
+- [X] T043 [P] [US3] TDD RED `SacTest.java`: vetores D8 (`83.34 ×4`, juros `10.00 … 0.83`, `65.00`, última `84.16`), `R$ 0.01` em `3`, `0`/`3` casas (`2000`/`33666`, `20.000`/`336.666`), `0%`, `n = 1`, amortizações repetidas e zeradas
+- [X] T044 [US3] GREEN `ConstrutorCronograma.java`, `MotorSac.java` e `SistemaAmortizacao.SAC`
+- [X] T045 [P] [US3] TDD RED `PriceTest.java`:
   - prestação racional exata (`88.85`/`88.84`/`66.19`; `TETO` `88.90`/`66.25`; `PISO` `88.84`/`88.90`/`66.14`);
   - `10^30` (`…000.75`); última = saldo residual + juros; `0`/`3` casas (`34003`, `340.023`);
   - `0%` por rateio (`R$ 0.01/3` aceito); `n = 1`; quitação antecipada `R$ 0.02/3` e `R$ 1.00/100`.
-- [ ] T046 [US3] TDD RED `PriceRegraPrimeiraParcelaTest.java`:
+- [X] T046 [US3] TDD RED `PriceRegraPrimeiraParcelaTest.java`:
   - **padrão**: rejeição exata, antes de gerar as demais, de `R$ 0.01/3` (`HALF_EVEN` e `TETO`), `R$ 1.00/1200` e `R$ 1000.00/1200`;
   - **customização**: `price(aceitarTudo())` gera `R$ 1.00/1200` (amortizações `0` até a `1200`, última prestação `1.01`, `Σ juros = 12.00`) e `R$ 0.01/3` (`0.00, 0.00, 0.01`); uma regra de consumidor com mensagem própria; `PRICE` equivale a `price(PRIMEIRA_PARCELA_AMORTIZA)`.
-- [ ] T047 [US3] GREEN `MotorPrice.java`, `SistemaAmortizacao.PRICE` e `price(regra)` (`dividirExato`, `clamp`, regra antes da geração)
-- [ ] T048 [US3] TDD RED `CronogramaPropriedadesTest.java`:
+- [X] T047 [US3] GREEN `MotorPrice.java`, `SistemaAmortizacao.PRICE` e `price(regra)` (`dividirExato`, `clamp`, regra antes da geração)
+- [X] T048 [US3] TDD RED `CronogramaPropriedadesTest.java`:
   - `n` em `1..1200`, taxas `0..10%`, principais `0.01..10^9`, `0/2/3` casas, sete modos, sementes fixas;
   - `PRICE` rejeita exatamente quando o oráculo racional independente indica degeneração; `price(aceitarTudo())` aceita todos;
   - monotonicidade dos juros só para os modos padrão; `motor()` equivale a `gerar`.
-- [ ] T049 [US3] Refatorar US3 (laço único, complexidade `<= 10`, Javadoc com regras padrão e invariantes universais); registrar red/green/refactor
+- [X] T049 [US3] Refatorar US3 (laço único, complexidade `<= 10`, Javadoc com regras padrão e invariantes universais); registrar red/green/refactor
 
 ## Phase 6: User Story 4 — Kotlin, JARs e exemplos (P2)
 
