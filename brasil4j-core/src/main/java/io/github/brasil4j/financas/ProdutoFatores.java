@@ -17,10 +17,10 @@ final class ProdutoFatores implements ValorExato {
     private static final double EXPOENTE_SEGURO = 179.0;
     private static final BigDecimal LIMITE_SUPERIOR = BigDecimal.ONE.scaleByPowerOfTen(180);
     private static final BigDecimal LIMITE_INFERIOR = BigDecimal.ONE.scaleByPowerOfTen(-180);
-    private static final int DIGITOS_COMPARACAO_INICIAL = 64;
-    private static final int DIGITOS_COMPARACAO_MAXIMO = 1024;
+    private static final int DIGITOS_COMPARACAO = 64;
 
     private final BigDecimal[] fatores;
+    private BigDecimal exato;
 
     ProdutoFatores(BigDecimal[] fatores) {
         this.fatores = fatores.clone();
@@ -37,28 +37,30 @@ final class ProdutoFatores implements ValorExato {
         if (c.signum() <= 0) {
             return 1;
         }
-        for (int w = DIGITOS_COMPARACAO_INICIAL; w <= DIGITOS_COMPARACAO_MAXIMO; w *= 2) {
-            BigDecimal inferior = produtoDirigido(w, RoundingMode.FLOOR);
-            BigDecimal superior = produtoDirigido(w, RoundingMode.CEILING);
-            if (inferior.compareTo(c) > 0) {
-                return 1;
-            }
-            if (superior.compareTo(c) < 0) {
-                return -1;
-            }
-            if (inferior.compareTo(superior) == 0) {
-                return 0;
-            }
+        BigDecimal inferior = produtoDirigido(DIGITOS_COMPARACAO, RoundingMode.FLOOR);
+        if (inferior.compareTo(c) > 0) {
+            return 1;
         }
-        return produtoExato(fatores).compareTo(c);
+        if (produtoDirigido(DIGITOS_COMPARACAO, RoundingMode.CEILING).compareTo(c) < 0) {
+            return -1;
+        }
+        return exato().compareTo(c);
+    }
+
+    /**
+     * Produto exato calculado uma única vez (árvore balanceada): limita o custo de qualquer número de comparações
+     * exatas ao de um produto de até {@code 10000 × 41} dígitos.
+     */
+    private BigDecimal exato() {
+        if (exato == null) {
+            exato = produtoExato(fatores);
+        }
+        return exato;
     }
 
     /** Guarda inclusiva {@code 10^-180 <= ∏ y_k <= 10^180}, com a faixa {@code 179 <= |t| <= 181} decidida em decimal. */
     void exigirMagnitude() {
-        double t = 0;
-        for (BigDecimal fator : fatores) {
-            t += PotenciaFracionaria.expoenteDecimal(fator, 1, 1);
-        }
+        double t = somaDosExpoentes();
         if (Math.abs(t) > EXPOENTE_REJEITADO) {
             throw new IllegalArgumentException(MENSAGEM_MAGNITUDE);
         }
@@ -69,6 +71,15 @@ final class ProdutoFatores implements ValorExato {
         if (t > 0 ? sinal > 0 : sinal < 0) {
             throw new IllegalArgumentException(MENSAGEM_MAGNITUDE);
         }
+    }
+
+    /** {@code Σ log10(y_k)} em {@code strictfp}, como a semente de {@link PotenciaFracionaria} (research D3.7). */
+    private strictfp double somaDosExpoentes() {
+        double t = 0;
+        for (BigDecimal fator : fatores) {
+            t += PotenciaFracionaria.expoenteDecimal(fator, 1, 1);
+        }
+        return t;
     }
 
     private BigDecimal produtoDirigido(int digitos, RoundingMode modo) {

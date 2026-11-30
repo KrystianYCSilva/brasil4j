@@ -20,17 +20,32 @@ final class ArredondamentoCorreto {
     private static final int FATOR_LIMITE_DOBRAS = 4;
     private static final BigDecimal DOIS = BigDecimal.valueOf(2);
     private static final BigDecimal QUATRO = BigDecimal.valueOf(4);
+    private static final int SINAL_DESCONHECIDO = 2;
 
     private ArredondamentoCorreto() {
     }
 
     static BigDecimal arredondar(ValorExato valor, BigDecimal deslocamento, Grade grade, int precisaoInicial) {
         int digitos = precisaoInicial;
+        int sinal = SINAL_DESCONHECIDO;
         while (true) {
             Optional<Intervalo> envoltoria = valor.envoltoria(digitos);
             if (envoltoria.isPresent()) {
                 BigDecimal inferior = envoltoria.get().getInferior().subtract(deslocamento);
                 BigDecimal superior = envoltoria.get().getSuperior().subtract(deslocamento);
+                if (inferior.signum() < 0 && superior.signum() > 0) {
+                    // Envoltória cruzando o zero: o zero é ponto crítico de todos os modos (UP e a grade de contexto
+                    // não têm vizinhos em torno dele). O sinal de T é decidido uma vez, exatamente, e a envoltória é
+                    // cortada no zero; T == 0 devolve o zero sem esperar o valor dirigido ficar exato.
+                    if (sinal == SINAL_DESCONHECIDO) {
+                        sinal = valor.compararCom(deslocamento);
+                    }
+                    if (sinal == 0) {
+                        return grade.arredondar(BigDecimal.ZERO);
+                    }
+                    inferior = sinal > 0 ? BigDecimal.ZERO : inferior;
+                    superior = sinal < 0 ? BigDecimal.ZERO : superior;
+                }
                 BigDecimal rInferior = grade.arredondar(inferior);
                 BigDecimal rSuperior = grade.arredondar(superior);
                 if (rInferior.compareTo(rSuperior) == 0) {
