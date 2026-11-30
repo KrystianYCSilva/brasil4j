@@ -21,7 +21,7 @@
 
 ## Versions
 
-Released: `v0.1.0`, `v0.2.0`. The `0.3.0-SNAPSHOT` on `develop` includes Specs 006–011 and 014. The unreleased CHANGELOG tracks what has been integrated. Maven Central publication is pending namespace approval; until then releases are tags plus GitHub Releases only, and tag adjustments may be needed when publication starts.
+Released: `v0.1.0`, `v0.2.0`, `v0.3.0` (Specs 006 and 008–015). `develop` carries the next SNAPSHOT; the CHANGELOG tracks what has been integrated since the last release. Maven Central publication is pending namespace approval; until then releases are tags plus GitHub Releases only, and tag adjustments may be needed when publication starts.
 
 ## Commits
 
