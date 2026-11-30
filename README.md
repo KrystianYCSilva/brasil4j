@@ -8,7 +8,7 @@ Biblioteca de domínio brasileiro para Java e Kotlin, com Java 8 como versão m�
 | Kotlin | `io.github.brasil4j:brasil4j-kotlin` | Value classes, operadores e extensões sobre o núcleo |
 | Exemplos *(somente repositório, sem deploy)* | [brasil4j-exemplos](brasil4j-exemplos/README.md) | Suítes de teste comentadas em Java e Kotlin demonstrando o uso prático da biblioteca |
 
-Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O build verifica testes, cobertura e JavaDoc. Em JDK 21, o verify verifica KDoc com Dokka e gera a referência Kotlin em target/dokka. A versão 0.2.0 é a última lançada, como tag e GitHub Release. A 0.3.0 está em preparação (`0.3.0-SNAPSHOT` em `develop`; veja o [CHANGELOG](CHANGELOG.md)). A publicação no Maven Central depende da verificação do namespace e ainda não ocorreu. [Guia do bundle local e do namespace](specs/004-publicacao-central/quickstart.md).
+Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O build verifica testes, cobertura e JavaDoc. Em JDK 21, o verify verifica KDoc com Dokka e gera a referência Kotlin em target/dokka. A versão 0.3.0 é a última lançada, como tag e GitHub Release (veja o [CHANGELOG](CHANGELOG.md)). A publicação no Maven Central depende da verificação do namespace e ainda não ocorreu. [Guia do bundle local e do namespace](specs/004-publicacao-central/quickstart.md).
 
 ## Especificações
 

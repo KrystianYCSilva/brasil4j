@@ -2,7 +2,9 @@
 
 ## Não lançado
 
-<!-- Notas preparadas para a v0.3.0. A data será registrada na branch de release. -->
+Nenhuma mudança desde a 0.3.0.
+
+## 0.3.0 — 2026-11-30
 
 ### NIS e composição de documentos (Specs 006 e 007)
 
