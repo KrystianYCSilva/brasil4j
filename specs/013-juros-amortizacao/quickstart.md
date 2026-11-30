@@ -85,9 +85,9 @@ MotorAmortizacao<Real> americano = (principal, taxa, n) -> {
 val capital = "1000.00".reais()
 val taxa = Percentual.de("1")
 
-capital.montanteComposto(taxa, 12.periodos)                                // BRL 1126.83
+capital.montanteComposto(taxa, 12.prazoEmPeriodos)                                // BRL 1126.83
 capital.montanteComposto(taxa, 45L diasEm ConvencaoDias.MES_COMERCIAL_30)  // BRL 1015.04
-capital.montanteComposto(taxa, 12.periodos, MetodoArredondamento.TETO)     // política explícita (sobrecarga)
+capital.montanteComposto(taxa, 12.prazoEmPeriodos, MetodoArredondamento.TETO)     // política explícita (sobrecarga)
 Percentual.de("12").equivalente(Prazo.fracao(1, 12)).fator                // 0.009488792934582974126355069193493956
 
 val cronograma = capital.amortizar(SistemaAmortizacao.PRICE, taxa, 12)

@@ -18,7 +18,7 @@ import io.github.brasil4j.kotlin.financas.diasEm
 import io.github.brasil4j.kotlin.financas.equivalente
 import io.github.brasil4j.kotlin.financas.montanteComposto
 import io.github.brasil4j.kotlin.financas.montanteSimples
-import io.github.brasil4j.kotlin.financas.periodos
+import io.github.brasil4j.kotlin.financas.prazoEmPeriodos
 import io.github.brasil4j.kotlin.financas.reais
 import java.math.BigDecimal
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -35,7 +35,7 @@ class JurosAmortizacaoKotlinExemplosTest {
     @DisplayName("Juros pró-rata com prazos idiomáticos e política explícita")
     fun jurosProRata() {
         val capital = "1000.00".reais()
-        assertEquals("1126.83".reais(), capital.montanteComposto(umPorCento, 12.periodos))
+        assertEquals("1126.83".reais(), capital.montanteComposto(umPorCento, 12.prazoEmPeriodos))
         assertEquals("1015.04".reais(), capital.montanteComposto(umPorCento, 45L diasEm ConvencaoDias.MES_COMERCIAL_30))
         assertEquals("1015.00".reais(), capital.montanteSimples(umPorCento, 45L diasEm ConvencaoDias.MES_COMERCIAL_30))
         assertEquals("1003.32".reais(), capital.montanteComposto(umPorCento, Prazo.fracao(1, 3), MetodoArredondamento.PISO))

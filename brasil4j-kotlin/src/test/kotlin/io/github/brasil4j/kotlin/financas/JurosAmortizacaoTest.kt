@@ -28,7 +28,7 @@ class JurosAmortizacaoTest {
 
     @Test
     fun `prazos idiomaticos`() {
-        assertEquals(Prazo.periodos(12), 12.periodos)
+        assertEquals(Prazo.periodos(12), 12.prazoEmPeriodos)
         assertEquals(Prazo.fracao(3, 2), 45L diasEm ConvencaoDias.MES_COMERCIAL_30)
         assertEquals(Prazo.fracao(366, 365), 366L diasEm ConvencaoDias.ANO_CIVIL_365)
     }
@@ -49,7 +49,7 @@ class JurosAmortizacaoTest {
         assertEquals(teto.jurosCompostos(capital, taxa, p), capital.jurosCompostos(taxa, p, teto))
         assertEquals(Juros.PADRAO.jurosCompostos(capital, taxa, p, pol), capital.jurosCompostos(taxa, p, pol))
         assertEquals(teto.jurosCompostos(capital, taxa, p, pol), capital.jurosCompostos(taxa, p, pol, teto))
-        assertEquals("1126.83".reais(), capital.montanteComposto(taxa, 12.periodos))
+        assertEquals("1126.83".reais(), capital.montanteComposto(taxa, 12.prazoEmPeriodos))
         assertEquals("1015.04".reais(), capital.montanteComposto(taxa, 45L diasEm ConvencaoDias.MES_COMERCIAL_30))
         assertEquals(teto.montanteComposto(capital, taxa, p), capital.montanteComposto(taxa, p, teto))
         val comPolitica: Real = capital.montanteComposto(taxa, p, MetodoArredondamento.PISO)
@@ -97,7 +97,7 @@ class JurosAmortizacaoTest {
             "1.00".reais().amortizar(SistemaAmortizacao.PRICE, taxa, 1200)
         }
         assertEquals("A prestação Price não amortiza o principal no primeiro período.", erro.message)
-        assertThrows(IllegalArgumentException::class.java) { capital.montanteSimples(Percentual.de("-50"), 3.periodos) }
+        assertThrows(IllegalArgumentException::class.java) { capital.montanteSimples(Percentual.de("-50"), 3.prazoEmPeriodos) }
     }
 
     @Test

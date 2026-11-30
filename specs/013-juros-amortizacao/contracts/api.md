@@ -211,7 +211,7 @@ public fun Percentual.proporcional(prazo: Prazo): Percentual                    
 public fun List<Percentual>.acumulada(): Percentual                             // + (juros)
 public fun <T : Dinheiro> T.amortizar(sistema: SistemaAmortizacao, taxaPorPeriodo: Percentual, parcelas: Int): CronogramaAmortizacao<T>
 public fun <T : Dinheiro> T.amortizar(motor: MotorAmortizacao<T>, taxaPorPeriodo: Percentual, parcelas: Int): CronogramaAmortizacao<T>
-public val Int.periodos: Prazo
+public val Int.prazoEmPeriodos: Prazo
 public infix fun Long.diasEm(convencao: ConvencaoDias): Prazo
 ```
 

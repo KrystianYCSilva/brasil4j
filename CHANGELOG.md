@@ -60,7 +60,7 @@
 - `Juros` imutável: `fatorSimples`, `fatorComposto`, `taxaProporcional`, `taxaEquivalente`, `fatorAcumulado` e `taxaAcumulada` corretamente arredondados uma única vez em todos os modos (inclusive empates), sem `double` no resultado e idênticos em JDK 8 e 21; juros e montantes simples e compostos e `aplicarSerie` genéricos em `<T extends Dinheiro>`, definidos pela taxa do prazo publicada em `Percentual`.
 - Padrões seguros substituíveis (`RegraDominio`): `Juros.REGRA_PRAZO_PADRAO` (`36600/1000`, `comRegraPrazo`), `Juros.REGRA_FATOR_SIMPLES_PADRAO` (`> 0`, `comRegraFatorSimples`) e `SistemaAmortizacao.PRIMEIRA_PARCELA_AMORTIZA` (`price(regra)`).
 - Amortização: contrato `MotorAmortizacao<T>`, `SistemaAmortizacao.PRICE` e `SAC` e valores `ParcelaAmortizacao<T>`/`CronogramaAmortizacao<T>` com invariantes universais validadas nas fábricas; o Price degenerado é rejeitado por padrão.
-- Kotlin: `jurosSimples`, `montanteSimples`, `jurosCompostos`, `montanteComposto`, `aplicarSerie`, `equivalente`, `proporcional`, `acumulada`, `amortizar(sistema|motor)`, `Int.periodos` e `diasEm`, com sobrecargas explícitas.
+- Kotlin: `jurosSimples`, `montanteSimples`, `jurosCompostos`, `montanteComposto`, `aplicarSerie`, `equivalente`, `proporcional`, `acumulada`, `amortizar(sistema|motor)`, `Int.prazoEmPeriodos` e `diasEm`, com sobrecargas explícitas.
 - Fontes registradas em `docs/fontes.md` como F-25 (juros e equivalência) e F-26 (Price e SAC), ambas `CONVENCAO_TECNICA`.
 
 ### CTPS histórica (Spec 014)

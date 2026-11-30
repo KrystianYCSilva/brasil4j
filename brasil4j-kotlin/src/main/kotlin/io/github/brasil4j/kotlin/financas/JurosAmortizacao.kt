@@ -14,7 +14,7 @@ import io.github.brasil4j.financas.SistemaAmortizacao
 // configuração (Juros) e política explícita é uma sobrecarga, sem argumento padrão (KA-6, Spec 015 D-07).
 
 /** Prazo de [this] períodos inteiros da taxa ([Prazo.periodos]); fora de `0..1000000` lança `IllegalArgumentException`. */
-public val Int.periodos: Prazo get() = Prazo.periodos(this.toLong())
+public val Int.prazoEmPeriodos: Prazo get() = Prazo.periodos(this.toLong())
 
 /** Traduz [this] dias já apurados em prazo pela [convencao] ([ConvencaoDias.emDias]). */
 public infix fun Long.diasEm(convencao: ConvencaoDias): Prazo = convencao.emDias(this)

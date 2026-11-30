@@ -24,7 +24,7 @@ class JurosAmortizacaoJarIT {
 
         val capital = "1000.00".reais()
         val taxa = Percentual.de("1")
-        assertEquals("1126.83".reais(), capital.montanteComposto(taxa, 12.periodos))
+        assertEquals("1126.83".reais(), capital.montanteComposto(taxa, 12.prazoEmPeriodos))
         assertEquals(Juros.PADRAO.montanteComposto(capital, taxa, Prazo.fracao(3, 2)),
             capital.montanteComposto(taxa, 45L diasEm ConvencaoDias.MES_COMERCIAL_30))
         assertEquals(BigDecimal("0.009488792934582974126355069193493956"),

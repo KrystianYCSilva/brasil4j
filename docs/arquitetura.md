@@ -26,7 +26,7 @@ Trabalhista confere o grupo histórico da CTPS segundo o leiaute S-2200 v2.5. O 
 | `brasil4j-core` | `io.github.brasil4j.trabalhista.ctps` | Perfil histórico de CTPS, conferência estrutural e proveniência. |
 | `brasil4j-kotlin` | `io.github.brasil4j.kotlin.identidade` | Value classes e extensões de documentos (`Cpf`, `Cnpj`, `Nis`), `parseOrNull` e `checkCtps` delegadas ao núcleo. |
 | `brasil4j-kotlin` | `io.github.brasil4j.kotlin.geografia` | Value class e extensão de código municipal sobre o núcleo. |
-| `brasil4j-kotlin` | `io.github.brasil4j.kotlin.financas` | Construtores fluentes, operadores aritméticos/comutativos, formatação/leitura/extenso e DSLs (`calcularReais`, `porCento`, `tabelaProgressivaReais`) sobre os tipos monetários do núcleo; extensões de juros e amortização (`montanteComposto`, `equivalente`, `amortizar`, `Int.periodos`, `diasEm`) em `JurosAmortizacao.kt`. |
+| `brasil4j-kotlin` | `io.github.brasil4j.kotlin.financas` | Construtores fluentes, operadores aritméticos/comutativos, formatação/leitura/extenso e DSLs (`calcularReais`, `porCento`, `tabelaProgressivaReais`) sobre os tipos monetários do núcleo; extensões de juros e amortização (`montanteComposto`, `equivalente`, `amortizar`, `Int.prazoEmPeriodos`, `diasEm`) em `JurosAmortizacao.kt`. |
 | `brasil4j-exemplos` | `io.github.brasil4j.exemplos.java` e `.kotlin` | Somente testes, sem deploy: exemplos executáveis dos dois artefatos (Spec 009). |
 
 ## Regras de dependência
