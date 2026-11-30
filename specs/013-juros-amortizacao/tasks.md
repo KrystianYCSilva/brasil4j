@@ -161,7 +161,7 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 ## Phase 8: Gates finais e entrega
 
-- [ ] T058 Gates:
+- [X] T058 Gates:
   - `ArchitectureTest` sem alteração e verde; japicmp contra a última tag (T005) sem incompatibilidade;
   - busca confirmando que nenhum arquivo novo importa tipos da Spec 012 nem de `identidade` (`FR-010`, `AR-5`);
   - `./mvnw -B clean verify` em JDK 8 e 21 (JaCoCo `>= 90/85`, DocLint, Dokka); `python3 scripts/check-bytecode.py`; PIT no limiar vigente (`90`) sem rebaixá-lo.
