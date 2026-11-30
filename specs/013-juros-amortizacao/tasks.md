@@ -147,12 +147,12 @@ description: "Task list for Spec 013 — Juros, equivalência de taxas e amortiz
 
 ## Phase 6: User Story 4 — Kotlin, JARs e exemplos (P2)
 
-- [ ] T050 [US4] Teste de aceitação `JurosAmortizacaoJarIT.java`: consumidor Java contra o JAR empacotado, com `codeSource` do JAR, vetores principais, regra Price substituída e regra de prazo ampliada (`TQ-7`, `III.3`). Não é RED: o núcleo já está pronto.
-- [ ] T051 [US4] TDD RED `JurosAmortizacaoTest.kt`: todas as extensões, incluindo as sobrecargas com `arredondamento`; `amortizar(motor, ...)` com SAM e `price(regra)`; delegação ao núcleo; rejeições
-- [ ] T052 [US4] GREEN `JurosAmortizacao.kt` (explicit API, sem `data class`, KDoc, evolução por sobrecarga)
-- [ ] T053 [P] [US4] `JurosAmortizacaoJarIT.kt`: consumidor Kotlin contra os dois JARs (`codeSource` do core e do kotlin) e delegação
-- [ ] T054 [P] [US4] `JurosAmortizacaoExemplosTest.java`: juros pró-rata, equivalência `252/365/360`, Price e SAC, Price tolerante, regra de prazo ampliada e sistema americano do consumidor, com validação antes de alocar (`TQ-8`)
-- [ ] T055 [P] [US4] `JurosAmortizacaoKotlinExemplosTest.kt`: os mesmos cenários em Kotlin
+- [X] T050 [US4] Teste de aceitação `JurosAmortizacaoJarIT.java`: consumidor Java contra o JAR empacotado, com `codeSource` do JAR, vetores principais, regra Price substituída e regra de prazo ampliada (`TQ-7`, `III.3`). Não é RED: o núcleo já está pronto.
+- [X] T051 [US4] TDD RED `JurosAmortizacaoTest.kt`: todas as extensões, incluindo as sobrecargas com `arredondamento`; `amortizar(motor, ...)` com SAM e `price(regra)`; delegação ao núcleo; rejeições
+- [X] T052 [US4] GREEN `JurosAmortizacao.kt` (explicit API, sem `data class`, KDoc, evolução por sobrecarga)
+- [X] T053 [P] [US4] `JurosAmortizacaoJarIT.kt`: consumidor Kotlin contra os dois JARs (`codeSource` do core e do kotlin) e delegação
+- [X] T054 [P] [US4] `JurosAmortizacaoExemplosTest.java`: juros pró-rata, equivalência `252/365/360`, Price e SAC, Price tolerante, regra de prazo ampliada e sistema americano do consumidor, com validação antes de alocar (`TQ-8`)
+- [X] T055 [P] [US4] `JurosAmortizacaoKotlinExemplosTest.kt`: os mesmos cenários em Kotlin
 
 ## Phase 7: Documentação e proveniência
 
