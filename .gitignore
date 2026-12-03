@@ -42,7 +42,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# --- Secrets: never commit (append to repo .gitignore) ---
+# --- Secrets: never commit ---
 .env
 .env.*
 *.local
@@ -53,5 +53,8 @@ Thumbs.db
 *.key
 application-local.*
 application-prod-local.*
-# AI review output (squad-review.ps1); may quote code and findings
+# Synthetic examples and test fixtures stay versioned
+!.env.example
+!**/src/test/resources/**
+# Independent AI review output; may quote code and findings
 .squad-reviews/

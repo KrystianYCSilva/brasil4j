@@ -36,7 +36,7 @@ After cloning, install the Spec Kit step skills (they are gitignored, not versio
 
 | File | Use |
 | --- | --- |
-| [MEMORY.md](MEMORY.md) | Current state, loose ends, durable decisions (read at session start) |
+| [MEMORY.md](MEMORY.md) | Current state, loose ends, durable decisions (read after this file and the constitution) |
 | [.context/README.md](.context/README.md) | Task → file map |
 | [standards/review-checklist.md](.context/standards/review-checklist.md) | 12 review lenses and gates (plans and reviews) |
 | [standards/design-quality.md](.context/standards/design-quality.md) | Clean code, SOLID, DRY/KISS/YAGNI, reuse, contracts |
