@@ -32,6 +32,18 @@ On Windows use `.\mvnw.cmd`. `*IT` tests run only in `verify` (Failsafe, against
 
 After cloning, install the Spec Kit step skills (they are gitignored, not versioned): `specify integration install claude` and `specify integration install codex` (its `.agents/skills` also serves Antigravity). Never run `specify integration upgrade --force`: the plan, spec and tasks templates in `.specify/templates/` are customized; diff them before any upgrade.
 
+BMAD 7.1.0 is optional and planning-only (ideas, PRD, architecture, epics, review lenses, retrospective). Its skills are gitignored too; `skills-lock.json` and `_bmad/config.toml` are versioned. To install after cloning, pin both modules (the npm version alone does not pin the skills), then prune to the 12 kept skills and check the setup:
+
+```sh
+npx -y bmad-method@7.1.0 install -d . -m 'core-tools#v7.1.0,method#v7.1.0' -t claude-code,codex -y --no-telemetry --copy
+# remove from .agents/skills and .claude/skills: bmad-agent-dev bmad-build bmad-build-auto bmad-project-context
+#   bmad-code-review bmad-walkthrough bmad-qa-generate-e2e-tests bmad-agent-ux-designer bmad-party-mode
+#   bmad-brainstorming bmad-customize bmad-shard-pro bmad-ingest bmad-deep-recon
+uv run .agents/skills/bmad/scripts/setup.py --status   # expect "problems": []
+```
+
+Contract: BMAD output feeds the Spec Kit specify step and never replaces it; the approved spec prevails. BMAD never implements code: decline any offer to install or run `bmad-build`, `bmad-build-auto`, `bmad-agent-dev` or `bmad-project-context` (this file is curated by hand). Repeat the prune after every `bmad update`, and only update to a pinned version.
+
 ## Context index
 
 | File | Use |

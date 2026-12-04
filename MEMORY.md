@@ -19,4 +19,5 @@ Cross-session operational memory for any agent. Read it after `AGENTS.md` and th
 
 - Spec Kit is the only delivery workflow; the approved spec prevails over any planning artifact (PRD, brief) that fed it.
 - Spec Kit step skills are installed after each clone, not versioned; the procedure and the `upgrade --force` ban are in `AGENTS.md › Commands`.
+- BMAD 7.1.0 is optional and planning-only, pinned and pruned to 12 skills; it never implements. Install, prune and contract are in `AGENTS.md › Commands`; drafts in `_bmad-output/` stay local, and what matters is carried into the spec.
 - AI review output stays out of git (`.squad-reviews/`); verdicts and how findings were handled go to the spec's `analysis.md` (`.context/workflows/llm-review.md`).
