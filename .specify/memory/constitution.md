@@ -14,7 +14,7 @@ Rules are numbered so plans, tasks and reviews can cite them (for example `VI.4`
 
 - **II.1** Brazilian domain values (Identity, Geography, Finance) are immutable value objects; the rule lives in the type that owns the invariant.
 - **II.2** Registration, ownership, status and external effects belong to consumers.
-- **II.3** A new bounded context requires an identified demand and its own contract. Contexts do not depend on each other; shared building blocks (`verificacao`, `mascara`) depend on no context. [Architecture](../../.context/patterns/architecture.md)
+- **II.3** A new bounded context requires an identified demand and its own contract. Bounded contexts do not depend on one another. The shared core blocks `verificacao`, `mascara`, and `tempo` do not depend on any bounded context. The `tempo` package depends only on the JDK and its own package. A dependency on `tempo` from another package requires an approved plan that identifies the consumer and an entry in the architecture package rules. [Architecture](../../.context/patterns/architecture.md)
 
 ### III. TDD: one invariant per cycle
 
@@ -67,4 +67,4 @@ Reviewers and planners apply the lenses in [`review-checklist.md`](../../.contex
 - **Versioning.** MAJOR for incompatible removal or redefinition, MINOR for a new or materially expanded principle or guidance, PATCH for wording without change of meaning.
 - **Compliance.** Review this constitution before research and after design. Analyze spec, plan and tasks before implementation. Justify exceptions in the plan. Record execution evidence, sources and ISO 8601 dates.
 
-**Version**: 0.6.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-11-28
+**Version**: 0.7.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-04
