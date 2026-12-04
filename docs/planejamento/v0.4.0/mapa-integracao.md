@@ -1,7 +1,7 @@
 ---
 title: "Mapa de integração da v0.4.0"
 template: po-initiative-map
-status: draft
+status: final
 updated: 2026-12-04
 ---
 
@@ -29,7 +29,7 @@ Na tabela, **documentado** indica que os pré-requisitos documentais foram confe
 | 023 | RG legado e CIN | 022 | Documentado |
 | 024 | CNH | 022 | Documentado |
 | 028 | RNM e CRNM | 022 | Documentado |
-| 029 | Passaporte brasileiro | 022, 016 | Documentado |
+| 029 | Passaporte brasileiro | 022, 016 (exemplos) | Documentado |
 
 ```mermaid
 flowchart LR
@@ -54,7 +54,7 @@ flowchart LR
   S022 --> S024
   S022 --> S028
   S022 --> S029
-  S016 --> S029
+  S016 -.->|exemplos| S029
 ```
 
 ## Sequência e pontos de decisão
@@ -72,7 +72,7 @@ flowchart LR
 | Institucional (R2) | 016, 017, 029 e 030 |
 | Fiscal (R3) | 017, 018, 019 e 021 |
 
-Esses vínculos condicionam o aceite da release. As dependências entre os incrementos estão na tabela e no diagrama acima.
+Os fluxos integrados complementam o aceite individual das 15 specs. A 020 comprova o ajuste de datas por perfil e cobertura, a 024 preserva a validade declarada da CNH, a 025 confere a inscrição eleitoral, a 026 preserva a origem na conversão do CGC e a 028 demonstra RNM/CRNM com RNE de origem. Cada uma comprova seus requisitos em suíte própria, exemplos Java/Kotlin e JarITs do resultado R4. As dependências entre os incrementos estão na tabela e no diagrama acima.
 
 ## Aceite e corte da release
 

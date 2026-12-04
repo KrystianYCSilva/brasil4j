@@ -1,7 +1,7 @@
 ---
 title: "PRD da brasil4j v0.4.0"
 template: prd
-status: draft
+status: final
 updated: 2026-12-04
 ---
 
@@ -22,7 +22,7 @@ Desenvolvedores Java e Kotlin que mantêm sistemas de pessoal, instituições de
 
 ## Escopo e limites
 
-A release agrega cadastro, tempo e documentos atuais e legados. A aplicação extrai os campos, fornece dados de origem e decide sobre existência, aceitação e transmissão. Redistribuir tabelas exige confirmação da permissão de reuso e da edição de origem. A biblioteca preserva códigos externos sem correspondência e limita cada regra ao perfil sustentado pela spec. O tempo usa java.time e recortes brasileiros de apresentação, competência e vigência.
+A release agrega cadastro, tempo e documentos atuais e legados. Cada incremento comprova seus critérios próprios em testes e consumo empacotado, além dos fluxos integrados de R1 a R3. A aplicação extrai os campos, fornece dados de origem e decide sobre existência, aceitação e transmissão. Redistribuir tabelas exige confirmação da permissão de reuso e da edição de origem. A biblioteca preserva códigos externos sem correspondência e limita cada regra ao perfil sustentado pela spec. O tempo usa java.time e recortes brasileiros de apresentação, competência e vigência.
 
 Permanecem fora do recorte os fluxos completos de declarações, cadastros remotos, persistência de históricos, autorização de viagem ou direção, alterações financeiras avulsas e perfis genéricos de texto e calendário. Novos perfis estaduais, CIB, CNS e outras chaves fiscais são candidatos posteriores com demanda demonstrada.
 

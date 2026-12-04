@@ -12,6 +12,6 @@
 | Revisor | Resultado | Encaminhamento |
 |---|---|---|
 | Claude · TL | Aprovar com ajustes | Ajustes incorporados nas três peças. Foram esclarecidos o enquadramento de tempo, a pendência da 021, as dependências dos exemplos, o reúso de Código IBGE na 030, as evidências locais da 018, a fronteira do passaporte, a validade da CNH e os gates de corte. |
-| Antigravity · QA | Pendente | A primeira chamada retornou HTTP 429 por cota individual. A integração aguarda parecer válido. |
+| Antigravity · QA | Aprovar com ajustes | Reenvio do diff `7ab074a` após o HTTP 429. O mapa agora diferencia a aresta que pertence aos exemplos e inclui os aceites individuais que complementam os fluxos. A arquitetura explicita AR-6, privacidade no texto padrão, validade ausente, Enforcer, ArchUnit e VI.9. |
 
 Pareceres integrais, logs e árvore de trabalho do BMAD permanecem locais. O PR documental mantém as alterações produtivas da 018 e os trabalhos financeiros em suas áreas de origem.
