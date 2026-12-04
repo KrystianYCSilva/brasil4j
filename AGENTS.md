@@ -30,10 +30,13 @@ python3 scripts/check-api-compatibility.py <baseline> . <japicmp.jar> ~/.m2/repo
 
 On Windows use `.\mvnw.cmd`. `*IT` tests run only in `verify` (Failsafe, against the JARs).
 
+After cloning, install the Spec Kit step skills (they are gitignored, not versioned): `specify integration install claude` and `specify integration install codex` (its `.agents/skills` also serves Antigravity). Never run `specify integration upgrade --force`: the plan, spec and tasks templates in `.specify/templates/` are customized; diff them before any upgrade.
+
 ## Context index
 
 | File | Use |
 | --- | --- |
+| [MEMORY.md](MEMORY.md) | Current state, loose ends, durable decisions (read after this file and the constitution) |
 | [.context/README.md](.context/README.md) | Task → file map |
 | [standards/review-checklist.md](.context/standards/review-checklist.md) | 12 review lenses and gates (plans and reviews) |
 | [standards/design-quality.md](.context/standards/design-quality.md) | Clean code, SOLID, DRY/KISS/YAGNI, reuse, contracts |

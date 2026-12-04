@@ -41,3 +41,20 @@ __pycache__/
 *~
 .DS_Store
 Thumbs.db
+
+# --- Secrets: never commit ---
+.env
+.env.*
+*.local
+**/secrets/**
+*-credentials.json
+*service-account*.json
+*.pem
+*.key
+application-local.*
+application-prod-local.*
+# Synthetic examples and test fixtures stay versioned
+!.env.example
+!**/src/test/resources/**
+# Independent AI review output; may quote code and findings
+.squad-reviews/
