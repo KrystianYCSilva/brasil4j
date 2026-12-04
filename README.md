@@ -26,12 +26,14 @@ Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O buil
 - **Spec 012** · [Formatação monetária determinística (pt-BR, SPED, CNAB) e valor por extenso](specs/012-formatacao-extenso-monetario/spec.md)
 - **Spec 013** · [Juros, equivalência de taxas e amortização (Price e SAC)](specs/013-juros-amortizacao/spec.md)
 - **Spec 014** · [Conferência histórica de CTPS](specs/014-ctps-historica/spec.md)
+- **Spec 018** · [CNO, CAEPF, CEI e raiz do CNPJ](specs/018-inscricoes-cadastrais/spec.md)
 
 [Contexto de engenharia](.context/README.md) · [Requisitos](docs/requisitos.md) · [Arquitetura](docs/arquitetura.md) · [Constituição](.specify/memory/constitution.md) · [Fontes](docs/fontes.md) · [Descoberta do C1](docs/descoberta/c1/README.md)
 
 ## Uso dos documentos
 
 - [CNPJ em Java e Kotlin](specs/002-cnpj/quickstart.md). O modo padrão valida o DV de CNPJs numéricos e alfanuméricos.
+- [Inscrições cadastrais em Java e Kotlin](specs/018-inscricoes-cadastrais/quickstart.md). Selecione o parser pelo tipo no arquivo de origem. A raiz usa modo numérico ou alfanumérico e também pode ser derivada de um CNPJ já interpretado.
 - [CPF em Java e Kotlin](specs/003-cpf/quickstart.md). O modo padrão verifica o formato. Escolha NUMERIC para conferir o DV.
 - [NIS em Java e Kotlin](specs/006-nis-estrutural/quickstart.md). Use `Nis.parse(campo)` em Java ou `campo.toNis()` em Kotlin para conferir os 11 dígitos ASCII e preservar zeros à esquerda. A saída padrão oculta todo o número. Por padrão o NIS confere só a forma. Os validadores de DV são opcionais e nomeados pela fonte: `NisValidationMode.CAIXA_FGTS_V016` e `LEGACY_MOD11`, mais a guarda `NisRules.repeatedDigits()`. [Fontes e alcance](docs/fontes.md).
 - [Contratos de documento](specs/010-contratos-documentos/quickstart.md). `Cpf.parser(mode)`, `Cnpj.parser(mode)` e `Nis.parser(mode)` devolvem um `DocumentParser` injetável. `parse(campo)` devolve `ValidationResult` com o motivo da rejeição, sem exceção. `withPolicy(...)` e `withRule(...)` acrescentam regras do negócio. `DocumentFormatter` oferece as apresentações canônica, mascarada, de segurança e parcial. Listas heterogêneas usam `List<ValidationResult<? extends Document>>` e `fold`. `applyMask()` devolve a máscara completa e `applySecurityMask()` a máscara de segurança (`***.345.678-**`). Os utilitários `*Validator` e `*Formatter` continuam funcionando, mas estão deprecados.

@@ -18,6 +18,7 @@ AR-4…AR-9 are enforced by `ArchitectureTest` (ArchUnit) in `brasil4j-core`; AR
 | `kotlin.tempo` | Kotlin adapter (Spec 017) | `tempo`, JDK and Kotlin stdlib |
 | `identidade` | Document contracts and parsers | `verificacao`, `mascara` |
 | `identidade.cpf`, `.cnpj`, `.nis` | Document types | `identidade`, `verificacao`, `mascara` |
+| `identidade.inscricoes` | Structural CNO, CAEPF and CEI | JDK, `identidade` contracts and `mascara` |
 | `geografia` | IBGE codes and UFs | JDK only |
 | `financas` | Money, rounding, exchange | JDK only |
 | `trabalhista.ctps` | Historical CTPS layout profiles | JDK and `geografia.Uf` |
