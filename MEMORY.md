@@ -9,7 +9,7 @@ Cross-session operational memory for any agent. Read it after `AGENTS.md` and th
 
 ## Known loose ends
 
-- Checklist only, the work is delivered: 013 T062 and 015 T079 (their PRs were merged) and 015 T080 (013 already uses `F-25`/`F-26`, and its T009/T010 were turned into reuse tasks). Tick them in a docs PR.
+- None.
 
 ## Next
 
