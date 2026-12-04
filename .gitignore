@@ -58,3 +58,12 @@ application-prod-local.*
 !**/src/test/resources/**
 # Independent AI review output; may quote code and findings
 .squad-reviews/
+
+# BMAD (planning only): team config and customizations are versioned; copied scripts and drafts are not
+/_bmad/*
+!/_bmad/config.toml
+!/_bmad/custom/
+/_bmad/custom/*
+!/_bmad/custom/.gitignore
+# shared customizations: add one "!/_bmad/custom/<file>" line per versioned file
+/_bmad-output/
