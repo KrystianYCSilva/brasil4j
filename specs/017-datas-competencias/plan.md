@@ -26,7 +26,7 @@ A worktree foi atualizada para `bd3b3c7`, com o [planejamento BMAD da v0.4.0](..
 **Antes da fase 0.** `setup-plan.ps1 -Json` resolveu a spec pelo diretório explícito. O arquivo de requisitos e seu checklist correspondem aos hashes aprovados. Os itens seguintes avaliam o desenho e a estratégia prevista. As evidências de execução ficam na etapa correspondente.
 
 - [x] **I.1–I.3.** Entrada revisada, contratos e modelo derivados, impacto de API registrado. `speckit-tasks` e a análise de consistência com as tarefas são etapas posteriores.
-- [ ] **II.3.** Claude e Agy pediram formalizar a inclusão de `tempo` entre os blocos compartilhados. A [decisão proposta](decisao-arquitetura.md) descreve o recorte e o rito constitucional exigido antes do primeiro RED. II.1 e II.2 seguem atendidos no desenho.
+- [x] **II.1–II.3.** O desenho usa valores civis do JDK, com `tempo` como bloco compartilhado na constituição 0.7.0. A [decisão de arquitetura](decisao-arquitetura.md) fixa a direção das dependências; T020 verifica AR-10 no bytecode quando o pacote for introduzido.
 - [x] **III.1–III.3.** TDD por comportamento com RED observado, GREEN e refatoração. Casos de regressão e consumo dos JARs nas duas linguagens.
 - [x] **IV.1–IV.6.** Matriz JDK 8/21, bytecode 52, JaCoCo 90/85, japicmp, PIT no piso da base de integração e DocLint/Dokka.
 - [x] **V.1–V.6.** Evidência por versão e escopo. Vetores rastreáveis, convenções delimitadas e diagnósticos que omitem entradas. Registrar fontes novas em `docs/fontes.md` quando as regras forem implementadas.
@@ -49,7 +49,7 @@ A worktree foi atualizada para `bd3b3c7`, com o [planejamento BMAD da v0.4.0](..
 | Inteiro AAAAMM | Validar a largura do inteiro e delegar o mês ao parser textual compacto. Para a saída, exigir a faixa 1000–9999 e recompor com `ano * 100 + mês`. | Uma segunda gramática de mês criaria divergências entre texto e inteiro. | V.3, DQ-12, JA-7 |
 | Padrões aplicados | Strategy expressa pelos enums dos perfis, fábrica estática para a projeção de MIT e Adapter Kotlin. As decisões de formato ficam fora do relógio da aplicação. | Factory genérica de formatadores, autodetecção e motor de calendário ampliariam o escopo. | VI.3, VI.4, DP-1, DP-7 |
 | API e compatibilidade | Tipos novos. `Optional` no Java para entrada inválida ou ausente e extensões Kotlin com resultado anulável. Saída fora da faixa ou nula sinaliza a violação do argumento com mensagem fixa. | Devolver um ano ou data de substituição perderia a fronteira entre campo válido e inválido. | DQ-5, JA-5–JA-10, KA-1–KA-13 |
-| Arquitetura | Tratar `tempo` como bloco compartilhado do core, com saída de dependência limitada ao JDK e aos tipos do próprio bloco. Contextos consumidores e a Spec 022 podem usá-lo. ArchUnit e documentos verificam a direção e a ausência de ciclo. Kotlin usa os formatadores do core. | Adicionar um bloco fiscal ao núcleo de datas criaria dependência entre contextos para apenas dois campos. | II.3, VI.7, AR-1–AR-8 |
+| Arquitetura | Tratar `tempo` como bloco compartilhado do core, com saída de dependência limitada ao JDK e aos tipos do próprio bloco. A Spec 022 reutiliza o mesmo pacote. Novos consumidores dependem de plano aprovado e de uma entrada na tabela de dependências. ArchUnit e documentos verificam a direção e a ausência de ciclo. Kotlin usa os formatadores do core. | Adicionar um bloco fiscal ao núcleo de datas criaria dependência entre contextos para apenas dois campos. | II.3, VI.7, AR-1–AR-10 |
 | Testes | Matrizes de entradas válidas e rejeitadas por apresentação, faixas inteiras, projeção, paridade e carregamento de ambos os JARs. | Comparar apenas texto de saída poderia deixar o tipo de calendário e sua ordenação sem teste. | III.1–III.3, TQ-4–TQ-11 |
 
 A fase 0 registra decisões e fontes em [research.md](research.md). A fase 1 fixa o [modelo](data-model.md), o [contrato Java/Kotlin](contracts/api.md) e a [validação de consumo](quickstart.md). **Reavaliação pós-design.** As faixas de entrada e de saída, os valores ausentes e os diagnósticos têm exemplos de aceitação. A implementação mantém a lógica temporal no core. A projeção limita-se às colunas oficiais já rastreadas na pesquisa. O aceite de execução exige os resultados dos gates abaixo.
@@ -94,7 +94,7 @@ Java em `brasil4j-core/src/main/java/io/github/brasil4j/tempo/`, com testes corr
 
 ## Complexity Tracking
 
-O bloco temporal não atravessa fronteiras entre contextos. A [decisão de arquitetura](decisao-arquitetura.md) registra a interpretação de II.3 que o gate precisa confirmar e as alterações documentais e de ArchUnit previstas na T020.
+A emenda 0.7.0 e AR-10 registram a fronteira de `tempo`. A [decisão de arquitetura](decisao-arquitetura.md) aponta a verificação ArchUnit prevista na T020.
 
 ## Gate da release v0.4.0
 

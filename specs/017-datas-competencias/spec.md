@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/017-datas-competencias`
 **Created**: 2026-11-28
-**Status**: Em revisão de requisitos
+**Status**: Artefatos revisados e prontos para implementação
 **Input**: Interpretar e emitir datas civis, competências e anos de referência em formatos exigidos por arquivos brasileiros. Projetar competência para os campos numéricos do MIT.
 
 ## User Scenarios & Testing *(mandatory)*

@@ -1,6 +1,6 @@
 # Architecture rules (II.3, IV.2, VI.7)
 
-AR-4…AR-9 are enforced by `ArchitectureTest` (ArchUnit) in `brasil4j-core`; AR-1…AR-3 by the module POMs and review. Human overview: [docs/arquitetura.md](../../docs/arquitetura.md).
+AR-4…AR-9 are enforced by `ArchitectureTest` (ArchUnit) in `brasil4j-core`; AR-1…AR-3 by the module POMs and review. Spec 017 task T020 adds the ArchUnit enforcement for AR-10 when `tempo` is implemented. Human overview: [docs/arquitetura.md](../../docs/arquitetura.md).
 
 ## Modules
 
@@ -14,6 +14,8 @@ AR-4…AR-9 are enforced by `ArchitectureTest` (ArchUnit) in `brasil4j-core`; AR
 | --- | --- | --- |
 | `verificacao` | Check-digit algorithms | JDK only |
 | `mascara` | Declarative masks | JDK only |
+| `tempo` | Shared civil date and competence formats (Spec 017) | JDK and its own package |
+| `kotlin.tempo` | Kotlin adapter (Spec 017) | `tempo`, JDK and Kotlin stdlib |
 | `identidade` | Document contracts and parsers | `verificacao`, `mascara` |
 | `identidade.cpf`, `.cnpj`, `.nis` | Document types | `identidade`, `verificacao`, `mascara` |
 | `geografia` | IBGE codes and UFs | JDK only |
@@ -27,4 +29,6 @@ AR-4…AR-9 are enforced by `ArchitectureTest` (ArchUnit) in `brasil4j-core`; AR
 - **AR-8** Core production code does not use `java.util.logging`, `System.out`/`System.err` or `java.lang.reflect`.
 - **AR-9** `trabalhista.ctps` uses only the JDK, its own types and `geografia.Uf`. Other core packages do not depend on it.
 
-A new package or context updates this table, the ArchUnit test and `docs/arquitetura.md` in the same change.
+- **AR-10** `tempo` depends only on the JDK and its own package. `verificacao` and `mascara` do not depend on `tempo`. Other packages may depend on `tempo` only when their consuming plan is approved and this table authorizes the dependency. The existing package restrictions still apply.
+
+A package or context introduction must include its documented dependency rule and ArchUnit coverage. An approved plan may state the rule in advance; enforcement lands with the package.

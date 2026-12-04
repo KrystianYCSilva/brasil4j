@@ -49,3 +49,17 @@ O contrato passou a deixar explícito o uso Kotlin da API Java para emissão int
 | Data civil, dois perfis de competência, ano e dois campos MIT | T004, T009, T011 e T016 |
 
 Pré-requisitos e links conferidos. São cinco FRs e quatro SCs rastreados, seis campos ligados a tarefas de implementação e 25 tarefas abertas. **Implementação bloqueada por C1.** Depois da decisão constitucional, conferir novamente o gate de design e executar o analyze na base atualizada. Nenhum código, teste ou protótipo foi alterado nesta rodada.
+
+## Emenda II.3 e análise final de design · 2026-12-04
+
+Claude e Agy emitiram **APROVAR COM AJUSTES** para a constituição **0.7.0** e para o alinhamento documental da 017. Os ajustes abaixo foram incorporados. Os pareceres integrais permanecem na área local de revisão.
+
+| Achado | Tratamento |
+|---|---|
+| Escopo e versão da emenda | II.3 passa a incluir `tempo` como bloco compartilhado, limitado ao JDK e ao próprio pacote. O aumento é MINOR e preserva a data de ratificação. |
+| Verificação da entrada e da saída de `tempo` | AR-10 exige plano aprovado e entrada na tabela para cada consumidor. A T020 verifica a saída para JDK/próprio pacote e que nenhum outro pacote do core depende de `tempo` no recorte 017. AR-4 a AR-9 permanecem cobertas. |
+| Coerência documental | A regra AR-10 consta na lista em português, com a adoção por ArchUnit prevista na T020. A tabela usa os mesmos termos de II.3, o estado do plano foi alinhado e a documentação geral referencia a decisão da 017. |
+
+**Resultado da análise após a emenda.** C1, o bloqueio constitucional anterior, está resolvido na branch da 017. Os cinco FRs, quatro SCs e seis campos canônicos continuam ligados a 25 tarefas ainda abertas. O checklist de requisitos segue sem pendências e a tag v0.3.0 é ancestral da base. O Design Quality Gate está concluído para a futura implementação.
+
+A T020 continua sendo trabalho de implementação. Os testes, os JarITs, a cobertura, a mutação, o japicmp da entrega e a evidência de RED/GREEN ficam para a execução das tarefas. Nenhum arquivo de código ou de teste foi alterado nesta emenda.

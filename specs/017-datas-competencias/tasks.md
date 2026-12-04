@@ -8,7 +8,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Confirmar o aceite do rito de II.3 descrito na [decisão de arquitetura](decisao-arquitetura.md) antes de qualquer RED. Preparar sessão de verificação a partir da base da feature e caracterizar contratos já publicados em `specs/017-datas-competencias/analysis.md`, conforme III.1–III.3. Onde um rascunho já passa no primeiro teste, observar RED em base isolada sem esse rascunho. Preservar o material local.
+- [ ] T002 Confirmar a constituição 0.7.0 e AR-10 na base efetiva da candidata antes de qualquer RED, conforme a [decisão de arquitetura](decisao-arquitetura.md). Preparar sessão de verificação a partir da base da feature e caracterizar contratos já publicados em `specs/017-datas-competencias/analysis.md`, conforme III.1–III.3. Onde um rascunho já passa no primeiro teste, observar RED em base isolada sem esse rascunho. Preservar o material local.
 
 ## Phase 3: User Story 1 — Datas civis (P1)
 
@@ -44,7 +44,7 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T020 Conferir arquitetura em `brasil4j-core/src/test/java/io/github/brasil4j/ArchitectureTest.java`, `.context/patterns/architecture.md` e `docs/arquitetura.md`. Depois do aceite constitucional da decisão, registrar `tempo` como bloco compartilhado e a regra proposta AR-10. Provar saída só ao JDK e ao próprio pacote, ausência de dependência de `verificacao` e `mascara` em `tempo`, ausência de ciclo e preservação das regras AR-5, AR-8 e AR-9. A 022 planeja o reuso de parseInteiro e paraInteiro no seu próprio plano.
+- [ ] T020 Conferir arquitetura em `brasil4j-core/src/test/java/io/github/brasil4j/ArchitectureTest.java`, `.context/patterns/architecture.md` e `docs/arquitetura.md`. Adicionar ao `ArchitectureTest` a verificação do bloco compartilhado `tempo` segundo AR-10. Provar saída só ao JDK e ao próprio pacote, ausência de dependência de qualquer outro pacote do core em `tempo` no recorte 017, incluindo `verificacao` e `mascara`, ausência de ciclo e preservação das regras AR-4 a AR-9. A 022 planeja o reuso de parseInteiro e paraInteiro no seu próprio plano.
 - [ ] T021 Registrar regras e vetores em `docs/fontes.md` e a entrega no `CHANGELOG.md`. Registrar AAAAMM como convenção observada. Documentar PeriodoMit como projeção dos dois campos numéricos da edição verificada, preservando a evidência do MIT e o alcance V.5.
 - [ ] T022 Rodar `mvnw.cmd -B -ntp clean verify` e `scripts/check-bytecode.py` em JDK 8. Guardar relatórios Failsafe Java/Kotlin, Surefire dos exemplos, JaCoCo ≥90/85, ArchUnit, DocLint e bytecode 52 em `specs/017-datas-competencias/analysis.md` antes de outro clean.
 - [ ] T023 Repetir o checkpoint completo em JDK 21 e conferir Dokka em `specs/017-datas-competencias/analysis.md`. Rodar PIT Java no JDK 21 com o piso de 90% da base de integração conforme `brasil4j-core/pom.xml`.
@@ -53,7 +53,7 @@
 
 ## Dependencies & Execution Order
 
-Setup → fundação → US1 → US2 → US3 → gates de release. As histórias preservam critérios independentes. A ordem evita dois escritores nos testes de consumo compartilhados. Cada implementação depende do RED correspondente. O analyze desta revisão identifica a formalização de II.3 como bloqueador antes de começar a implementação.
+Setup → fundação → US1 → US2 → US3 → gates de release. As histórias preservam critérios independentes. A ordem evita dois escritores nos testes de consumo compartilhados. Cada implementação depende do RED correspondente. A implementação começa depois da aprovação da emenda 0.7.0 e da análise dos artefatos na base candidata.
 
 ## Parallel Example
 
