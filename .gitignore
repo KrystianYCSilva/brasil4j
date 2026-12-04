@@ -63,4 +63,7 @@ application-prod-local.*
 /_bmad/*
 !/_bmad/config.toml
 !/_bmad/custom/
+/_bmad/custom/*
+!/_bmad/custom/.gitignore
+# shared customizations: add one "!/_bmad/custom/<file>" line per versioned file
 /_bmad-output/
