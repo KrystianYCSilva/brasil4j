@@ -129,8 +129,8 @@ description: "Task list for Spec 015 — Conformidade de contratos antes da v0.3
 - [X] T076 japicmp como em `.github/workflows/verify.yml:58-75`: determinar a tag de baseline (`v0.2.0`), `git archive` para um diretório temporário, `sh ./mvnw -B -ntp -Dmaven.test.skip=true package` nesse diretório, baixar `japicmp-0.26.1` com conferência de `sha256`, e rodar `python scripts/check-api-compatibility.py <diretório-baseline> . <japicmp.jar> ~/.m2/repository` (compara os **dois** módulos); registrar o diff de API de `geografia` (só `Uf.fromSigla`).
 - [X] T077 Revisão independente por outro modelo com os 12 lenses (`.context/workflows/llm-review.md`, `VI.9`); tratar MUST FIX e registrar o veredito.
 - [X] T078 Reexecutar a análise de consistência (`spec` × `plan` × `tasks` × `contracts`) e registrar em `analysis.md` (a ser criado pela sessão principal).
-- [ ] T080 Seguimento entre specs (não bloqueia esta PR): a Spec 013 será renumerada para `F-25`/`F-26` depois da integração da 015 (que fica com `F-24`) e terá as tarefas duplicadas T009/T010 removidas; registrar no PR da 015; a branch `feature/013-juros-amortizacao` não é editada por esta spec.
-- [ ] T079 Abrir PR `feature/015-conformidade-pre-release` → `develop` com todos os checks verdes (`VII.2`).
+- [X] T080 Seguimento entre specs (não bloqueia esta PR): a Spec 013 será renumerada para `F-25`/`F-26` depois da integração da 015 (que fica com `F-24`) e terá as tarefas duplicadas T009/T010 removidas; registrar no PR da 015; a branch `feature/013-juros-amortizacao` não é editada por esta spec.
+- [X] T079 Abrir PR `feature/015-conformidade-pre-release` → `develop` com todos os checks verdes (`VII.2`).
 
 ## Dependências e ordem
 
