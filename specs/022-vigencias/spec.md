@@ -88,8 +88,8 @@ Quem importa uma carteira quer preservar os dados da via e consultar uma regra d
 
 ### Sessão 2026-12-05
 
-- As duas granularidades preservam fim finito máximo e fim sem termo como informações distintas. Nenhuma operação cria dia ou mês fora da faixa representável.
-- As sobras de uma correção carregam a identidade da ocorrência criada originalmente e a sua origem. A revisão da correção guarda a origem da mudança em separado, inclusive em retirada sem vencedor.
+- As duas granularidades preservam fim finito máximo e fim sem termo como informações distintas. Nenhuma operação cria dia ou mês fora da faixa representável. Na interseção de sem termo com fim máximo finito, o fim resultante é finito. Recortar até o máximo consome o trecho atingido sem produzir uma sobra além do máximo.
+- As sobras de uma correção carregam a identidade da ocorrência criada originalmente e a sua origem. A revisão guarda a origem da mudança em separado da origem dos registros remanescentes. Inclusão e substituição registram a origem fornecida também na nova ocorrência. Retirada registra uma origem de revisão mesmo sem vencedor.
 - Cada mudança parte de uma cópia corrente, sem modificar seus snapshots. Alterações independentes sobre o mesmo receptor podem receber o mesmo número em linhagens diferentes. A aplicação seleciona a sequência corrente para a chave.
 - A referência de ocorrência e o trecho efetivo são distintos. A consulta por ponto devolve a ocorrência registrada que venceu. A sequência efetiva devolve os recortes efetivos em ordem cronológica.
 - Validade declarada e aceitação são compostas no exemplo. A biblioteca representa períodos e revisões, e a aplicação escolhe a regra e a edição por data explícita.

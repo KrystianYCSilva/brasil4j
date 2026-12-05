@@ -15,8 +15,8 @@
 | <a id="ocorrencia-valor"></a>`OcorrenciaVigencia.valor` | `T` | Obrigatório. Referência fornecida pelo consumidor, que responde pela imutabilidade do conteúdo. |
 | <a id="ocorrencia-origem"></a>`OcorrenciaVigencia.origem` | `String` | Referência opaca da criação. Preservada nos recortes, separada da origem da revisão consultada. |
 | <a id="trecho-periodo"></a>`TrechoEfetivo.periodo` | `P` | Contíguo, cronológico e contido no registro da ocorrência que vence. Sem trechos para lacunas. |
-| <a id="trecho-ocorrencia"></a>`TrechoEfetivo.ocorrencia` | `OcorrenciaVigencia<P,T>` | Fonte vencedora com identidade, prioridade, valor e origem. Consolidação exige mesma identidade. |
+| <a id="trecho-ocorrencia"></a>`TrechoEfetivo.ocorrencia` | `OcorrenciaVigencia<P,T>` | Fonte vencedora com identidade, prioridade, valor e origem. Consolidação exige a mesma `revisaoDeOrigem` na linhagem consultada. |
 | <a id="exemplo-declarada"></a>`CarteiraExemplo.validadeDeclarada` | `Optional<VigenciaData>` / `VigenciaData?` | Ausência de informação ou período civil declarado, com fim finito ou sem termo. Tipo só dos exemplos. |
-| <a id="exemplo-aceitacao"></a>`CarteiraExemplo.aceitacao` | Histórico civil independente | Referência civil e revisão explícitas. O consumo preserva o dado declarado. |
+| <a id="exemplo-aceitacao"></a>`CarteiraExemplo.aceitacao` | Histórico civil independente | Chave opaca de modelo e edição, referência civil e revisão explícitas. O consumo preserva o dado declarado. |
 
 `R` e `P` são associados por fábrica fechada: `LocalDate` com `VigenciaData`, `YearMonth` com `VigenciaCompetencia`. A aplicação conserva a cópia corrente se precisar de uma sequência única por chave. As instâncias publicadas e as coleções são imutáveis quanto à estrutura. A estrutura interna da revisão, o índice de precedência e o algoritmo de fronteiras são detalhes do [plano](plan.md).

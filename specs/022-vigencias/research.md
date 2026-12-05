@@ -33,7 +33,7 @@ Na revisão 3, os períodos registrados são 201510–201512 (A), 201601–20160
 ### Precedência e extremos
 
 - Regra de janeiro a abril com prioridade 0 e exceção de março com prioridade 2. Resultado janeiro–fevereiro, março, abril. Maio é lacuna. Retirar março da prioridade 2 revela a geral e registra a origem da retirada.
-- Em cada unidade, usar mínimo como início de uma regra sem termo e o máximo isolado como exceção finita. A sequência efetiva tem duas partes. A primeira termina no antecessor do máximo; a segunda contém só o máximo e é finita. Sem exceção, o mesmo mínimo e fim sem termo geram um único trecho sem termo. Um único período fechado no máximo gera um único trecho finito.
+- Em cada unidade, usar mínimo como início de uma regra sem termo e o máximo isolado como exceção finita. A sequência efetiva tem duas partes. A primeira termina no antecessor do máximo; a segunda contém só o máximo e é finita. Sem exceção, o mesmo mínimo e fim sem termo geram um único trecho sem termo. Um único período fechado no máximo gera um único trecho finito. Em cada unidade, `semFim(a)` intersectado com `fechada(a, maximo)` devolve esta última. Subtrair ou retirar `fechada(maximo, maximo)` deixa só a lateral anterior quando `a < maximo`; com `a == maximo`, a subtração fica vazia e a retirada gera lacuna. Incluir `semFim(maximo)` na prioridade de um período fechado que contém o máximo gera conflito. Substituir o mesmo ponto final por um período finito cria um vencedor finito no máximo e preserva a origem da lateral anterior.
 - Uma regra de 01 a 03/03/2024 menos 02/03/2024 resulta em 01 e 03. O vetor mensal análogo usa janeiro a março e retira fevereiro. 29/02/2024 isolado inclui somente o próprio dia.
 
 ### Carteira sintética

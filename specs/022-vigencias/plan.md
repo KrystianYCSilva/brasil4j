@@ -15,7 +15,7 @@ O desenho aplica [PRD](../../docs/planejamento/v0.4.0/prd.md), [AD-1 e AD-2](../
 | Plataforma e runtime | Core Java 8 com `java.time` e coleções JDK. Kotlin delega ao core, com stdlib, API explícita e JVM 1.8. |
 | Testes | JUnit 5, Surefire, Failsafe, ArchUnit, JaCoCo ≥90% linhas e ≥85% ramos em core e Kotlin, PIT 90% no JDK 21, DocLint e Dokka. |
 | Consumo | Java/Kotlin pelos JARs em JDK 8 e 21, bytecode 52 para core e adaptador. Exemplos reprodutíveis sem rede nem relógio. |
-| Compatibilidade | Mudança aditiva frente à `v0.3.0` final em `ce84367ebafb22d0b75b4d76978d3bb16efb791a`. Caracterizar também a conversão já integrada da 017 antes de qualquer mudança. |
+| Compatibilidade | Mudança aditiva frente à `v0.3.0` final em `ce84367ebafb22d0b75b4d76978d3bb16efb791a`. Para regressão temporal, caracterizar a conversão da 017 no SHA de `develop` registrado em T001, após sua implementação. A v0.3.0 antecede essa API. |
 
 ## Constitution Check
 
@@ -36,11 +36,11 @@ O desenho aplica [PRD](../../docs/planejamento/v0.4.0/prd.md), [AD-1 e AD-2](../
 
 | Tema | Decisão | Alternativa avaliada | Gate |
 | --- | --- | --- | --- |
-| Períodos civis | Tipos distintos para `LocalDate` e `YearMonth`, com fábricas nomeadas. A composição interna pode compartilhar comparação e sucessor/antecessor. | Uma interface pública de intervalo genérico ampliaria a API e aceitaria semânticas fora das duas unidades civis. | II.3, VI.2–VI.5 |
+| Períodos civis | Tipos distintos para `LocalDate` e `YearMonth`, com fábricas nomeadas. A composição interna compartilha a política de limite e o cálculo de sucessor/antecessor quando houver espaço representável. | Uma interface pública de intervalo genérico ampliaria a API e aceitaria semânticas fora das duas unidades civis. | II.3, VI.2–VI.5 |
 | Fim sem termo | Separar ausência de fim do maior valor finito em igualdade, ordenação e projeções. Testar extremidades antes de chamar `plus` ou `minus`. | Usar o máximo como sentinela perderia a distinção exigida pela 020 e poderia estourar ao calcular sucessor. | VI.5, VI.8 |
-| Histórico | Fábricas fixam `R` e `P`. Uma cadeia interna de revisões imutáveis compartilha os nós anteriores. Cada mudança guarda só o snapshot estrutural resultante e a sua origem. A identidade de ocorrência usa a revisão que a criou. O payload acompanha a referência fornecida. | Um registro global por chave, UUID ou relógio criaria estado externo sem demanda. Duplicar o histórico por granularidade repetiria as regras. | II.2, VI.1–VI.4 |
+| Histórico | Fábricas fixam `R` e `P`. Uma cadeia interna de revisões imutáveis compartilha os nós anteriores. Cada mudança guarda só o snapshot estrutural resultante e a sua origem. A identidade de ocorrência usa a revisão que a criou. O payload acompanha a referência fornecida. Histórico e resultados usam igualdade de objeto. A paridade de consumidores usa os campos do contrato. | Um registro global por chave, UUID ou relógio criaria estado externo sem demanda. Duplicar o histórico por granularidade repetiria as regras. | II.2, VI.1–VI.4 |
 | Custo de revisão | Compartilhar revisões e ocorrências intactas. A leitura de uma revisão antiga pode percorrer a distância até ela. Cada nova revisão materializa sua lista imutável de ocorrências. Consultar precedência na referência pode varrer essa lista. | Índices persistentes e cache global aumentariam o custo do primeiro incremento. Escalas maiores devem ser medidas com uso real. | VI.1–VI.2, VI.8 |
-| Sequência efetiva | Varrer fronteiras ordenadas de início e de saída imediatamente após fim finito. Aplicar saídas e entradas da mesma posição antes de escolher o vencedor. Fim finito máximo e fim sem termo não criam sucessor fora da faixa. O trecho final segue o fim do vencedor. Ordenar prioridades com comparação inteira, sem subtração. Consolidar somente trechos adjacentes pela identidade de origem. | Percorrer todos os dias ou competências tornaria os extremos inviáveis. Renovar a identidade em cada recorte perderia proveniência. | VI.1–VI.2, VI.8 |
+| Sequência efetiva | Varrer fronteiras ordenadas de início e de saída imediatamente após fim finito. Aplicar saídas e entradas da mesma posição antes de escolher o vencedor. Fim finito máximo e fim sem termo não criam sucessor fora da faixa. O trecho final segue o fim do vencedor. Ordenar prioridades com comparação inteira, sem subtração. Consolidar somente trechos adjacentes com a mesma `revisaoDeOrigem` na linhagem consultada. | Percorrer todos os dias ou competências tornaria os extremos inviáveis. Renovar a identidade em cada recorte perderia proveniência. | VI.1–VI.2, VI.8 |
 | Validade documental | Compor no exemplo presença ou ausência de `VigenciaData` com histórico separado de aceitação. Data, revisão e edição vêm da aplicação. | Um cadastro de legislações ou uma categoria global de credencial entraria no domínio das specs consumidoras. | II.2–II.3, V.5–V.6 |
 | Fronteira da 017 | Converter via `Competencia.parseInteiro(int)` e `Int.toCompetenciaOrNull()` na entrada do exemplo. O domínio aceita toda a faixa de `java.time`. | Uma segunda interpretação de AAAAMM repetiria as mesmas regras e confundiria a faixa do perfil de arquivo com a do tipo. | VI.2, AR-10 |
 
@@ -55,6 +55,8 @@ O desenho aplica [PRD](../../docs/planejamento/v0.4.0/prd.md), [AD-1 e AD-2](../
 
 Para testar a meta de custo de fronteiras, a prova principal combina revisão de algoritmo e casos de intervalo praticamente impossível de enumerar em ambas as unidades. Oráculo por ponto fica restrito ao recorte pequeno de teste. Cobrir eventos simultâneos, saída em máximo e identidade de ocorrências distintas com dados iguais.
 
+AD-1 prevê o histórico como responsabilidade compartilhada de `tempo`. T018 atualiza a linha do pacote para incluir períodos e histórico, mantendo AR-10 e verificando ausência de arestas de saída para contextos. Cada consumidor posterior declara sua dependência na própria spec e na tabela. Linhagem local, prioridade `int` e identidade de origem são decisões deste plano.
+
 ## Project Structure
 
 - Core Java em `brasil4j-core/src/main/java/io/github/brasil4j/tempo`. Os tipos de apoio ficam internos ao pacote ou à classe, sem alterar a fronteira da 017.
@@ -64,4 +66,4 @@ Para testar a meta de custo de fronteiras, a prova principal combina revisão de
 
 ## Complexity Tracking
 
-O mecanismo interno comum evita repetir o tratamento de fronteiras e revisões. Cada passagem para sequência efetiva processa até duas fronteiras por ocorrência e mantém prioridades ativas, com custo de ordenação O(n log n) e espaço O(n) para n registros da revisão. A falta de sucessor do maior valor é um caso explícito da varredura. T001 condiciona o início de implementação à 017 funcional em `develop`.
+O mecanismo interno comum evita repetir o tratamento de fronteiras e revisões. Cada passagem para sequência efetiva processa até duas fronteiras por ocorrência e mantém prioridades ativas, com custo de ordenação O(n log n) e espaço O(n) para n registros da revisão. A falta de sucessor do maior valor é um caso explícito da varredura. A operação interna testável `proximaRevisao(long)` verifica o incremento e traduz o esgotamento para a exceção do contrato, sem fábrica pública artificial. Localizar uma revisão antiga custa O(r) no pior caso para r revisões. As listas imutáveis retêm O(soma dos registros por revisão), até O(r × n) se n for o máximo de registros por snapshot, com objetos intactos e revisões anteriores compartilhados. T001 condiciona o início de implementação à 017 funcional em `develop`.
