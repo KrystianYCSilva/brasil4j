@@ -1,0 +1,66 @@
+# Implementation Plan — Chave de NF-e e NFC-e
+
+**Branch** `feature/021-chave-nfe` · **Spec** [spec.md](spec.md) · **Revisão** 2026-12-04
+
+## Summary
+
+Interpretar um identificador documental fiscal 4.00 na sua forma contínua. O tipo fica em `identidade.nfe` e compõe um `Cnpj` validado. O módulo de exemplos demonstra a extração do campo 09 do C100. A integração mais ampla do cenário R3 pertence ao aceite da release.
+
+A worktree parte de `da92fb2`, após o MR #30. O recorte responde à decisão em aberto da [arquitetura v0.4.0](../../docs/planejamento/v0.4.0/arquitetura.md#decisão-em-aberto) e segue o [mapa](../../docs/planejamento/v0.4.0/mapa-integracao.md). `Cnpj`, seus modos estritos e o cálculo compartilhado já existem na v0.3.0. A 021 usa o CNPJ inteiro. A representação `RaizCnpj` da 018 e as Specs 017, 019, 020 e 022 ficam fora da cadeia de dependências do núcleo da 021.
+
+## Technical Context
+
+| Área | Decisão |
+|---|---|
+| Plataforma | Core Java 8, Kotlin com API explícita e target JVM 1.8, Maven Wrapper, bytecode 52 nos dois artefatos. |
+| Runtime | JDK no core. Kotlin usa core e stdlib. Reutilizar os contratos de documento, CNPJ, máscara e módulo 11 já publicados. |
+| Verificação | JUnit 5, Failsafe, ArchUnit, JaCoCo ≥90/85, PIT 90%, japicmp, DocLint e Dokka. |
+| Consumo | Java/Kotlin pelos JARs em JDK 8/21. Exemplos em `brasil4j-exemplos`. |
+
+## Constitution Check
+
+- [x] **I.1–I.3.** Contrato aditivo de tipo, perfil e resultados, com cobertura prevista antes da implementação.
+- [x] **II.1–II.3.** O tipo é uma chave documental de Identidade. A composição intracontexto preserva o parser/vínculo do emitente. A aplicação lê o arquivo e interpreta validade fiscal.
+- [x] **III.1–III.3.** RED por invariante em checkout isolado de protótipos e consumo nos JARs Java/Kotlin.
+- [x] **IV.1–IV.6.** Matriz no [roteiro](quickstart.md) e compatibilidade com a `v0.3.0` final em `ce84367ebafb22d0b75b4d76978d3bb16efb791a`.
+- [x] **V.1–V.6.** Autoridade, edição, escopo e vetores na [pesquisa](research.md). Forma antes do DV, zeros preservados e diagnóstico fixo.
+- [x] **VII.1–VII.4.** Worktree própria e futuro PR de implementação para `develop` com checks do Gitflow.
+
+### Design Quality Gate
+
+- [x] **VI.1–VI.2.** Identificar, interpretar e validar em etapas com um único parser CNPJ por entrada e uma única regra de DV global.
+- [x] **VI.3–VI.4.** Reaproveitar `Document`, `DocumentParser`, `ValidationRule`, `DocumentFormatter` e os blocos existentes. Padrões e alternativas estão explicitados.
+- [x] **VI.5–VI.6.** API Java mínima, perfil obrigatório e fachada Kotlin que delega ao Java.
+- [x] **VI.7–VI.8.** Fronteiras ArchUnit e casos com vetores independentes para os dois DVs. JARs em duas JVMs.
+- [ ] **VI.9.** Revisão independente pelo Claude no desenho; revisão do futuro diff de implementação.
+
+## Design Decisions
+
+| Tópico | Decisão | Alternativa avaliada | Regras |
+|---|---|---|---|
+| Fronteira CNPJ | Colocar `ChaveNfe` e seu perfil em `io.github.brasil4j.identidade.nfe`. O tipo identifica um documento e conserva o emitente como `Cnpj`. O recorte C100 permanece na aplicação/exemplo. | Um contexto `fiscal.nfe` dependendo de `identidade.cnpj` pediria exceção a II.3. Entregar o emitente como texto e duplicar regras de CNPJ diminuiria a paridade com o parser publicado. | II.1–II.3, VI.2, AR-5 |
+| Direção das dependências | Autorizar JDK, pacote próprio, raiz exata `identidade`, `mascara`, `verificacao` e somente as classes `Cnpj` e `CnpjValidationMode` em `identidade.cnpj`. Bloquear o uso de `identidade.nfe` de volta pelos demais pacotes do core. Registrar a tabela e verificar as duas direções por ArchUnit. | Uma abertura ao pacote inteiro de CNPJ permitiria acoplamento a formatadores legados, raiz de inscrição e detalhes internos. | II.3, VI.7, AR-4–AR-8 |
+| Perfil e composição | Uma fábrica de `DocumentParser` recebe `PerfilChaveNfe`. A chave primeiramente confere gramática e modelo, passa o segmento completo ao `Cnpj.parser` estrito uma vez e conserva o objeto obtido. `AbstractDocument` fornece identidade canônica e sigilo. `withRule` usa o decorador existente. | Aceitar `CnpjValidationMode` na chave exporia `FORMAT_ONLY`. Usar o builder de documento com regra de CNPJ e construir o objeto pela segunda vez acrescentaria interpretação duplicada. | VI.1–VI.4, V.3–V.4 |
+| DVs | Reusar `DocumentMask` sem literais para a gramática por posição. Configurar o `Modulus11.builder()` já publicado com um DV, pesos cíclicos 2–9, ASCII menos 48 e mapeamento 0/1 → 0. O parser do emitente conserva a sua política e seus dois DVs. | Uma segunda fórmula no pacote criaria duplicação. Usar o preset `cnpj()` no valor completo calcularia dois DVs e trataria posição 43 como DV. | VI.2, V.2–V.6 |
+| Diagnóstico | Reutilizar `MISSING`, `INVALID_FORMAT` e `INVALID_CHECK_DIGITS`. UF, tipo de emissão e AAMM ficam textuais. Para DV, os símbolos `DV_EMITENTE` e `DV_CHAVE` provam a etapa e preservam a categoria. | Uma nova categoria por etapa fragmentaria o contrato compartilhado. Diagnósticos com o identificador completo exporiam dados. | V.4, VI.3, JA-5–JA-6 |
+| Kotlin | A extensão anulável recebe perfil explícito e devolve o contrato Java. | Duplicar tipos ou fórmulas no adaptador ampliaria a superfície sem uma regra Kotlin própria. | VI.6, KA-1, KA-3–KA-4 |
+
+### Estratégia de testes
+
+| Rastreio | Prova planejada |
+|---|---|
+| FR-001/002, SC-001 | Todos os nove campos, ambos os modelos em ambos os perfis, tamanhos 43/45, prefixo XML, máscara, espaços, nulo, vazio, Unicode na largura exata, caixa e letras em posições 7/18 e fora da base. Vetor que mantém UF e AAMM fora de catálogo como texto. |
+| FR-003/004, SC-002 | CNPJ válido com DV global errado, CNPJ inválido com DV global certo, falha dupla e bloqueio F-05 de 14 zeros mesmo com DV global certo. Vetores independentes para restos 0, 1 e ≥2, pesos reiniciados e conversão de letras. Verificar diagnóstico por etapa e prioridade da gramática/modelo. |
+| FR-005, SC-002 | `DocumentParserContractTest` para os dois perfis. Igualdade entre perfis quando o canônico é igual. Rejeição, resultado, exceção e `toString` com sigilo. Regra externa com zero chamadas sobre rejeição nativa e uma chamada após o aceite. Kotlin cobre receptor nulo e campos/DVs. |
+| FR-006, SC-003 | Vetores C100 da edição fixada em um recurso independente. Usar campo 09 em exemplos Java/Kotlin, com asserções de formato e DV. Provar uso efetivo dos JARs em JDK 8 e 21. |
+
+## Project Structure
+
+- Documentação em `specs/021-chave-nfe/`.
+- Core e testes em `brasil4j-core/src/main/java/io/github/brasil4j/identidade/nfe/` e `brasil4j-core/src/test/java/io/github/brasil4j/identidade/nfe/`.
+- Kotlin em `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/identidade/nfe/ChavesNfe.kt`, com testes no pacote correspondente.
+- Consumo C100 em `brasil4j-exemplos`. Os protótipos preexistentes em `fiscal/nfe` são evidência local para o futuro TDD isolado.
+
+## Complexity Tracking
+
+A composição proposta é intracontexto e usa dois tipos publicados de CNPJ. Atualizar a tabela de pacotes no início da implantação e conferir o ArchUnit no gate de implementação. A mudança pública é aditiva e a evidência de regressão usa os parsers da v0.3.0.
