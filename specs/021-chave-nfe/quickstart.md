@@ -17,7 +17,7 @@ java -version
 py -3 scripts/check-bytecode.py
 ```
 
-Os JarITs nos módulos core e Kotlin verificam `ChaveNfe` e `Cnpj` no `brasil4j-core-*.jar` e, no consumo Kotlin, a fachada `ChavesNfeKt` no `brasil4j-kotlin-*.jar`. A matriz cobre Surefire, Failsafe, exemplos, JaCoCo ≥90% linhas e ≥85% ramos por módulo, ArchUnit, DocLint 8/21 e Dokka no 21. Rodar PIT no JDK 21 com piso efetivo de 90% no POM.
+Os JarITs nos módulos core e Kotlin verificam `ChaveNfe` e `Cnpj` no `brasil4j-core-*.jar` e, no consumo Kotlin, a fachada `ChavesNfeKt` no `brasil4j-kotlin-*.jar`. Os JarITs de C100 no módulo de exemplos repetem os três casos dos testes didáticos e conferem as mesmas origens do `CodeSource`. Os testes didáticos também executam com `.\mvnw.cmd test -pl brasil4j-exemplos -am`. A matriz cobre Surefire, Failsafe, exemplos, JaCoCo ≥90% linhas e ≥85% ramos em core e Kotlin, ArchUnit, DocLint 8/21 e Dokka no 21. Rodar PIT no JDK 21 com piso efetivo de 90% no POM.
 
 ## Compatibilidade com a v0.3.0 final
 

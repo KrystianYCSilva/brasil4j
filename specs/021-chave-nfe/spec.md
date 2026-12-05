@@ -4,7 +4,7 @@
 
 **Created** 2026-11-28
 
-**Status** Design revisado com ajustes · confirmação do Claude em andamento
+**Status** Documentação aprovada · implementação futura
 
 **Input** Interpretar chaves de NF-e e NFC-e com CNPJ de emitente em perfil numérico e alfanumérico e conferir o DV da chave.
 

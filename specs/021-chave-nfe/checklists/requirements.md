@@ -31,4 +31,4 @@
 - [X] Os resultados esperados constam dos critérios mensuráveis.
 - [X] As decisões de implementação ficam para o planejamento.
 
-A conferência local cobre o artefato de especificação. A revisão independente e a verificação do código têm etapas próprias.
+A revisão independente aprovou o desenho na rodada 2. O [registro de análise](../analysis.md) cobre a consistência entre especificação, plano, modelo e tarefas. A matriz de execução pertence à implementação.

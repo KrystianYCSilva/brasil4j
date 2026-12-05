@@ -32,7 +32,7 @@ A worktree parte de `da92fb2`, após o MR #30. O recorte responde à decisão em
 - [x] **VI.3–VI.4.** Reaproveitar `Document`, `DocumentParser`, `ValidationRule`, `DocumentFormatter` e os blocos existentes. Padrões e alternativas estão explicitados.
 - [x] **VI.5–VI.6.** API Java mínima, perfil obrigatório e fachada Kotlin que delega ao Java.
 - [x] **VI.7–VI.8.** Fronteiras ArchUnit e casos com vetores independentes para os dois DVs. JARs em duas JVMs.
-- [ ] **VI.9.** Revisão independente pelo Claude no desenho; revisão do futuro diff de implementação.
+- [x] **VI.9.** Design aprovado pelo Claude na rodada 2. A revisão do diff de implementação pertence a T018.
 
 ## Design Decisions
 
@@ -53,7 +53,7 @@ A worktree parte de `da92fb2`, após o MR #30. O recorte responde à decisão em
 | FR-001/002, SC-001 | Todos os nove campos, ambos os modelos em ambos os perfis, tamanhos 43/45, prefixo XML, máscara, espaços, nulo, vazio, Unicode na largura exata (dígito árabe-índico, letra de largura cheia e par substituto), caixa e letras em posições 7/18 e fora da base. Vetor que mantém UF e AAMM fora de catálogo como texto. |
 | FR-003/004, SC-002 | CNPJ válido com DV global errado, CNPJ inválido com DV global certo, falha dupla e bloqueio F-05 de 14 zeros mesmo com DV global certo. Vetores independentes para restos 0, 1 e ≥2, pesos reiniciados e conversão de letras. Verificar diagnóstico por etapa, prioridade da gramática/modelo e as duas saídas de uma entrada sintética de origem CPF. |
 | FR-005, SC-002 | `DocumentParserContractTest` para os dois perfis. Igualdade entre perfis quando o canônico é igual. Rejeição, resultado, exceção e `toString` da chave com sigilo. Conferir a apresentação publicada do `Cnpj` após acesso explícito. Regra externa com zero chamadas sobre rejeição nativa e uma chamada após o aceite. Kotlin cobre receptor nulo e campos/DVs. |
-| FR-006, SC-003 | Vetores C100 da edição fixada em um recurso independente. Usar campo 09 em exemplos Java/Kotlin, com asserções de formato e DV. Provar uso efetivo dos JARs em JDK 8 e 21. |
+| FR-006, SC-003 | Vetores C100 da edição fixada em um recurso independente. Usar o campo 09 em exemplos Java/Kotlin, com asserções de formato e DV. Os exemplos rodam em Surefire. Uma verificação Failsafe reproduz os mesmos casos e comprova a origem nos JARs em JDK 8 e 21. |
 
 ## Project Structure
 

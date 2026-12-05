@@ -12,7 +12,7 @@ A decisão 021 → CNPJ é composição em `identidade.nfe`. A 021 usa `Cnpj` e 
 
 ## Revisão de design · Claude/TL
 
-A primeira chamada com o material local foi bloqueada pela revisão automática. A chamada com os arquivos já públicos no GitHub, conferidos por hash, concluiu sobre `b6ec88c` com **APROVAR COM AJUSTES**. O parecer integral está na worktree em `.squad-reviews/021-design/`. A confirmação do desenho ajustado está pendente.
+A primeira chamada com o material local foi bloqueada pela revisão automática. A chamada com os arquivos já públicos no GitHub, conferidos por hash, concluiu sobre `b6ec88c` com **APROVAR COM AJUSTES**. O parecer integral está na worktree em `.squad-reviews/021-design/`. Na rodada 2, o Claude verificou os 11 achados no commit `6da1f19` e retornou **APROVAR**, com cinco observações sem bloqueio.
 
 | Achados | Decisão aplicada |
 | --- | --- |
@@ -24,9 +24,13 @@ A primeira chamada com o material local foi bloqueada pela revisão automática.
 
 A checagem local de DQ-13 identificou que o `Cnpj` retido é estado derivado além do canônico. O plano adota a implementação direta do contrato `Document`. `DocumentMask` e `Modulus11.builder()` atendem aos parâmetros do plano e permanecem compartilhados.
 
+As observações da rodada 2 foram incorporadas em 2026-12-05. O contrato usa «aplicabilidade fiscal» para separar a seleção de modelos da regra de 55/65. A tag v0.3.0 confirma `INVALID_CHECK_DIGITS` para 14 zeros nos dois perfis estritos, com caracterização explicitada em T005/T008. A pesquisa descreve o extrator de C100 com campos até 09. O plano fecha VI.9 para o design e T006 registra o uso de `Document` direto por DQ-13.
+
+A conferência do POM de exemplos separou a execução didática por Surefire da prova de consumo empacotado por Failsafe em T013. As duas suítes usam os mesmos casos. O comando `test -pl brasil4j-exemplos -am` continua previsto para a execução dos exemplos fora de `verify`.
+
 ## speckit-analyze
 
-`check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks` resolveu os artefatos da 021. A análise de consistência examinou a matriz abaixo, 18 tarefas únicas em aberto, 10 âncoras do modelo, links locais e os resultados matemáticos dos vetores.
+`check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks` resolveu os artefatos da 021. A análise de consistência examinou a matriz abaixo, 18 tarefas únicas em aberto, 10 âncoras do modelo, links locais, nove somas de referência, dois casos sintéticos de origem CPF e três fragmentos C100. Resultado documental sem bloqueadores.
 
 | Rastreio | Cobertura planejada |
 | --- | --- |

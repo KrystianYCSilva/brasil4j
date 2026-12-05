@@ -53,7 +53,7 @@ Os três fragmentos sintéticos seguem o guia EFD 3.2.2 até o campo 09. O model
 |C100|1|0|P01|55|00|001|123|35261100012345678978550010000001231000001234|
 ~~~
 
-A primeira chave é aceita. Na segunda, a soma 550 produz DV 0 e o modelo 57 provoca `INVALID_FORMAT`. Na terceira, a soma 536 produz DV 3 e o último algarismo informado é 4, o que provoca `DV_CHAVE`.
+O extrator do exemplo usa as posições até o campo 09 e aceita os fragmentos truncados após esse campo. A primeira chave é aceita. Na segunda, a soma 550 produz DV 0 e o modelo 57 provoca `INVALID_FORMAT`. Na terceira, a soma 536 produz DV 3 e o último algarismo informado é 4, o que provoca `DV_CHAVE`.
 
 ### Limite do recorte de emitente
 
