@@ -2,7 +2,7 @@
 
 **Entradas** [spec](spec.md), [plan](plan.md), [pesquisa](research.md), [modelo](data-model.md), [contrato](contracts/api.md), [quickstart](quickstart.md).
 
-**Status** Tarefas de implementação futura. Conferir o resultado da revisão documental no [relatório](analysis.md).
+**Status** Tarefas de implementação futura. O Claude confirmou o desenho na segunda rodada. T001 exige a 017 funcional em `develop`. [Resultado da revisão](analysis.md).
 
 ## Phase 1 — Setup
 
@@ -74,7 +74,7 @@
 
 - [ ] T014 [US4] RED nos exemplos `brasil4j-exemplos/src/test/java/io/github/brasil4j/exemplos/java/VigenciaExemplosTest.java` e `brasil4j-exemplos/src/test/kotlin/io/github/brasil4j/exemplos/kotlin/VigenciaKotlinExemplosTest.kt`. Fixar o roteiro no recurso `brasil4j-exemplos/src/test/resources/022-vigencias/casos.csv`. Afirmar [validade declarada](data-model.md#exemplo-declarada) fechada, sem termo ou desconhecida, [aceitação](data-model.md#exemplo-aceitacao) consultada por data e revisão no histórico da chave opaca de modelo e edição, e leitura da rubrica antes e depois da correção (FR-007/008, SC-005/006).
 - [ ] T015 [US4] GREEN/REFACTOR nos arquivos de T014. Compor os valores e o histórico do core na aplicação didática, com `Competencia.parseInteiro` e a extensão Kotlin da 017. Manter a exposição dos casos por Surefire.
-- [ ] T016 [US4] Executar os mesmos casos pelos JARs com `brasil4j-exemplos/src/test/java/io/github/brasil4j/exemplos/java/VigenciaExemplosJarIT.java` e `brasil4j-exemplos/src/test/kotlin/io/github/brasil4j/exemplos/kotlin/VigenciaKotlinExemplosJarIT.kt`. Reutilizar a configuração Failsafe gerenciada no `brasil4j-exemplos/pom.xml`, se ainda ausente, e conferir `CodeSource` em JDK 8 e 21 (III.3).
+- [ ] T016 [US4] Executar os mesmos casos pelos JARs com `brasil4j-exemplos/src/test/java/io/github/brasil4j/exemplos/java/VigenciaExemplosJarIT.java` e `brasil4j-exemplos/src/test/kotlin/io/github/brasil4j/exemplos/kotlin/VigenciaKotlinExemplosJarIT.kt`. Declarar em `brasil4j-exemplos/pom.xml` o plugin Failsafe gerenciado pelo POM pai, se ainda ausente, e conferir `CodeSource` em JDK 8 e 21 (III.3).
 
 **Checkpoint interno** T014–T016 provam a fronteira do consumidor, inclusive por JAR.
 

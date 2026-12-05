@@ -10,7 +10,7 @@ A worktree avançou de `2e846b8` ao `develop` com o MR #35. Dez arquivos foram p
 
 ## Revisão independente
 
-O Claude/TL examinou o design publicado em `fefc98d` pelas lentes BMAD `adversarial`, `edge-case-hunter` e `verification-gap`, antes de gerar as tarefas. A rodada 1 retornou **APROVAR COM AJUSTES**. O parecer integral está em `.squad-reviews/022-design/`. A rodada de confirmação está pendente.
+O Claude/TL examinou o design publicado em `fefc98d` pelas lentes BMAD `adversarial`, `edge-case-hunter` e `verification-gap`, antes de gerar as tarefas. A rodada 1 retornou **APROVAR COM AJUSTES**. O parecer integral está em `.squad-reviews/022-design/`. A rodada 2 confirmou os ajustes e as tarefas no commit `c65aa87`, com veredito **APROVAR** e sem bloqueios. O parecer fica em `.squad-reviews/022-design/r2-claude-tl.md`. A observação sobre Failsafe foi aplicada em T016.
 
 | Achados | Decisão aplicada |
 | --- | --- |
@@ -25,7 +25,7 @@ O Claude/TL examinou o design publicado em `fefc98d` pelas lentes BMAD `adversar
 
 ## speckit-analyze
 
-As tarefas foram derivadas com o template ativo após a primeira revisão do desenho. A análise de consistência conferiu os artefatos da 022, 8 requisitos, 6 critérios, 21 tarefas abertas, 16 âncoras do modelo e o roteiro sintético de 7 consultas da rubrica. Os gates de execução pertencem à implementação.
+As tarefas foram derivadas com o template ativo após a primeira revisão do desenho. A análise de consistência conferiu os artefatos da 022, 8 requisitos, 6 critérios, 21 tarefas abertas, 16 âncoras do modelo e o roteiro sintético de 7 consultas da rubrica. O resultado documental ficou sem bloqueadores. Os gates de execução pertencem à implementação, condicionada à 017 funcional em `develop`.
 
 | Rastreio | Evidência planejada |
 | --- | --- |

@@ -30,7 +30,7 @@ O desenho aplica [PRD](../../docs/planejamento/v0.4.0/prd.md), [AD-1 e AD-2](../
 - [x] **VI.1–VI.4.** Fábricas por unidade e composição com mecanismo interno comum. Cada operação preserva uma fonte de verdade para inclusão, recorte e precedência.
 - [x] **VI.5–VI.6.** API pública tipada e aditiva. O Kotlin conserva os tipos Java.
 - [x] **VI.7–VI.8.** A fronteira AR-10 e a matriz requisito–teste são verificáveis. Casos pequenos com oráculo independente e casos extremos.
-- [ ] **VI.9.** Revisão independente pelo Claude. A revisão de implementação pertence a T021.
+- [x] **VI.9.** O Claude aprovou o desenho e as tarefas na segunda rodada. A revisão do futuro diff de implementação pertence a T021.
 
 ## Design Decisions
 

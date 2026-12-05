@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/022-vigencias`
 **Created**: 2026-11-28
-**Status**: Candidato documental para revisão de design
+**Status**: Documentação aprovada · implementação condicionada à 017
 **Input**: Representar vigência por data e competência, consultar o histórico e preservar revisões ao recortar, substituir ou retirar ocorrências retroativamente.
 
 ## User Scenarios & Testing *(mandatory)*
