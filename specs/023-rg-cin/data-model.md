@@ -3,7 +3,7 @@
 | Campo | Tipo | Invariante |
 | --- | --- | --- |
 | <a id="rg-numero"></a>`RgLegado.numero` | `NumeroRgLegado` | `Document` pelo número literal com 2 a 14 caracteres XML 1.0, admitindo conteúdo além de Zs e vedando controles Cc pela UCD 15.0.0. Preserva pontuação, zeros e espaços. |
-| <a id="rg-orgao"></a>`RgLegado.orgaoExpedidor` | `Optional<String>` | Ausência independente. Presença textual literal, sem controles ou texto apenas de Zs pela UCD 15.0.0. |
+| <a id="rg-orgao"></a>`RgLegado.orgaoExpedidor` | `Optional<String>` | Ausência independente por nulo. Presença textual literal a partir de um caractere válido, com conteúdo além de Zs e sem controles Cc pela UCD 15.0.0. |
 | <a id="rg-uf"></a>`RgLegado.siglaUf` | `Optional<String>` | Ausência independente. Duas letras ASCII com caixa da origem preservada. Consulta de catálogo pertence ao consumidor. |
 | <a id="cin-cpf"></a>`Cin.cpf` | `Cpf` | Obrigatório e fornecido como objeto. Identificador nacional da via. |
 | <a id="cin-validade"></a>`Cin.validadeDeclarada` | `Optional<VigenciaData>` | Ausência significa declaração desconhecida. Presença distingue período finito inclusivo e fim expressamente sem termo. |

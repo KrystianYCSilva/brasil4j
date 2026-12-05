@@ -30,7 +30,7 @@ O recorte concretiza [PRD](../../docs/planejamento/v0.4.0/prd.md), AD-4 e valida
 - [x] **VI.1–VI.4.** Usar composição, fábrica de parser e as regras publicadas `ValidationRule` e `ValidationResult`. O consumidor interpreta a origem e escolhe a aceitação.
 - [x] **VI.5–VI.6.** API Java aditiva e Kotlin com leitura anulável. Fim desconhecido e fim sem termo são escolhas observáveis.
 - [x] **VI.7–VI.8.** ArchUnit audita as arestas exatas; gramática, origem, CPF, vigência e transição têm evidência independente.
-- [ ] **VI.9.** Parecer do Claude sobre o desenho. O diff futuro de implementação tem revisão própria.
+- [x] **VI.9.** O Claude aprovou desenho e tarefas na segunda rodada. O diff futuro de implementação tem revisão própria.
 
 ## Design Decisions
 
@@ -55,7 +55,7 @@ O recorte concretiza [PRD](../../docs/planejamento/v0.4.0/prd.md), AD-4 e valida
 ## Project Structure
 
 - Core em `brasil4j-core/src/main/java/io/github/brasil4j/identidade/rg` e `identidade/cin`, com testes correspondentes.
-- Facades em `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/identidade/rg/RgsLegados.kt` e `identidade/cin/Cins.kt`.
+- Fachadas em `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/identidade/rg/RgsLegados.kt` e `identidade/cin/Cins.kt`.
 - Fixtures sintéticas e fluxo histórico/documental em `brasil4j-exemplos`. O [contrato](contracts/api.md) fixa assinaturas. O [modelo](data-model.md) liga campos às tarefas.
 
 ## Complexity Tracking

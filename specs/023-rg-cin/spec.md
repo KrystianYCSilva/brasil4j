@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/023-rg-cin`
 **Created**: 2026-11-28
-**Status**: Candidato documental para revisão de design
+**Status**: Documentação aprovada · implementação condicionada à 022
 **Input**: Preservar o número de RG histórico com emissor e UF opcionais, representar a CIN com CPF e conservar a validade declarada.
 
 ## User Scenarios & Testing *(mandatory)*

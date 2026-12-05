@@ -10,7 +10,7 @@ A worktree avançou de `2e846b8` até o `develop` contendo o MR #36. Dez arquivo
 
 ## Revisão independente
 
-O Claude/TL examinou `214d4d0` pelas lentes BMAD adversarial, casos de borda e lacunas de verificação antes da geração das tarefas. A rodada 1 retornou **APROVAR COM AJUSTES**. O parecer integral está em `.squad-reviews/023-design/`. A rodada de confirmação está pendente.
+O Claude/TL examinou `214d4d0` pelas lentes BMAD adversarial, casos de borda e lacunas de verificação antes da geração das tarefas. A rodada 1 retornou **APROVAR COM AJUSTES**. O parecer integral está em `.squad-reviews/023-design/`. A rodada 2 confirmou os ajustes e as 18 tarefas no commit `455365d` com **APROVAR**, sem bloqueios. O parecer fica em `.squad-reviews/023-design/r2-claude-tl.md`. A observação sobre órgão vazio foi aplicada. A tag v0.3.0 confirma que `ValidationRule<T>` e `ValidationResult<T>` são públicos e aceitam o registro composto, que `Rejection` aceita código e que o parser publicado oferece `withRule`.
 
 | Achado | Decisão |
 | --- | --- |
@@ -35,4 +35,4 @@ As 18 tarefas foram derivadas com o template ativo após a revisão de design. A
 | FR-005/006, SC-005/006 | T005–T013, sigilo e resultados nos JARs Java/Kotlin em JDK 8 e 21. |
 | Constituição III, IV, VI | T001–T004 e T014–T018, arquitetura, TDD, fontes, regressões e revisão do diff futuro. |
 
-Os gates de execução pertencem à implementação.
+A análise revisada ficou sem bloqueadores. Os gates de execução pertencem à implementação, após a 022 funcional em `develop`.

@@ -2,12 +2,12 @@
 
 **Entradas** [spec](spec.md), [plan](plan.md), [pesquisa](research.md), [modelo](data-model.md), [contrato](contracts/api.md), [quickstart](quickstart.md).
 
-**Status** Roteiro de implementação futura. T001 exige a Spec 022 funcional em `develop`. [Revisão](analysis.md).
+**Status** Design aprovado pelo Claude na segunda rodada. T001 exige a Spec 022 funcional em `develop`. [Revisão](analysis.md).
 
 ## Phase 1 — Setup
 
 - [ ] T001 Confirmar `feature/023-rg-cin` sobre `develop` e a 022 funcional. Fixar no relatório o SHA com `VigenciaData.fechada`, `semFim`, `getFim` e `contem` cobertos em JDK 8/21. Confirmar a tag ancestral `v0.3.0` em `ce84367ebafb22d0b75b4d76978d3bb16efb791a`. Preservar o protótipo por SHA-256 fora do índice e iniciar os REDs em checkout só com arquivos versionados (III.1, IV.4, VII.1).
-- [ ] T002 Confirmar o Design Quality Gate e registrar `clean verify` da base em JDK 8 e 21. Caracterizar o CPF publicado e a 022 antes das mudanças. Registrar antes do primeiro RED as duas entradas exatas em `.context/patterns/architecture.md`, inclusive `cin` → `VigenciaData`, e preparar as duas allowlists e a ausência de dependência inversa no teste `brasil4j-core/src/test/java/io/github/brasil4j/ArchitectureTest.java`.
+- [ ] T002 Confirmar o Design Quality Gate e registrar `clean verify` da base em JDK 8 e 21. Caracterizar o CPF publicado e a 022 antes das mudanças. Registrar as assinaturas publicadas de ValidationRule, ValidationResult, Rejection e DocumentParser.withRule na linha de base. Registrar antes do primeiro RED as duas entradas exatas em `.context/patterns/architecture.md`, inclusive `cin` → `VigenciaData`, e preparar as duas allowlists e a ausência de dependência inversa no teste `brasil4j-core/src/test/java/io/github/brasil4j/ArchitectureTest.java`.
 
 ## Phase 2 — Foundational
 
@@ -22,7 +22,7 @@
 | --- | --- |
 | Ausência e unidade | Nulo/vazio retornam MISSING. 1/2/14/15 caracteres, inclusive suplementares nos limites, distinguem largura de unidades UTF-16. Marcas combinantes mantêm cada ponto de código. O parser de número usa o perfil nomeado `parserS2200V25()`. |
 | Gramática e literal | Conseguir recuperar zeros, pontuação, caixa e espaços, inclusive `AB`. Rejeitar só Zs com ASCII e NBSP, Cc como tabulação e DEL, ambos substitutos isolados e U+FFFE/U+FFFF. Fixar a paridade da UCD 15.0.0 em U+180E com U+0020 e nos casos Cf U+200B/U+FEFF, Zl U+2028 e Zp U+2029. |
-| Expedição | Ausência total e cada campo sozinho. Órgão literal, `pr` e `ZZ` preservados. Metadados inválidos são rejeições ordinárias com códigos distintos de órgão/UF. Provar precedência número → órgão → UF, inclusive linha com mais de uma falha e ausência de vazamento. |
+| Expedição | Ausência total e cada campo sozinho. Órgão literal inclusive com uma letra, `pr` e `ZZ` preservados. Órgão vazio recebe código específico de formato e nulo conserva a ausência. Metadados inválidos são rejeições ordinárias com códigos distintos de órgão/UF. Provar precedência número → órgão → UF, inclusive linha com mais de uma falha e ausência de vazamento. |
 | Regra posterior | Em rejeição estrutural, contador fica zerado. RG completo chama a regra uma vez, preserva o `Rejection` da regra e fica aceito na sobrecarga padrão. Provar regra nula como erro de argumento e `withRule` do parser isolado para regras só sobre o número. |
 | Igualdade e privacidade | Document usa igualdade pelo literal no número isolado. Registros com mesmo número e expedição distinta sobrevivem como duas entradas em conjunto, inclusive PR/pr, SSP com espaço e campo combinado versus separado. Mesmo trio tem hash coerente. A apresentação padrão e os erros nativos omitem valores. `DocumentFormatter.canonical()` entrega os caracteres sob chamada explícita. |
 
