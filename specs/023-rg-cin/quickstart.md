@@ -2,7 +2,7 @@
 
 | Caso | Evidência esperada |
 | --- | --- |
-| RG histórico | Os limites Unicode e o literal do fragmento batem com o [perfil documentado](research.md#formato-histórico-e-identificação). Ausência e formato retornam categorias distintas. A regra posterior vê metadados somente após aceitação estrutural. |
+| RG histórico | Os limites Unicode e o literal do fragmento batem com o [perfil documentado](research.md#formato-histórico-e-identificação). Ausência e formato retornam categorias distintas. A regra posterior vê metadados somente após aceitação estrutural. Conferir códigos por órgão e UF e o resultado de U+180E em ambos os JDKs. |
 | CIN | Configurar o CPF no modo numérico e compor a forma desconhecida, finita ou sem termo. Consultar ambas as pontas, dia único e fim máximo finito. |
 | Origem e transição | Recusar declaração parcial e preservar os modelos. Consultar 28 e 29 de fevereiro e 1º de março de 2032, e os dois aniversários em torno do corte etário. O consumidor fornece datas e edição. |
 | Privacidade | Saídas padrão e erros nativos convivem com leitura explícita de número, CPF, expedição e validade. |
@@ -17,7 +17,7 @@ java -version
 py -3 scripts/check-bytecode.py
 ```
 
-Os JarITs afirmam `CodeSource` de `RgLegado`, `Cin`, `Cpf` e `VigenciaData` no JAR core conforme a história. Kotlin verifica `RgsLegadosKt` e `CinsKt` no adaptador. Os exemplos novos rodam em Surefire e seus equivalentes em Failsafe provam o consumo empacotado. Rodar PIT ≥90% no 21, JaCoCo ≥90% linhas e ≥85% ramos em core/adaptador, ArchUnit, DocLint nos dois JDKs e Dokka no 21.
+Os JarITs afirmam `CodeSource` de `NumeroRgLegado`, `RgLegado`, `Cin`, `Cpf` e `VigenciaData` no JAR core conforme a história. Kotlin verifica `RgsLegadosKt` e `CinsKt` no adaptador. Os exemplos novos rodam em Surefire e seus equivalentes em Failsafe provam o consumo empacotado. Rodar PIT ≥90% no 21, JaCoCo ≥90% linhas e ≥85% ramos em core/adaptador, ArchUnit, DocLint nos dois JDKs e Dokka no 21.
 
 ## Compatibilidade
 

@@ -57,21 +57,21 @@ Como responsável por um fluxo de matrícula, quero consultar a política aplic�
 
 - RG ausente, em branco, com controle, caractere incompatível com XML 1.0 ou fora de 2 a 14 pontos de código Unicode gera rejeição sem eco. Uma sequência como `AB` é aceitável pelo perfil literal.
 - No início e no fim da transição, o resultado da política considera a idade em 01/03/2022. A idade na consulta e a data de emissão não substituem essa referência.
-- A ausência de órgão, UF ou vigência é preservada. Vigência declarada sem fim só se aplica quando informada explicitamente.
+- A ausência de órgão, UF ou vigência é preservada. Vigência declarada sem fim só se aplica quando informada explicitamente com início conhecido. O consumidor preserva a fonte de declarações parciais recusadas.
 
 ## Clarifications
 
 ### Sessão 2026-12-05
 
-- A forma canônica é o número literal do RG no escopo de expedição. Igualdade estrutural inclui número, órgão e UF. A sigla de UF informada é textual, de duas letras ASCII, sem inferência de catálogo. A regra do consumidor, quando escolhida, recebe a expedição configurada após a conferência estrutural.
+- As categorias Cc e Zs são fixadas na UCD 15.0.0 para obter o mesmo resultado nos dois JDKs. O número de RG tem representação canônica literal. O registro compõe o número com a expedição declarada e tem igualdade estrutural pelos três campos. A sigla de UF informada é textual, de duas letras ASCII, sem inferência de catálogo. A regra do consumidor, quando escolhida, recebe o registro com expedição após a conferência estrutural dos campos. Metadados fora da forma do perfil são rejeições de linha.
 - A CIN recebe um objeto CPF cuja interpretação pertence ao consumidor. Validade desconhecida é distinta do fim expressamente sem termo. A leitura de campos parciais e a escolha da política de transição pertencem aos exemplos.
-- O corte geral de 28/02/2032 segue o MGI. O exemplo usa data de avaliação explícita na janela iniciada em 01/03/2022. Consultar antes da janela não é uma decisão sobre o documento.
+- O corte geral de 28/02/2032 segue o MGI. O exemplo usa data de avaliação explícita na janela iniciada em 01/03/2022. Consultar antes da janela retorna `NAO_AVALIADO` no exemplo.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001** Preservar literalmente o RG histórico de 2 a 14 caracteres XML 1.0 no perfil derivado do leiaute eSocial 2.5, de alcance histórico. Rejeitar texto ausente, composto só por caracteres da categoria Unicode `Space_Separator` ou contendo caracteres da categoria Unicode `Control`. Tratar órgão e UF como metadados opcionais independentes. Preservar cada valor informado na forma prevista no perfil.
+- **FR-001** Preservar literalmente o RG histórico de 2 a 14 caracteres XML 1.0 no perfil derivado do leiaute eSocial 2.5, de alcance histórico. Rejeitar texto ausente, composto só por caracteres da categoria `Space_Separator` da UCD 15.0.0 ou contendo caracteres `Control` dessa mesma edição. Tratar órgão e UF como metadados opcionais independentes. Preservar cada valor aceito. Expedição malformada retorna rejeição estrutural sem eco.
 - **FR-002** Permitir que o consumidor aplique uma regra de perfil apenas depois que o RG passar pelo perfil estrutural. Manter o percurso padrão sem cálculo de dígito verificador.
 - **FR-003** Compor a CIN com o CPF que a origem tiver interpretado pelo contrato de CPF. A vigência pode estar ausente, ter início e fim inclusivos ou ter início e declaração expressa de que não há fim. Demonstrar no consumidor a recusa de início isolado sem essa indicação, fim sem início, fim junto de marcação sem termo e fim anterior ao início, sem expor as datas.
 - **FR-004** Manter a decisão de aceitação jurídica fora dos valores. Demonstrar a transição do RG antigo em um exemplo de consumo que usa o prazo geral e o critério de idade do art. 25 e a data inicial do art. 28. Usar 28/02/2032 como último dia geral inclusivo no vetor de referência do MGI e manter um limite distinto apenas no ensaio sintético.
@@ -96,7 +96,7 @@ Como responsável por um fluxo de matrícula, quero consultar a política aplic�
 - **SC-001** Os quatro casos de limite de tamanho (1, 2, 14 e 15) produzem respectivamente rejeição, aceitação, aceitação e rejeição.
 - **SC-002** A leitura explícita recupera número, órgão e UF do exemplo conforme a origem, inclusive cada caractere do número. A mesma entrada é aceita sem o perfil adicional e rejeitada com a regra escolhida.
 - **SC-003** Os três estados de vigência ficam distinguíveis. O intervalo fechado inclui as pontas e, com datas iguais, contém um dia. Início isolado sem indicação de validade sem termo, fim isolado e fim anterior ao início são rejeitados sem expor datas.
-- **SC-004** Para o titular sujeito ao prazo geral, o exemplo inclui 15/01/2032 e exclui 15/04/2032. Para quem tinha 60 anos completos na entrada em vigor, a validade permanece indeterminada. O vetor do MGI inclui 28/02/2032 e exclui 29/02 e 01/03. O limite ilustrativo distinto inclui os dois últimos dias.
+- **SC-004** Para o titular sujeito ao prazo geral, o exemplo inclui 15/01/2032 e exclui 15/04/2032. Para quem tinha 60 anos completos na entrada em vigor, a validade permanece indeterminada. O vetor do MGI inclui 28/02/2032 e exclui 29/02 e 01/03. O limite ilustrativo distinto inclui os dois últimos dias. Consulta anterior a 01/03/2022 retorna `NAO_AVALIADO`.
 - **SC-005** Em todos os casos de aceitação e rejeição, a representação padrão e os diagnósticos próprios da biblioteca omitem os dados dos documentos. Uma solicitação explícita recupera o número integral com os zeros preservados.
 - **SC-006** Os consumidores Java e Kotlin obtêm os mesmos resultados para um identificador aceito, uma forma rejeitada e uma consulta de vigência declarada, inclusive no vencimento.
 

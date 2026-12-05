@@ -27,7 +27,7 @@ O recorte concretiza [PRD](../../docs/planejamento/v0.4.0/prd.md), AD-4 e valida
 
 ### Design Quality Gate
 
-- [x] **VI.1–VI.4.** Usar composição, fábrica de parser e Decorator já publicado. O consumidor interpreta a origem e escolhe a aceitação.
+- [x] **VI.1–VI.4.** Usar composição, fábrica de parser e as regras publicadas `ValidationRule` e `ValidationResult`. O consumidor interpreta a origem e escolhe a aceitação.
 - [x] **VI.5–VI.6.** API Java aditiva e Kotlin com leitura anulável. Fim desconhecido e fim sem termo são escolhas observáveis.
 - [x] **VI.7–VI.8.** ArchUnit audita as arestas exatas; gramática, origem, CPF, vigência e transição têm evidência independente.
 - [ ] **VI.9.** Parecer do Claude sobre o desenho. O diff futuro de implementação tem revisão própria.
@@ -36,9 +36,9 @@ O recorte concretiza [PRD](../../docs/planejamento/v0.4.0/prd.md), AD-4 e valida
 
 | Tema | Decisão | Alternativa avaliada | Regras |
 | --- | --- | --- | --- |
-| Literal histórico | Preservar a largura de `nrRg` por caracteres XML 1.0 e manter pontuação e espaços. Recusar controles e números integralmente Zs como política documentada do perfil. | Coagir a número, normalizar Unicode ou inferir DV perderia dados e misturaria gramáticas estaduais. | V.3–V.6, VI.1 |
-| Expedição e regra | Parser com fábrica sem metadados ou com configuração opcional independente. A regra `withRule` vê o RG completo e roda após aceitação estrutural. | Aplicar a regra antes de enriquecer o número impediria escolher política por origem. Inferir UF pelo texto combinado exigiria heurística de aplicação. | VI.3–VI.5, DQ-13 |
-| RG e geografia | `RgLegado` implementa `Document` diretamente. A identidade estrutural inclui metadados e o canônico é o texto do número no escopo de expedição. O consumidor pode consultar a própria tabela de UF. | Herdar `AbstractDocument` destacaria igualdade só pelo canônico e acrescentaria estado de expedição à base esquelética. Compor `Uf` no core cruzaria AR-5. | II.3, VI.2–VI.4, AR-5 |
+| Literal histórico | Preservar a largura de `nrRg` por caracteres XML 1.0 e manter pontuação e espaços. Recusar controles e números integralmente Zs pela UCD 15.0.0 como política documentada do perfil. | Coagir a número, normalizar Unicode ou inferir DV perderia dados e misturaria gramáticas estaduais. | V.3–V.6, VI.1 |
+| Expedição e regra | O parser do número é reutilizável. O registro retorna `ValidationResult<RgLegado>` por linha e recebe `ValidationRule` opcional por sobrecarga. A regra vê todos os campos aceitos e metadados inválidos têm códigos fixos. | Aplicar a regra antes de enriquecer o número impediria escolher política por origem. Inferir UF pelo texto combinado exigiria heurística de aplicação. | VI.3–VI.5, DQ-13 |
+| RG e geografia | Somente `NumeroRgLegado` implementa `Document`, com identidade canônica. `RgLegado` compõe o número e origens literais. Isso permite a composição do parser publicado sem usar o número como chave global de expedição. O consumidor pode consultar a própria tabela de UF. | Fazer o registro implementar `Document` violaria a identidade canônica do contrato publicado. A base `AbstractDocument` atende somente ao número. Compor `Uf` no core cruzaria AR-5. | II.3, VI.2–VI.4, AR-5 |
 | CIN e vigência | `Cin` compõe o `Cpf` fornecido e a declaração temporal opcional. A aplicação escolhe o modo público de CPF na origem. Ausente usa fábrica distinta e fim sem termo usa `VigenciaData.semFim`. | Uma subclasse de CPF ou um segundo identificador confundiria via e cadastro. Calcular prazo pela idade substituiria o dado declarado. | II.2–II.3, V.5, VI.2 |
 | Arestas | Registrar `rg` → JDK, pacote próprio e raiz exata `identidade`; `cin` → JDK, pacote próprio, `Cpf` e `VigenciaData` exatos. Core externo aos dois pacotes fica sem aresta de volta, salvo decisão explícita de consumo futura. Autorizar `cin` → `VigenciaData` na tabela antes do código. | Uma abertura aos pacotes inteiros de CPF/tempo permitiria dependências fora do contrato. | II.3, VI.7, AR-5–AR-10 |
 | Transição e validade | Exemplo recebe nascimento, referência e limite. A orientação MGI fornece 28/02/2032 ao vetor geral. Vencimento declarado da CIN é outra informação. | Uma fábrica que consultasse relógio ou regra jurídica a cada parse mudaria resultados conforme o contexto. | II.2, III.1, V.5–V.6 |
@@ -47,7 +47,7 @@ O recorte concretiza [PRD](../../docs/planejamento/v0.4.0/prd.md), AD-4 e valida
 
 | Rastreio | Evidência planejada |
 | --- | --- |
-| FR-001/002, SC-001/002 | Limites 1/2/14/15 com caracteres suplementares; forma literal, Unicode combinado, Zs, controles, FFFE/FFFF e substituto isolado. Metadados independentes, erro fora de gramática, sigla desconhecida e regra posterior vendo a origem. |
+| FR-001/002, SC-001/002 | Limites 1/2/14/15 com caracteres suplementares; forma literal, Unicode combinado, Zs, controles, FFFE/FFFF e substituto isolado. Exercitar U+180E, reclassificado entre as versões Unicode dos JDKs alvo. Metadados independentes, erro fora de gramática, sigla desconhecida e regra posterior vendo a origem. |
 | FR-003, SC-003 | CPF sem reinterpretação, períodos ausente/finito/sem termo, pontas, dia único e extremo máximo declarado. Importação didática recusa datas parciais e preserva a causa sem eco. |
 | FR-004, SC-004 | Transição com idade exatamente 60 em 01/03/2022 e data de nascimento no dia seguinte. Conferir 28/02, 29/02 e 01/03/2032. Outro limite é vetor sintético, e o exemplo usa uma consulta anterior à vigência para provar a fronteira de avaliação. |
 | FR-005/006, SC-005/006 | Marcadores fixos e mensagens sem entrada. Formatação explícita, igualdade e uso de `Cpf`/período tipados. JarITs provam origem de classes e paridade entre Java/Kotlin. |
@@ -60,4 +60,4 @@ O recorte concretiza [PRD](../../docs/planejamento/v0.4.0/prd.md), AD-4 e valida
 
 ## Complexity Tracking
 
-Uma passagem pelo número verifica ponto de código e preserva o literal. A política adicional reutiliza `DocumentParser.withRule`. O reconhecimento de XML e os atos de aceitação ficam na fonte consumidora. T001 condiciona o primeiro RED à 022 funcional em `develop`. O gate arquitetural verifica que somente a CIN usa `VigenciaData` neste incremento.
+Uma passagem pelo número verifica ponto de código e preserva o literal. O número reutiliza `DocumentParser.withRule` para regras sobre o literal. O registro usa `ValidationRule` após validar todos os campos. O reconhecimento de XML e os atos de aceitação ficam na fonte consumidora. O registro aplica uma cadeia fixa de validação e devolve rejeição por linha. T002 registra a tabela e a direcionalidade antes do primeiro RED. T001 condiciona o primeiro RED à 022 funcional em `develop`. O gate arquitetural verifica que somente a CIN usa `VigenciaData` neste incremento.
