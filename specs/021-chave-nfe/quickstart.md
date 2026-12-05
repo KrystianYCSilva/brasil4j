@@ -5,7 +5,7 @@
 | Numérico, modelo 55 | Interpretar o primeiro vetor da [pesquisa](research.md). Conferir as nove parcelas, zeros, modelo e emitente `Cnpj`. |
 | Alfanumérico, modelo 65 | Interpretar o vetor com `12ABC34501DE35` e DV global 8. A entrada alfanumérica falha em NUMERICO. Uma chave só numérica com o mesmo modelo funciona no perfil ALFANUMERICO. |
 | DVs distintos | Devolver a mesma categoria e códigos `DV_CHAVE` e `DV_EMITENTE` conforme os vetores, incluindo erro duplo e o bloqueio dos 14 zeros. |
-| C100 | Ler o campo 09 da linha sintética EFD 3.2.2. Conferir retorno para chave válida e as categorias para formato ou DV divergente. |
+| C100 | Ler o campo 09 da linha sintética EFD 3.2.2. Conferir a chave válida, a chave de modelo 57 com DV coerente e a chave de modelo 55 com DV divergente, mantendo o modelo 55 no campo 05 do registro. |
 
 ## Gates após a implementação
 

@@ -4,7 +4,7 @@
 
 **Created** 2026-11-28
 
-**Status** Em revisão de design
+**Status** Design revisado com ajustes · confirmação do Claude em andamento
 
 **Input** Interpretar chaves de NF-e e NFC-e com CNPJ de emitente em perfil numérico e alfanumérico e conferir o DV da chave.
 
@@ -77,7 +77,7 @@ Uma pessoa que processa um trecho de EFD entrega à biblioteca somente o campo e
 - **FR-002** Expor, na ordem do leiaute: UF (2), AAMM (4), CNPJ (14), modelo (2), série (3), número (9), tipo de emissão (1), código numérico (8) e DV próprio (1). Preservar os componentes como informados e limitar os modelos a 55 e 65.
 - **FR-003** Após conferir a apresentação e o modelo, interpretar o CNPJ do emitente no perfil selecionado e conferir seus dois dígitos verificadores. Rejeitar CNPJ inválido mesmo quando o DV da chave estiver correto. A conferência do emitente precede a do DV da chave.
 - **FR-004** Conferir separadamente o último DV da chave mediante módulo 11 da NF-e sobre as primeiras 43 posições, pesos 2 a 9 da direita para a esquerda com reinício e conversão ASCII menos 48. Restos 0 e 1 produzem DV 0; os demais, 11 menos resto.
-- **FR-005** Distinguir ausência, formato inválido e divergência de DV. Divergências do emitente e da chave usam a mesma categoria de DV e os códigos simbólicos fixos `DV_EMITENTE` e `DV_CHAVE`, respectivamente. A primeira falha na ordem de verificação decide a rejeição. Ocultar a chave e o emitente em diagnósticos e na apresentação padrão. O acesso aos componentes é explícito.
+- **FR-005** Distinguir ausência, formato inválido e divergência de DV. Divergências do emitente e da chave usam a mesma categoria de DV e os códigos simbólicos fixos `DV_EMITENTE` e `DV_CHAVE`, respectivamente. Uma rejeição do parser de CNPJ por motivo diferente de DV é reportada como apresentação inválida, sem código. A primeira falha na ordem de verificação decide a rejeição. Ocultar a chave e o emitente em diagnósticos e na apresentação padrão. O acesso aos componentes é explícito.
 - **FR-006** Demonstrar o uso com o campo `CHV_NFE` de um fragmento numérico C100. O exemplo trata a extração como responsabilidade do consumidor.
 
 ### API Consumers and Extensibility *(include if the change touches public API)*
