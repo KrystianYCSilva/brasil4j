@@ -2,7 +2,7 @@
 
 **Entradas** [spec](spec.md), [plano](plan.md), [pesquisa](research.md), [modelo](data-model.md), [API](contracts/api.md), [roteiro](quickstart.md).
 
-**Status** Tarefas futuras. T001 exige a 022 funcional em `develop`. [Análise](analysis.md).
+**Status** Design e tarefas aprovados. T001 exige a 022 funcional em `develop`. [Análise](analysis.md).
 
 ## Phase 1 — Setup
 
@@ -11,7 +11,7 @@
 
 ## Phase 2 — Foundational
 
-- [ ] T003 Congelar casos sintéticos em `brasil4j-exemplos/src/test/resources/024-cnh/`. Registrar as edições de E024-1–5, as três espécies de campos e as datas do ato. Incluir oráculos da matriz histórica e preparar sondas de T017 (V.2, VI.8).
+- [ ] T003 Congelar casos sintéticos em `brasil4j-exemplos/src/test/resources/024-cnh/`. Registrar as edições de E024-1–5, as três espécies de campos e as datas do ato. Incluir oráculos da matriz histórica com vetores separados de suspensão e cassação e preparar sondas de T017 (V.2, VI.8).
 - [ ] T004 Separar RED de ausência de API de RED comportamental. Para cada comportamento novo, obter falha isolada no último GREEN antes de mudar código. Registrar comando, JDK, falha esperada e observada, GREEN e refatoração em `specs/024-cnh/analysis.md` (III.1).
 
 ## Phase 3 — US1 · Interpretar o número de registro (P1)
@@ -54,7 +54,7 @@
 ## Phase 6 — Polish e validação transversal
 
 - [ ] T014 Documentar os exemplos e a edição do caso em `brasil4j-exemplos/README.md`. Preservar o comando de Surefire e compartilhar os vetores com os JarITs.
-- [ ] T015 Asserir allowlist e contraprova de ambas as direções em `brasil4j-core/src/test/java/io/github/brasil4j/ArchitectureTest.java`, com `RegistroCnh` sem qualquer dependência temporal. Atualizar `docs/arquitetura.md`, `docs/fontes.md` com IDs vigentes, CHANGELOG, Javadocs e KDocs, incluindo o escopo estrutural das operações de leitura e a projeção de validade da via (II.3, V.2, VI.7).
+- [ ] T015 Asserir allowlist e contraprova de ambas as direções em `brasil4j-core/src/test/java/io/github/brasil4j/ArchitectureTest.java`, com `RegistroCnh` sem qualquer dependência temporal. Conferir `dependency:tree` do adaptador para AR-2 e os imports da fachada no diff. Atualizar `docs/arquitetura.md`, `docs/fontes.md` com IDs vigentes, CHANGELOG, Javadocs e KDocs, incluindo escopo estrutural, projeção de validade da via e o contrato de nulos das fábricas Java e extensões Kotlin (II.3, V.2, VI.7).
 - [ ] T016 Rodar a matriz de [quickstart](quickstart.md) em Java 8 e 21. Preservar Surefire, Failsafe, Enforcer, JaCoCo ≥90% linhas/≥85% ramos em core/adaptador, ArchUnit, DocLint e bytecode 52. Rodar Dokka e PIT ≥90% no 21.
 - [ ] T017 Comparar os dois JARs com a v0.3.0 final via japicmp 0.26.1 em JDK 21. Comparar sondas binárias, recompilar fontes e conferir comportamento em Java/Kotlin nos JDKs 8/21. Repetir a caracterização da 022 no SHA de T001 e no candidato (IV.4).
 - [ ] T018 Registrar resultados, revisão independente do diff e rastreio requisito–teste em `specs/024-cnh/analysis.md` após a implementação. Associar evidências ao SHA candidato antes do PR para `develop`.

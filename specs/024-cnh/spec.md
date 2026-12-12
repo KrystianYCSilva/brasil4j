@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/024-cnh`
 **Created**: 2026-11-28
-**Status**: Candidato documental para revisão de design
+**Status**: Documentação aprovada · implementação condicionada à 022
 **Input**: Interpretar o número de registro da CNH e conservar as datas declaradas da credencial.
 
 ## User Scenarios & Testing *(mandatory)*

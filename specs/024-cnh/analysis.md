@@ -8,7 +8,7 @@ A [pesquisa](research.md) distingue fontes de formato, facetas do XSD histórico
 
 ## Revisão independente
 
-O Claude/TL examinou `136c654` pelas lentes BMAD adversarial, casos de borda e lacunas de verificação antes de gerar as tarefas. Veredito inicial **APROVAR COM AJUSTES**. Os pareceres estão na área local `.squad-reviews/024-design/`. Confirmação dos ajustes pendente.
+O Claude/TL examinou `136c654` pelas lentes BMAD adversarial, casos de borda e lacunas de verificação antes de gerar as tarefas. Veredito inicial **APROVAR COM AJUSTES**. Os pareceres estão na área local `.squad-reviews/024-design/`. A rodada 2 confirmou os ajustes e as 18 tarefas no commit `a1247f4`, com veredito **APROVAR**. O parecer está em `.squad-reviews/024-design/r2-claude-tl.md`. As observações sobre fachada Kotlin, AR-2, autoridade da CEFIC e vetores de suspensão/cassação foram aplicadas.
 
 | Questões | Decisão |
 | --- | --- |
@@ -22,7 +22,7 @@ O Claude/TL examinou `136c654` pelas lentes BMAD adversarial, casos de borda e l
 
 ## speckit-analyze
 
-A análise cruzou sete requisitos, seis critérios, 18 tarefas e nove âncoras. Conferiu fontes, links locais, facetas históricas e vetores de consulta às revisões. Os gates em JDK 8 e 21 pertencem à implementação.
+A análise cruzou sete requisitos, seis critérios, 18 tarefas e nove âncoras. Conferiu fontes, links locais, facetas históricas e vetores de consulta às revisões. O resultado documental ficou sem bloqueadores. Os gates em JDK 8 e 21 pertencem à implementação.
 
 | Rastreio | Evidência planejada |
 | --- | --- |

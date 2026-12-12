@@ -36,7 +36,7 @@ public fun Cnh.vencimentoOuNulo(): LocalDate?
 public fun Cnh.validadeDeclaradaOuNula(): VigenciaData?
 ```
 
-A sobrecarga Kotlin sem vencimento representa ausência. Na outra, o vencimento é obrigatório e não anulável. As extensões convertem os retornos opcionais e delegam interpretação e coerência ao núcleo. Usam `io.github.brasil4j.tempo.VigenciaData` diretamente.
+A sobrecarga Kotlin sem vencimento representa ausência. Na outra, o vencimento é obrigatório e não anulável. As extensões convertem os retornos opcionais e delegam interpretação e coerência ao núcleo. Usam `io.github.brasil4j.tempo.VigenciaData` diretamente. Os consumidores Java usam as fábricas `Cnh.of` para o contrato de falhas Java. A fachada Kotlin oferece parâmetros obrigatórios não anuláveis.
 
 ## Exemplo consumidor
 

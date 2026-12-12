@@ -29,7 +29,7 @@ O desenho segue o [PRD](../../docs/planejamento/v0.4.0/prd.md), a regra de valid
 - [x] **VI.1–VI.4.** Fábricas estáticas, composição e Decorator de regras para o registro. Núcleo temporal compartilhado.
 - [x] **VI.5–VI.6.** Contrato Java aditivo e adaptador Kotlin que delega ao núcleo.
 - [x] **VI.7–VI.8.** Duas linhas de base, rastreio e ArchUnit com arestas exatas e contraprovas.
-- [ ] **VI.9.** Aprovação independente do desenho pelo Claude. Revisão futura do diff em T018.
+- [x] **VI.9.** Design e tarefas aprovados pelo Claude na segunda rodada. Revisão futura do diff em T018.
 
 ## Design Decisions
 
@@ -49,7 +49,7 @@ Linhas de arquitetura a incluir em T002:
 | `identidade.cnh` | Registro nacional e datas da via | JDK, próprio pacote, raiz exata `identidade`, `mascara.DocumentMask` e `tempo.VigenciaData`. Apenas `Cnh` usa o tipo temporal. |
 | `kotlin.identidade.cnh` | Fachada do adaptador | JDK, stdlib e tipos publicados do core, incluindo `io.github.brasil4j.tempo.VigenciaData` diretamente. |
 
-T002 prepara as contraprovas de dependência inversa e de acesso temporal por `RegistroCnh`. As asserções entram junto aos pacotes na implementação. O registro estrutural expõe a extensão `withRule`, conforme V.5–V.6. As notas de API especificam o alcance de apresentação e a responsabilidade do consumidor pelo DV, autenticidade e status.
+T002 prepara as contraprovas de dependência inversa e de acesso temporal por `RegistroCnh`. As asserções do core entram junto ao pacote na implementação. Para o adaptador, T015 verifica dependências de módulo pelo Maven e a fronteira de tipos na revisão do diff. O registro estrutural expõe a extensão `withRule`, conforme V.5–V.6. As notas de API especificam o alcance de apresentação e a responsabilidade do consumidor pelo DV, autenticidade e status.
 
 ## Estratégia de testes
 
