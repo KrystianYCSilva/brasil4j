@@ -2,9 +2,9 @@
 
 **Data** 2026-11-26 · **Base** `8e94704` (`v0.2.0`) · **Estado** proposta para revisão · **Autor** Claude, a pedido de Krystian.
 
-Revisa o [roteiro de expansão](roteiro-expansao.md) a partir dos mesmos anexos já indexados no [inventário](inventario-expansao.csv). Os hashes conferidos nesta rodada coincidem com os registrados no roteiro: HTML `D95CB4E0B5046F7FB25A89E1A29AFEC78EB55F0EF7067C90D0094E92DBD4DE4A`, Markdown `F2EECCAC02A87DEEEFF3DF3BD3BA42F720F2BC56199F737765BE901988866FE4`. A proposta reorganiza as ondas pelo que a biblioteca entrega melhor (formato e DV com fonte pública, em objetos de valor imutáveis e sem dependências de runtime), e não pela família documental.
+Revisa o [roteiro de expansão](../../v0.2.0/descoberta/c1/roteiro-expansao.md) a partir dos mesmos anexos já indexados no [inventário](../../v0.2.0/descoberta/c1/inventario-expansao.csv). Os hashes conferidos nesta rodada coincidem com os registrados no roteiro: HTML `D95CB4E0B5046F7FB25A89E1A29AFEC78EB55F0EF7067C90D0094E92DBD4DE4A`, Markdown `F2EECCAC02A87DEEEFF3DF3BD3BA42F720F2BC56199F737765BE901988866FE4`. A proposta reorganiza as ondas pelo que a biblioteca entrega melhor (formato e DV com fonte pública, em objetos de valor imutáveis e sem dependências de runtime), e não pela família documental.
 
-**Ressalva de proveniência.** Os algoritmos citados abaixo são hipóteses de triagem. Cada um exige fonte oficial em [fontes.md](../../fontes.md), com autoridade, revisão e vetor, na fase de descoberta do item. Nenhum deles está confirmado por esta revisão.
+**Ressalva de proveniência.** Os algoritmos citados abaixo são hipóteses de triagem. Cada um exige fonte oficial em [fontes.md](../../../fontes.md), com autoridade, revisão e vetor, na fase de descoberta do item. Nenhum deles está confirmado por esta revisão.
 
 ## Camadas de escopo
 
@@ -17,7 +17,7 @@ Os anexos distinguem documento, cadastro, identificador e validador. A distinç�
 | C · Exemplar com atributos | Identificador acompanhado de emissor, UF e datas | CNH, CIN, passaporte, CTPS física | Somente composição imutável de valores |
 | D · Verificação do emissor | Consulta online, QR assinado, VALIDAR/ITI, Sintegra | Situação cadastral, autenticidade | Fora do escopo: exige rede e autenticação e contraria o núcleo sem dependências |
 
-**Critério de promoção.** Algoritmo público com fonte oficial, consumidor identificado com ponto de entrada e vetores oficiais ou sintéticos conferidos. É a régua aplicada à [Spec 006](../006-nis/recorte.md).
+**Critério de promoção.** Algoritmo público com fonte oficial, consumidor identificado com ponto de entrada e vetores oficiais ou sintéticos conferidos. É a régua aplicada à [Spec 006](006-nis/recorte.md).
 
 ## Ajustes ao roteiro vigente
 
@@ -29,7 +29,7 @@ Os anexos distinguem documento, cadastro, identificador e validador. A distinç�
 
 | Onda | Tema e consumidor | Itens em ordem | Versão alvo |
 | --- | --- | --- | --- |
-| 1 · Trabalho e previdência | RH e UEM (eSocial, CVU) | NIS/PIS/Pasep/NIT ([Spec 006](../../../specs/006-nis-estrutural/spec.md)) → título de eleitor (sequencial, código de UF e dois DV; reaproveita `Uf`) → número de registro da CNH (11 dígitos, dois DV) → número e série da CTPS, só estrutural | 0.3.x |
+| 1 · Trabalho e previdência | RH e UEM (eSocial, CVU) | NIS/PIS/Pasep/NIT ([Spec 006](../../../../specs/006-nis-estrutural/spec.md)) → título de eleitor (sequencial, código de UF e dois DV; reaproveita `Uf`) → número de registro da CNH (11 dígitos, dois DV) → número e série da CTPS, só estrutural | 0.3.x |
 | 2 · Fiscal e contábil | Obrigações Core | Chave de acesso de DF-e → CNO/CEI e CAEPF → CIB (antigo NIRF; alfanumérico segundo os anexos, desenho próximo ao CNPJ) → Inscrição Estadual, começando pelas UFs do consumidor | 0.4.x |
 | 3 · Referências | Ambos os consumidores | CNAE, NCM, país (códigos Bacen/IBGE), CEP estrutural. Cada tabela exige edição, direito de redistribuição e cadência de atualização | 0.5.x, possivelmente em `brasil4j-tabelas` |
 | 4 · Saúde, trânsito e registros | Sob demanda confirmada | CNS (definitivo e provisório) → RENAVAM → placa (modelo antigo e Mercosul, com conversão) → matrícula de certidão civil → CNM imobiliário, CCIR e CAR | 0.6+ |
@@ -48,7 +48,7 @@ Cada item tem spec própria e segue o funil do C1.
 | F2 · Núcleo Java | TDD com um teste por invariante; validar apresentação antes de normalizar; modo de DV explícito quando a fonte for operacional; representação textual mascarada para dado pessoal | Cobertura e DocLint do build |
 | F3 · Kotlin | Value class que delega ao núcleo | KDoc e Dokka sem avisos |
 | F4 · Prova | Testes pelos JARs em JDK 8 e 21, bytecode 52, japicmp contra a última tag | CI hospedado verde |
-| F5 · Release | Versão minor, changelog e bundle da [Spec 004](../../../specs/004-publicacao-central/spec.md) | Tag após CI |
+| F5 · Release | Versão minor, changelog e bundle da [Spec 004](../../../../specs/004-publicacao-central/spec.md) | Tag após CI |
 
 ## Decisões de arquitetura antes da onda 2
 

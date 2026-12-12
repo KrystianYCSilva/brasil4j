@@ -2,7 +2,7 @@
 
 ## Resultado do C1 em 2026-11-26
 
-O recorte de [município IBGE e UF](../../../specs/005-municipio-ibge-uf/spec.md) tem pontos de uso no Obrigações Core e no Censo Superior/UEM. O desenho conserva sete dígitos ASCII, expõe prefixo e resolve/coincide UF de forma explícita. A [matriz NIS](nis-matriz.md) caracteriza os dois legados em 18 casos. O [inventário](inventario-expansao.csv) indexa as tabelas documentais dos dois anexos e os tipos de referência do roteiro. As linhas preservam paralelos e variações intencionalmente. A contagem é de registros de evidência, sem pretensão de contar documentos únicos.
+O recorte de [município IBGE e UF](../../../../../specs/005-municipio-ibge-uf/spec.md) tem pontos de uso no Obrigações Core e no Censo Superior/UEM. O desenho conserva sete dígitos ASCII, expõe prefixo e resolve/coincide UF de forma explícita. A [matriz NIS](nis-matriz.md) caracteriza os dois legados em 18 casos. O [inventário](inventario-expansao.csv) indexa as tabelas documentais dos dois anexos e os tipos de referência do roteiro. As linhas preservam paralelos e variações intencionalmente. A contagem é de registros de evidência, sem pretensão de contar documentos únicos.
 
 **Proveniência dos anexos.** HTML `D95CB4E0B5046F7FB25A89E1A29AFEC78EB55F0EF7067C90D0094E92DBD4DE4A`. Markdown `F2EECCAC02A87DEEEFF3DF3BD3BA42F720F2BC56199F737765BE901988866FE4`. As colunas de situação e canal registram achados dos anexos para conferência. Campos candidatos, horizontes e checagens registram a triagem do projeto. Referências sem URL recuperável exigem consulta ao emissor. Uso concreto confirmado nesta rodada para IBGE. A lista de capitais, entidades e a cronologia dos anexos orientam jurisdição e vigência e seguem como índices de pesquisa.
 

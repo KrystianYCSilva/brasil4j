@@ -121,7 +121,7 @@ Como mantenedor responsável por `V.2` e `V.5`, quero que o Javadoc e `docs/font
 
 **Acceptance Scenarios**:
 
-1. **Given** `MetodoArredondamento.ABNT_NBR_5891`, **When** lido o Javadoc, **Then** diz "desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)", sem afirmar certificação de conformidade nem chamar a regra de oficial; o identificador não muda; `docs/descoberta/financeiro/recorte.md:25` (que classifica a NBR como `OFICIAL`/`NORMA_TECNICA`) e `F-14` são revisados no mesmo sentido.
+1. **Given** `MetodoArredondamento.ABNT_NBR_5891`, **When** lido o Javadoc, **Then** diz "desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)", sem afirmar certificação de conformidade nem chamar a regra de oficial; o identificador não muda; `docs/planejamento/v0.3.0/descoberta/financeiro/recorte.md:25` (que classifica a NBR como `OFICIAL`/`NORMA_TECNICA`) e `F-14` são revisados no mesmo sentido.
 2. **Given** `Moeda.deIso`, **When** lido o Javadoc, **Then** diz "formato ISO 4217" (três letras ASCII maiúsculas) e não "validada"; `F-13` registra edição/emenda e escopo (formato e casas dos vetores).
 3. **Given** `docs/fontes.md`, **When** lido, **Then** `F-08` e `F-09` cobrem só IBGE (códigos, nomes, siglas, capitais, BC250 2023, com edição e escopo) e os DDDs ficam em ficha própria `F-24` sem alegação normativa, com o escopo "relação UF→DDD, não partição" (o `61` consta em GO e DF).
 4. **Given** `specs/008-nucleo-monetario/plan.md`, **When** lido, **Then** contém o adendo retroativo do Design Quality Gate com achados e a Spec que os fecha.

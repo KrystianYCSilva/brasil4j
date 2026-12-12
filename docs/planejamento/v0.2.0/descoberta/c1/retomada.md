@@ -1,6 +1,6 @@
 # C1 · retomada pós-CPF e CNPJ
 
-**Registro de descoberta em 2026-11-26.** Base do brasil4j `1a0d045` em `main`, com a Spec 004 de publicação em andamento no checkout. A decisão do catálogo estava em arquivos locais de `docs/roadmap-pessoal` sobre `fed626f`. A biblioteca global estava em `35c7b83`, com arquivos locais adicionais. As referências foram usadas em leitura. Este registro complementa o [C1 original](README.md).
+**Registro de descoberta em 2026-11-26.** Base do brasil4j `1a0d045` em `main`, com a Spec 004 de publicação em andamento no checkout. A decisão do catálogo estava em arquivos locais de `docs/roadmap-pessoal` sobre `fed626f`. A biblioteca global estava em `35c7b83`, com arquivos locais adicionais. As referências foram usadas em leitura. Este registro complementa o [C1 original](../../../v0.1.0/descoberta/c1/README.md).
 
 ## Encaminhamento
 

@@ -1,8 +1,8 @@
 # Descoberta da Trilha Financeira (`F0`) · Moedas, Dinheiro e Motores de Cálculo
 
-**Data** 2026-11-27 · **Base brasil4j** `5fd9dae` (`v0.2.0`, integra a Spec 006) · **Escopo de escrita** worktree isolada `008-nucleo-monetario` (disjunta da `Spec 007` em andamento pelo Codex na árvore principal) · **Estado** recorte revisado (com parecer independente do Claude incorporado nas assinaturas finais de [contracts/api.md](../../../specs/008-nucleo-monetario/contracts/api.md), que prevalece sobre nomes preliminares deste documento).
+**Data** 2026-11-27 · **Base brasil4j** `5fd9dae` (`v0.2.0`, integra a Spec 006) · **Escopo de escrita** worktree isolada `008-nucleo-monetario` (disjunta da `Spec 007` em andamento pelo Codex na árvore principal) · **Estado** recorte revisado (com parecer independente do Claude incorporado nas assinaturas finais de [contracts/api.md](../../../../../specs/008-nucleo-monetario/contracts/api.md), que prevalece sobre nomes preliminares deste documento).
 
-Alinha-se à [constituição v0.4.0](../../../.specify/memory/constitution.md), à [arquitetura vigente](../../arquitetura.md) e ao item de dinheiro e moeda previsto no [roteiro de expansão](../c1/roteiro-expansao.md).
+Alinha-se à [constituição v0.4.0](../../../../../.specify/memory/constitution.md), à [arquitetura vigente](../../../../arquitetura.md) e ao item de dinheiro e moeda previsto no [roteiro de expansão](../../../v0.2.0/descoberta/c1/roteiro-expansao.md).
 
 ## Evidência nos consumidores e motivação
 
@@ -18,7 +18,7 @@ O levantamento nos repositórios consumidores locais identificou ausência de um
 
 ## Fontes normativas e técnicas candidatas
 
-As fontes abaixo orientam a descoberta e serão individualizadas em [fontes.md](../../fontes.md) conforme cada spec entrar em vigor:
+As fontes abaixo orientam a descoberta e serão individualizadas em [fontes.md](../../../../fontes.md) conforme cada spec entrar em vigor:
 
 | Fonte candidata | Classe prevista | Alcance no recorte |
 | --- | --- | --- |

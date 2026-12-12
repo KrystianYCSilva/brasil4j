@@ -4,7 +4,7 @@
 - **Branch** `feature/014-ctps-historica`
 - **Criada em** 2026-11-28
 - **Status** Implementada, em verificação para integração
-- **Base** [Descoberta de CTPS](../../docs/descoberta/ctps/recorte.md) e [pareceres de Claude e Agy](../../docs/descoberta/ctps/revisao.md).
+- **Base** [Descoberta de CTPS](../../docs/planejamento/v0.3.0/descoberta/ctps/recorte.md) e [pareceres de Claude e Agy](../../docs/planejamento/v0.3.0/descoberta/ctps/revisao.md).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -27,7 +27,7 @@ Como integrador de arquivos trabalhistas históricos, quero conferir o grupo de 
 
 Como responsável por migrar cadastros antigos, quero distinguir a origem dos campos e registrar quando o armazenamento anterior pode ter descartado zeros. Preciso evitar que dados resultantes de uma convenção de preenchimento sejam interpretados como prova de emissão de carteira física.
 
-**Why this priority** A transição do eSocial admitiu projeção de CPF em campos legados. O mapeamento de RH examinado na UEM guarda número e série em colunas inteiras. [Evidências](../../docs/descoberta/ctps/recorte.md)
+**Why this priority** A transição do eSocial admitiu projeção de CPF em campos legados. O mapeamento de RH examinado na UEM guarda número e série em colunas inteiras. [Evidências](../../docs/planejamento/v0.3.0/descoberta/ctps/recorte.md)
 
 **Independent Test** Conferir a mesma tripla com as três origens declaradas e repetir a conferência com dados de armazenamento numérico sinalizados pelo consumidor.
 
@@ -74,5 +74,5 @@ Como responsável por migrar cadastros antigos, quero distinguir a origem dos ca
 ## Assumptions
 
 - O consumidor identifica a versão do leiaute, extrai os campos, declara sua origem ou a informa como indeterminada e sinaliza eventual perda no armazenamento de origem.
-- A evidência técnica caracteriza as facetas do XSD v2.5 e o mapeamento legado. O edital da UEM caracteriza a aceitação institucional de carteira física ou digital na contratação. [Recorte revisado](../../docs/descoberta/ctps/recorte.md)
+- A evidência técnica caracteriza as facetas do XSD v2.5 e o mapeamento legado. O edital da UEM caracteriza a aceitação institucional de carteira física ou digital na contratação. [Recorte revisado](../../docs/planejamento/v0.3.0/descoberta/ctps/recorte.md)
 - Outros leiautes, DV da carteira física, reconhecimento de documentos, extração de XML/PDF, OCR, emissão, prova de vínculo e consultas a serviços cadastrais estão fora deste incremento.

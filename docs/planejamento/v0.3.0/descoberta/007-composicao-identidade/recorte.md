@@ -34,7 +34,7 @@ Os valores Java são finais e os três tipos Kotlin são value classes que deleg
 
 ## Prova de encaixe com o DV da UEM
 
-O consumidor pode fornecer `nis -> ValidationUtils.isPis(nis.getCanonicalValue())` como política e escolher separadamente a sua apresentação. A Spec 006 já oferece esse gancho. O ganho da 007 é percorrer CPF, CNPJ e NIS mantendo a decisão e a saída associadas no mesmo item. O helper e a estratégia foram conferidos no checkout local de `uem-npd-zk-utils` em `9dd29d1`. Os testes da biblioteca podem reproduzir os desfechos com callbacks sintéticos, sem importar o algoritmo ou o checkout da UEM. A revisão da 006 distingue esse helper das outras rotinas da UEM e registra o alcance da sondagem, sem evidência de um chamador de produção para essa API. [Evidência do consumidor](../006-nis/recorte.md) · [Sondagem Java 8 e 21](../../../specs/006-nis-estrutural/analysis.md#contraprova-isolada-com-a-uem)
+O consumidor pode fornecer `nis -> ValidationUtils.isPis(nis.getCanonicalValue())` como política e escolher separadamente a sua apresentação. A Spec 006 já oferece esse gancho. O ganho da 007 é percorrer CPF, CNPJ e NIS mantendo a decisão e a saída associadas no mesmo item. O helper e a estratégia foram conferidos no checkout local de `uem-npd-zk-utils` em `9dd29d1`. Os testes da biblioteca podem reproduzir os desfechos com callbacks sintéticos, sem importar o algoritmo ou o checkout da UEM. A revisão da 006 distingue esse helper das outras rotinas da UEM e registra o alcance da sondagem, sem evidência de um chamador de produção para essa API. [Evidência do consumidor](../006-nis/recorte.md) · [Sondagem Java 8 e 21](../../../../../specs/006-nis-estrutural/analysis.md#contraprova-isolada-com-a-uem)
 
 | Vetor sintético do C1 | Forma do NIS | Com a política da UEM | Saída da operação composta |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ O consumidor pode fornecer `nis -> ValidationUtils.isPis(nis.getCanonicalValue()
 | 09, `01234567898` | Válida | Rejeita | Apresentação não é executada. |
 | 02, `012.34567.89-7` | Inválida | Não é consultada. O legado isolado aceita a máscara. | Apresentação não é executada. |
 
-Os vetores e a divergência entre políticas ficam na [matriz C1](../c1/nis-matriz.md) e na [descoberta de leiautes da 006](../006-nis/leiautes-oficiais.md). O novo contrato deve aceitar políticas diferentes para o mesmo NIS. A CTPS, a extração do XML, o cadastro, uma regra de DV embutida e a publicação no Maven Central ficam fora do recorte.
+Os vetores e a divergência entre políticas ficam na [matriz C1](../../../v0.2.0/descoberta/c1/nis-matriz.md) e na [descoberta de leiautes da 006](../006-nis/leiautes-oficiais.md). O novo contrato deve aceitar políticas diferentes para o mesmo NIS. A CTPS, a extração do XML, o cadastro, uma regra de DV embutida e a publicação no Maven Central ficam fora do recorte.
 
 ## Cenários para a futura especificação
 

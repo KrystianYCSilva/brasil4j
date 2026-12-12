@@ -1,6 +1,6 @@
 # Spec 006 em descoberta · NIS, PIS, Pasep e NIT
 
-**Data** 2026-11-26 · **Base brasil4j** `8e94704689ac4a48b174a29ab264f0f5eba0164d` (`v0.2.0`) · **Estado** proposta para revisão independente. A [matriz do C1](../c1/nis-matriz.md) contém os 22 casos reproduzidos nos legados.
+**Data** 2026-11-26 · **Base brasil4j** `8e94704689ac4a48b174a29ab264f0f5eba0164d` (`v0.2.0`) · **Estado** proposta para revisão independente. A [matriz do C1](../../../v0.2.0/descoberta/c1/nis-matriz.md) contém os 22 casos reproduzidos nos legados.
 
 ## Uso na UEM
 
@@ -50,7 +50,7 @@ Na conferência dos 22 vetores da matriz, a gramática proposta aceita os casos 
 
 ## Pedido de revisão
 
-Entregar [este recorte](recorte.md) e a [matriz do C1](../c1/nis-matriz.md) aos dois revisores na mesma revisão do Git. Pedir parecer em leitura com caminhos ou fontes, achados reproduzíveis, impacto para consumidores e recomendação de escopo.
+Entregar [este recorte](recorte.md) e a [matriz do C1](../../../v0.2.0/descoberta/c1/nis-matriz.md) aos dois revisores na mesma revisão do Git. Pedir parecer em leitura com caminhos ou fontes, achados reproduzíveis, impacto para consumidores e recomendação de escopo.
 
 - **Claude.** Verifique se a coleta da CVU e os mapeamentos de RH justificam o valor comum frente à validação local. Avalie o contrato mínimo para Java 8 e Kotlin, a necessidade de representar a origem e o que exigiria confirmação do responsável pela CVU. Indique quais mudanças seriam incompatíveis com o formulário ou com a tolerância dos legados.
 - **Antigravity.** Tente refutar a leitura da p. 25 do caderno e a aplicabilidade ao NIT/NIS/Pasep fora do contexto FGTS. Reproduza a divergência de resto 1, o resto 0 com e sem repetição, o DV incorreto, a máscara exata do SIPREV e a perda de largura na fronteira numérica. Verifique se as fontes da UEM comprovam coleta, formatos aceitos e/ou cálculo local. Cite a evidência para cada afirmação.
