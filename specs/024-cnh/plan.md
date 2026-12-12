@@ -37,18 +37,27 @@ O desenho segue o [PRD](../../docs/planejamento/v0.4.0/prd.md), a regra de valid
 | --- | --- | --- | --- |
 | Identificador | `RegistroCnh` é `Document` imutável e usa `AbstractDocument` para identidade canônica. Configurar os onze slots ASCII com `DocumentMask` e os contratos de parser publicados. | Reescrever máscara ou DV duplicaria uma regra ou ampliaria o perfil sem evidência. | V.3–V.6, VI.1–VI.4 |
 | Proveniência do campo | O consumidor escolhe o campo de registro. O espelho e o formulário Renach são dados de origem. A verificação de forma usa a política opcional do consumidor após aceitação. | Inferir o campo pela largura misturaria estruturas distintas e perderia proveniência. | V.2–V.6, VI.3 |
-| Via e prazo | `Cnh` compõe registro, emissão e `Optional<VigenciaData>` finita. Getter de vencimento vem do fim. As fábricas distinguem vencimento inexistente e informado. | Usar `semFim` para vencimento desconhecido tornaria o dado parcial indistinguível de uma declaração aberta. Calcular prazo por idade substituiria o dado informado. | II.1–II.3, VI.2 |
+| Via e prazo | `Cnh` compõe registro, emissão e `Optional<VigenciaData>` finita. Getter de vencimento vem do fim. As fábricas distinguem vencimento inexistente e informado. A emissão inicia a projeção temporal da via por decisão de modelagem, sem representar o início da habilitação. | Usar `semFim` para vencimento desconhecido tornaria o dado parcial indistinguível de uma declaração aberta. Calcular prazo por idade substituiria o dado informado. | II.1–II.3, VI.2 |
 | Arestas | Permitir JDK, próprio pacote, raiz exata `identidade`, `DocumentMask` e `VigenciaData` exatas. Apenas `Cnh` usa `VigenciaData`, e `RegistroCnh` fica sem dependência temporal ou de `Cnh`. Demais pacotes do core ficam sem aresta de volta no incremento. T002 declara a aresta antes do RED. | Autorizar os pacotes inteiros reservaria espaço para regras alheias ao consumo atual. | II.3, VI.7, AR-4–AR-10 |
-| Exemplo histórico | Aplicar E024-5 em exemplo consumidor com vencimento, referência e estado externo explícitos. O resultado é separado da validade declarada e a consulta à carteira é reproduzível. | Incorporar prorrogações e vigências de atos no valor exigiria atualização por edição e dados externos. | II.2, V.5–V.6 |
-| Kotlin | Facilitar leitura anulável e seleção de sobrecarga; manter os mesmos tipos de Java e usar os contratos publicados. | Repetir verificações ou criar um segundo calendário divergiria do core. | VI.5–VI.6 |
+| Exemplo histórico | Aplicar E024-5 em exemplo consumidor com edição opaca, revisão de `HistoricoVigencias`, referência, vencimento e estado externo na data consultada. A revisão é local da aplicação, separada do período efetivo da regra. O resultado é separado da validade declarada e a consulta à carteira é reproduzível. | Incorporar prorrogações e vigências de atos no valor exigiria atualização por edição e dados externos. | II.2, V.5–V.6 |
+| Kotlin | Usar sobrecargas explícitas com vencimento não anulável quando fornecido; manter os mesmos tipos de Java e usar os contratos publicados. | Repetir verificações ou criar um segundo calendário divergiria do core. | VI.5–VI.6 |
+
+Linhas de arquitetura a incluir em T002:
+
+| Pacote | Papel | Dependências permitidas |
+| --- | --- | --- |
+| `identidade.cnh` | Registro nacional e datas da via | JDK, próprio pacote, raiz exata `identidade`, `mascara.DocumentMask` e `tempo.VigenciaData`. Apenas `Cnh` usa o tipo temporal. |
+| `kotlin.identidade.cnh` | Fachada do adaptador | JDK, stdlib e tipos publicados do core, incluindo `io.github.brasil4j.tempo.VigenciaData` diretamente. |
+
+T002 prepara as contraprovas de dependência inversa e de acesso temporal por `RegistroCnh`. As asserções entram junto aos pacotes na implementação. O registro estrutural expõe a extensão `withRule`, conforme V.5–V.6. As notas de API especificam o alcance de apresentação e a responsabilidade do consumidor pelo DV, autenticidade e status.
 
 ## Estratégia de testes
 
 | Rastreio | Prova planejada |
 | --- | --- |
 | FR-001/004, SC-001 | 11 dígitos, zeros iniciais, 11 zeros, repetições, 10/12, Unicode na largura exata, controle, pontuação, prefixo de UF. Campo nomeado no consumidor e regra posterior com contador. |
-| FR-002/003, SC-002/003 | Igualdade da via por datas, mesmo registro em vias distintas, duas pontas, fronteiras adjacentes, dia único, fim máximo finito e validade desconhecida. Nulos por sobrecarga e inversão sem eco. |
-| FR-007, SC-006 | Escolha do campo e matriz E024-5 com cada limite de vencimento e publicação, estado ausente/suspenso/cassado e mudança de resultado externo sem mudança no dado da via. |
+| FR-002/003, SC-002/003 | Igualdade da via por datas, mesmo registro em vias distintas, duas pontas, fronteiras adjacentes, consulta anterior à emissão da segunda via, dia único, fim máximo finito e validade desconhecida. Nulos por sobrecarga e inversão sem eco. |
+| FR-007, SC-006 | Escolha do campo e matriz E024-5 com cada limite de vencimento e publicação, consulta em duas revisões, estado ausente/suspenso/cassado e mudança de resultado externo sem mudança no dado da via. |
 | FR-005/006, SC-004/005 | Marcadores, categorias e leitura explícita. JarITs Java/Kotlin com `CodeSource` de registro, via, prazo e fachada, mais exemplos empacotados em JDK 8/21. |
 
 ## Project Structure

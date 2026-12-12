@@ -11,7 +11,7 @@
 
 Como responsável por importar habilitações, quero distinguir o número do condutor dos códigos da via ou do formulário, para conciliar as emissões do mesmo registro.
 
-**Why this priority** A Resolução CONTRAN nº 1.020/2025, art. 10, identifica cada campo e seu alcance. [Resolução](https://anttlegis.antt.gov.br/action/ActionDatalegis.php?acao=abrirTextoAto&cod_menu=7145&cod_modulo=420&numeroAto=00001020&orgao=CONTRAN%2FMT&seqAto=000&tipo=RES&valorAno=2025)
+**Why this priority** A Resolução CONTRAN nº 1.020/2025, art. 10, identifica cada campo e seu alcance. [Resolução](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao10202025.pdf)
 
 **Independent Test** Interpretar `00123456789` como registro e tentar interpretar um formulário Renach iniciado pela UF.
 
@@ -56,7 +56,7 @@ Como responsável por aceitar documentos de identificação, quero tratar forma 
 
 - Nulo, campo vazio, tamanhos 10 e 12, espaço, sinal, pontuação, letra ou dígito Unicode ficam fora do perfil.
 - Emissão igual ao vencimento representa um único dia. Informação de vencimento anterior à emissão é incoerente e gera erro sem expor as datas.
-- Um campo numérico de 11 posições só recebe o tratamento quando a origem o identifica como registro nacional.
+- Um campo numérico de 11 posições só recebe o tratamento quando a origem o identifica como registro nacional. Eventual recuperação de zeros perdidos exige evidência da fonte e é decisão do consumidor.
 
 ## Clarifications
 
@@ -64,7 +64,8 @@ Como responsável por aceitar documentos de identificação, quero tratar forma 
 
 - Interpretar o campo identificado pela origem como registro nacional. O perfil estrutural aceita repetições, incluindo onze zeros, e conserva os dois DVs informados como parte do texto.
 - Emissão sem vencimento mantém a validade declarada desconhecida. Duas datas produzem vigência fechada, inclusive quando o vencimento é o máximo representável.
-- A prorrogação é exercitada em um exemplo independente do valor da via, com fonte, vencimento, data de consulta e estado externo explícitos.
+- A prorrogação é exercitada em um histórico do consumidor com edição, data e revisão explícitas. A situação externa é a da data consultada.
+- A vigência da via usa emissão como início por decisão de modelagem das datas declaradas. Uma consulta anterior à emissão daquela via fica fora do intervalo da via.
 
 ## Requirements *(mandatory)*
 
@@ -93,13 +94,17 @@ Como responsável por aceitar documentos de identificação, quero tratar forma 
 
 ### Measurable Outcomes
 
-- **SC-001** O campo aceito preserva os 11 dígitos. São rejeitados os casos com dez e doze posições, formulário Renach com sigla, letra, sinal ou dígito não ASCII.
+- **SC-001** O campo aceito preserva os 11 dígitos. Texto só com espaços é formato inválido. São rejeitados os casos com dez e doze posições, formulário Renach com sigla, letra, sinal ou dígito não ASCII.
 - **SC-002** As quatro consultas na véspera, no primeiro dia, no último e no dia posterior dão dois resultados dentro e dois fora. Um intervalo com datas iguais contém apenas um dia. Um intervalo invertido ou sem emissão é rejeitado.
 - **SC-003** O caso de prazo declarado inferior a dez anos preserva exatamente o vencimento recebido, e as três consultas com emissão e sem vencimento devolvem ausência de intervalo declarado.
 - **SC-004** Em todos os casos de aceitação e rejeição, a representação padrão e os diagnósticos próprios da biblioteca omitem os dados dos documentos. Uma solicitação explícita recupera o número integral com os zeros preservados.
 - **SC-005** Os consumidores Java e Kotlin obtêm os mesmos resultados para um identificador aceito, uma forma rejeitada e uma consulta de vigência declarada, inclusive no vencimento.
 
-- **SC-006** Em Java e Kotlin, a consulta em 09/12/2026 de uma via com vencimento declarado em 08/12/2026 e sem suspensão ou cassação entra no recorte da prorrogação e continua fora da validade declarada. Consultas e vencimentos nas bordas, estado ausente, suspensão e cassação seguem a matriz de pesquisa.
+- **SC-006** Em Java e Kotlin, a consulta na revisão com o ato em 09/12/2026 de uma via com vencimento declarado em 08/12/2026 e sem suspensão ou cassação entra no recorte da prorrogação e continua fora da validade declarada. Consultas e vencimentos nas bordas, estado ausente, suspensão e cassação seguem a matriz de pesquisa.
+
+## Fora do escopo
+
+O perfil cobre apresentação do registro e datas da via. Cálculo de DV, autenticidade, situação cadastral e direito de dirigir pertencem a outros processos. A regra opcional do consumidor pode complementar a verificação estrutural.
 
 ## Assumptions
 

@@ -4,12 +4,12 @@
 | --- | --- |
 | Registro | Ler a forma literal e conferir ausência e formato. Reutilizar a regra explícita do consumidor e conservar os campos de espelho e formulário na origem. |
 | Via | O mesmo registro admite duas vias com datas distintas. Validar pontas, dia único, máximo finito e emissão com ausência de vencimento. |
-| Janela externa | Reproduzir a [matriz histórica](research.md#vetores-de-consumo) com fonte e referência explícitas. Comparar a validade declarada da via antes e depois da avaliação externa. |
+| Janela externa | Reproduzir a [matriz histórica](research.md#vetores-de-consumo) com edição, revisão, referência e estado explícitos. Comparar a validade declarada da via antes e depois da avaliação externa. |
 | Sigilo | Conferir marcadores fixos, rejeições sem eco e valores disponíveis por getters e formatter explícitos. |
 
 ## Gates de implementação
 
-Confirmar a 022 funcional em `develop` e registrar seu SHA em T001. Em cada JDK, configurar `JAVA_HOME` e `PATH` e preservar os relatórios antes de outro `clean`.
+Confirmar a 022 funcional em `develop` e registrar o SHA completo em T001 antes de qualquer RED. O `develop` atual contém os documentos da 022. O SHA funcional será definido e registrado antes da primeira execução. Em cada JDK, configurar `JAVA_HOME` e `PATH` e preservar os relatórios antes de outro `clean`.
 
 ```powershell
 java -version
