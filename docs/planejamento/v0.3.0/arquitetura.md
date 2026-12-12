@@ -24,7 +24,7 @@ A evolução é aditiva sobre a [v0.2.0](../v0.2.0/arquitetura.md): o núcleo co
 | AD-5 · Trabalhista isolado | `trabalhista.ctps` usa só o JDK, os próprios tipos e `geografia.Uf`. Nenhum outro pacote depende dele (AR-9). | Mantém o perfil histórico fora de `identidade`. A origem do registro é preservada, sem inferência. |
 | AD-6 · Privacidade e diagnósticos | Diagnósticos não ecoam a entrada. Máscara de segurança configurável em CPF, CNPJ e NIS, sem mudar o texto padrão. | `EcoDiagnosticoTest` cobre todos os pontos com uma sentinela (Spec 015, SC-002). |
 | AD-7 · Exemplos fora da publicação | `brasil4j-exemplos` contém só testes e é excluído do perfil `central` (AR-3). | O contrato de publicação da Spec 004 (3 POMs e 6 JARs) permanece intacto. |
-| AD-8 · Proveniência | "Oficial" só com fonte normativa confirmada (V.5). DVs opcionais fora de norma recebem o nome da fonte: `CAIXA_FGTS_V016`, a fórmula publicada pela Caixa para o PIS/Pasep no FGTS, e `LEGACY_MOD11`, a convenção observada nos legados de Declarações e UEM. | Busca textual de governança na Spec 015 (SC-006). |
+| AD-8 · Proveniência | "Oficial" só com fonte normativa confirmada (V.5). DVs opcionais sem fonte normativa confirmada recebem o nome da fonte: `CAIXA_FGTS_V016`, a fórmula publicada pela Caixa para o PIS/Pasep no FGTS, e `LEGACY_MOD11`, a convenção observada nos legados de Declarações e UEM. | Busca textual de governança na Spec 015 (SC-006). |
 
 ## Contratos, stack e operações
 

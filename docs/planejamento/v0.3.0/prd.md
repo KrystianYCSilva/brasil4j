@@ -34,7 +34,7 @@ Ficam com o consumidor: a política de negócio sobre o documento (entra por `wi
 - Valores são imutáveis. Nenhum arredondamento é implícito: o método é sempre um parâmetro.
 - Diagnósticos não ecoam a entrada. O texto padrão de documentos pessoais é mascarado.
 - Formato, DV, política do consumidor e apresentação são etapas distintas e componíveis.
-- Uma regra só é chamada de oficial com fonte normativa confirmada em [fontes](../../fontes.md) (V.5). DVs opcionais fora de norma são nomeados pela fonte: `CAIXA_FGTS_V016` (fórmula da Caixa para o PIS/Pasep no FGTS) e `LEGACY_MOD11` (convenção dos legados).
+- Uma regra só é chamada de oficial com fonte normativa confirmada em [fontes](../../fontes.md) (V.5). DVs opcionais sem fonte normativa confirmada são nomeados pela fonte: `CAIXA_FGTS_V016` (fórmula da Caixa para o PIS/Pasep no FGTS) e `LEGACY_MOD11` (convenção dos legados).
 - A API Java fornece o comportamento. Kotlin delega ao mesmo núcleo.
 
 ## Mapa de épicos

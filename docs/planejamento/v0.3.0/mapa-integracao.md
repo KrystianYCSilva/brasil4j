@@ -24,7 +24,7 @@ A base é a [v0.2.0](../v0.2.0/mapa-integracao.md), em `8e94704`. A [matriz NIS]
 | 012 | Formatação e extenso | 008 | Publicada |
 | 014 | CTPS histórica | 005 (`Uf`) | Publicada |
 | 015 | Conformidade pré-release | 005, 008, 009, 011, 012, 014 | Publicada |
-| 013 | Juros e amortização | 008, 011, 012, 015; a 010 como referência de desenho | Publicada |
+| 013 | Juros e amortização | 008, 011, 015; a 010 como referência de desenho | Publicada |
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,6 @@ flowchart LR
   S010 -.->|referência de desenho| S013
   S008 --> S013
   S011 --> S013
-  S012 --> S013
   S015 --> S013
   S006 -.->|exemplos| S009
   S008 -.->|exemplos| S009
@@ -62,7 +61,7 @@ As dependências de specs da v0.2.0 (004 e 005) não aparecem no diagrama. A 009
 ## Sequência e pontos de decisão
 
 - A identidade seguiu 006 → 007 → 010. A 007 entregou um item `DocumentCheck` sobre `Predicate` e `Function`, sem contratos próprios. O [recorte da 010](descoberta/010-contratos-documentos/recorte.md) diagnosticou valores sem contrato comum, validação estática, módulo 11 duplicado, rejeição sem motivo e nenhum meio de o consumidor compor um documento novo. Os contratos polimórficos substituíram a composição, e a remoção entrou em PR próprio antes da release.
-- A trilha financeira foi integrada na ordem 008 → 011 → 012, embora a 012 dependa só da 008 e não altere as classes da 011. A 015 consolidou determinismo entre JDKs, diagnósticos e governança antes do corte e elevou o limiar do PIT para 90. A 013 foi implementada depois, sobre `develop` com a 012 e a 015 integradas, com os nomes da API pós-015.
+- A trilha financeira foi integrada na ordem 008 → 011 → 012, embora a 012 dependa só da 008 e não altere as classes da 011. A 015 consolidou determinismo entre JDKs, diagnósticos e governança antes do corte e elevou o limiar do PIT para 90. A 013 foi implementada depois, sobre `develop` com a 012 e a 015 integradas e os nomes da API pós-015, sem depender de tipos da 012 (FR-010).
 - A 014 conferiu CTPS pelo perfil do S-2200 v2.5, usando só a `Uf` da 005 (AR-9). A validação do CPF da CTPS Digital fica com a 003, no fluxo do consumidor, e nenhum pacote depende de `trabalhista`.
 - A 009 acompanhou as famílias publicadas e incorporou os exemplos das seguintes à medida que entravam.
 
