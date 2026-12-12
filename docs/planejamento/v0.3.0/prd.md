@@ -34,7 +34,7 @@ Ficam com o consumidor: a política de negócio sobre o documento (entra por `wi
 - Valores são imutáveis. Nenhum arredondamento é implícito: o método é sempre um parâmetro.
 - Diagnósticos não ecoam a entrada. O texto padrão de documentos pessoais é mascarado.
 - Formato, DV, política do consumidor e apresentação são etapas distintas e componíveis.
-- Uma regra só é chamada de oficial com fonte normativa confirmada em [fontes](../../fontes.md) (V.5). Fórmulas de legados são nomeadas pela fonte (`CAIXA_FGTS_V016`, `LEGACY_MOD11`).
+- Uma regra só é chamada de oficial com fonte normativa confirmada em [fontes](../../fontes.md) (V.5). DVs opcionais fora de norma são nomeados pela fonte: `CAIXA_FGTS_V016` (fórmula da Caixa para o PIS/Pasep no FGTS) e `LEGACY_MOD11` (convenção dos legados).
 - A API Java fornece o comportamento. Kotlin delega ao mesmo núcleo.
 
 ## Mapa de épicos
@@ -47,7 +47,7 @@ Ficam com o consumidor: a política de negócio sobre o documento (entra por `wi
 | 009 · Exemplos de utilização | Módulo `brasil4j-exemplos`, só testes, fora da publicação. |
 | 010 · Contratos de documento | Contratos polimórficos, regras componíveis, `Modulus11` e `DocumentMask` reutilizáveis. |
 | 011 · Calculadora, percentuais e faixas | Expressões em `DECIMAL128`, `Percentual` com cálculo por dentro e `TabelaProgressiva`. |
-| 012 · Formatação e extenso | Formatação determinística (pt-BR, SPED, CNAB) e valor por extenso. |
+| 012 · Formatação e extenso | Formatação determinística (pt-BR, contábil, SPED e campo posicional genérico em unidades mínimas, com o CNAB 240 como exemplo de largura) e valor por extenso. |
 | 013 · Juros e amortização | Equivalência de taxas, Price e SAC com pontos de extensão. |
 | 014 · CTPS histórica | Conferência estrutural de número, série e UF com proveniência. |
 | 015 · Conformidade pré-release | Determinismo entre JDKs, diagnósticos sem eco, nulos, extensões e governança de fontes. |
@@ -59,7 +59,7 @@ A ordem e as dependências estão no [mapa de integração](mapa-integracao.md).
 | Questão | Destino |
 |---|---|
 | Bundle do Central para as versões publicadas | `scripts/central-bundle.py`, depois da release, com envio manual. |
-| Novos documentos, referências e tempo | Ondas do [roteiro revisado](descoberta/roteiro-expansao-revisao.md), planejadas na [v0.4.0](../v0.4.0/prd.md). |
+| Novos documentos, referências e tempo | Ondas do [roteiro revisado](descoberta/roteiro-expansao-revisao.md), com horizontes próprios (referências em 0.5.x; saúde, trânsito e registros em 0.6+). O recorte planejado em seguida está na [v0.4.0](../v0.4.0/prd.md). |
 
 ## Descobertas da release
 

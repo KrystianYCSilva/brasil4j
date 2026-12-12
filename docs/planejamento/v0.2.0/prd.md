@@ -51,3 +51,9 @@ A ordem e as dependências estão no [mapa de integração](mapa-integracao.md).
 | NIS/PIS/Pasep | A [matriz NIS](descoberta/c1/nis-matriz.md) caracterizou os dois legados; a Spec 006 entra na [v0.3.0](../v0.3.0/prd.md). |
 | Calendário e dias úteis | Exige um vencimento real nomeado, com jurisdição e fonte. Segue candidato. |
 | Ondas de expansão de identidade e referências | [Roteiro de expansão](descoberta/c1/roteiro-expansao.md) e seu [inventário](descoberta/c1/inventario-expansao.csv), revisados depois em [roteiro revisado](../v0.3.0/descoberta/roteiro-expansao-revisao.md). |
+
+## Descobertas da release
+
+- [Retomada da C1](descoberta/c1/retomada.md) e [fechamento da expansão](descoberta/c1/fechamento-expansao.md)
+- [Roteiro de expansão](descoberta/c1/roteiro-expansao.md) e [inventário da expansão (CSV)](descoberta/c1/inventario-expansao.csv)
+- [Matriz NIS](descoberta/c1/nis-matriz.md), insumo da Spec 006 na [v0.3.0](../v0.3.0/prd.md)

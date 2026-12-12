@@ -30,9 +30,9 @@ flowchart LR
 ## Sequência e pontos de decisão
 
 - A 004 empacota a v0.1.0 já marcada, sem mover a tag. O envio ao Portal fica com o mantenedor.
-- A 005 seguiu descoberta, pareceres independentes e aceite antes do código. O japicmp usa como baseline os JARs da v0.1.0 do bundle da 004, conferidos por SHA-256.
+- A 005 seguiu descoberta, pareceres independentes e aceite antes do código. A conferência local do japicmp usou os JARs da v0.1.0 do bundle da 004, conferidos por SHA-256. No CI (T010), a referência é reconstruída do commit `8a6780d` da tag v0.1.0.
 - A [matriz NIS](descoberta/c1/nis-matriz.md) e o [inventário de expansão](descoberta/c1/inventario-expansao.csv) ficaram como descoberta, sem spec nesta release. Eles alimentam a [v0.3.0](../v0.3.0/mapa-integracao.md).
 
 ## Aceite e corte da release
 
-A release reuniu as duas entregas do [PRD](prd.md). A evidência do corte são os critérios das specs, o `clean verify` em Corretto 8 e 21 com 343 testes por JDK na entrega da 005, o bytecode 52 e o japicmp sem quebras contra a v0.1.0. A confirmação da release dependia do workflow hospedado.
+A release reuniu as duas entregas do [PRD](prd.md). A evidência do corte são os critérios das specs, o `clean verify` em Corretto 8 e 21 com 345 testes por JDK depois da T011 da 005, o bytecode 52 e o japicmp sem quebras contra a v0.1.0. A confirmação da release dependia do workflow hospedado.

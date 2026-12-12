@@ -52,3 +52,9 @@ A ordem e as dependências estão no [mapa de integração](mapa-integracao.md).
 | Adoção no Obrigações Core e em outros consumidores | Decisão de cada mantenedor, com as diferenças de apresentação da [matriz](descoberta/c1/matriz-cnpj.md) explícitas. |
 | Publicação no Maven Central | Spec 004, na [v0.2.0](../v0.2.0/prd.md). |
 | Calendário, NIS e município | Retomada pós-CPF e CNPJ, na [v0.2.0](../v0.2.0/prd.md). |
+
+## Descobertas da release
+
+- [C1: visão geral](descoberta/c1/README.md) e [inventário de candidatos](descoberta/c1/inventario.md)
+- [Matriz CNPJ](descoberta/c1/matriz-cnpj.md) e [proposta de spec do CNPJ](descoberta/c1/spec-cnpj-proposta.md)
+- [Revisão da C1](descoberta/c1/revisao.md)
