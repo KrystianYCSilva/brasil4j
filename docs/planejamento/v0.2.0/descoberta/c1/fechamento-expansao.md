@@ -21,6 +21,6 @@ O DV do código municipal, os cenários fiscais e a configuração HTTP dos cons
 
 ## Evidência e decisão de fechamento
 
-Rodei nove vetores de conversão em Java 8 e 21 e reproduzi quatro casos adicionais de NIS com os validadores de Declarações e UEM em Java 21. As sondagens Kotlin reportadas pelo Antigravity caracterizam o desenho. A implementação posterior confirmou os contratos pelos JARs em Java 8 e 21. As bordas HTTP seguem com cada consumidor. [Evidência da Spec 005](../../../specs/005-municipio-ibge-uf/analysis.md#verificação-da-entrega--2026-11-26).
+Rodei nove vetores de conversão em Java 8 e 21 e reproduzi quatro casos adicionais de NIS com os validadores de Declarações e UEM em Java 21. As sondagens Kotlin reportadas pelo Antigravity caracterizam o desenho. A implementação posterior confirmou os contratos pelos JARs em Java 8 e 21. As bordas HTTP seguem com cada consumidor. [Evidência da Spec 005](../../../../../specs/005-municipio-ibge-uf/analysis.md#verificação-da-entrega--2026-11-26).
 
-Krystian aprovou a [Spec 005](../../../specs/005-municipio-ibge-uf/spec.md) como oferta estrutural para a v0.2.0, com adoção decidida por cada consumidor. A revisão e a seleção da 005 para implementação constam na T001. NIS permanece em descoberta, com fonte oficial de DV e chamador de produção ainda em aberto.
+Krystian aprovou a [Spec 005](../../../../../specs/005-municipio-ibge-uf/spec.md) como oferta estrutural para a v0.2.0, com adoção decidida por cada consumidor. A revisão e a seleção da 005 para implementação constam na T001. NIS permanece em descoberta, com fonte oficial de DV e chamador de produção ainda em aberto.

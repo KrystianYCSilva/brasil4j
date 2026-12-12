@@ -1,8 +1,8 @@
 # Descoberta da Trilha Financeira (`F0`) · Moedas, Dinheiro e Motores de Cálculo
 
-**Data** 2026-11-27 · **Base brasil4j** `5fd9dae` (`v0.2.0`, integra a Spec 006) · **Escopo de escrita** worktree isolada `008-nucleo-monetario` (disjunta da `Spec 007` em andamento pelo Codex na árvore principal) · **Estado** recorte revisado (com parecer independente do Claude incorporado nas assinaturas finais de [contracts/api.md](../../../specs/008-nucleo-monetario/contracts/api.md), que prevalece sobre nomes preliminares deste documento).
+**Data** 2026-11-27 · **Base brasil4j** `5fd9dae` (`v0.2.0`, integra a Spec 006) · **Escopo de escrita** worktree isolada `008-nucleo-monetario` (disjunta da `Spec 007` em andamento pelo Codex na árvore principal) · **Estado** recorte revisado (com parecer independente do Claude incorporado nas assinaturas finais de [contracts/api.md](../../../../../specs/008-nucleo-monetario/contracts/api.md), que prevalece sobre nomes preliminares deste documento).
 
-Alinha-se à [constituição v0.4.0](../../../.specify/memory/constitution.md), à [arquitetura vigente](../../arquitetura.md) e ao item de dinheiro e moeda previsto no [roteiro de expansão](../c1/roteiro-expansao.md).
+Alinha-se à [constituição v0.4.0](../../../../../.specify/memory/constitution.md), à [arquitetura vigente](../../../../arquitetura.md) e ao item de dinheiro e moeda previsto no [roteiro de expansão](../../../v0.2.0/descoberta/c1/roteiro-expansao.md).
 
 ## Evidência nos consumidores e motivação
 
@@ -18,7 +18,7 @@ O levantamento nos repositórios consumidores locais identificou ausência de um
 
 ## Fontes normativas e técnicas candidatas
 
-As fontes abaixo orientam a descoberta e serão individualizadas em [fontes.md](../../fontes.md) conforme cada spec entrar em vigor:
+As fontes abaixo orientam a descoberta e serão individualizadas em [fontes.md](../../../../fontes.md) conforme cada spec entrar em vigor:
 
 | Fonte candidata | Classe prevista | Alcance no recorte |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ As fontes abaixo orientam a descoberta e serão individualizadas em [fontes.md](
 
 ## Pedido de revisão e sincronização
 
-- **Sincronização com o Codex:** Não alterar `docs/descoberta/c1/roteiro-expansao-revisao.md`, `docs/fontes.md`, `brasil4j-core` ou `brasil4j-kotlin` até o commit da `Spec 007`. Após o merge da `007`, vincular esta trilha ao roteiro e iniciar a `Spec 008` pelo Spec Kit.
+- **Sincronização com o Codex:** Não alterar `docs/planejamento/v0.3.0/descoberta/roteiro-expansao-revisao.md`, `docs/fontes.md`, `brasil4j-core` ou `brasil4j-kotlin` até o commit da `Spec 007`. Após o merge da `007`, vincular esta trilha ao roteiro e iniciar a `Spec 008` pelo Spec Kit.
 - **Revisão cruzada (Claude / Codex / Antigravity):**
   1. Verificar se a fábrica canônica `Dinheiro.de(...)` devolvendo `Real`/`Dolar`/`Euro`/`QuantiaMonetaria` cobre todos os casos de simetria de `equals`/`hashCode` e interoperabilidade Kotlin (`value class` ou extensões diretas).
   2. Conferir nos checkouts locais de `declaracoes-mono` e `uem` se algum serializador SPED exige escala monetária diferente de `2` para `BRL` (ex.: preço unitário de 4 a 10 casas vs. valor total financeiro de 2 casas), definindo se preço unitário pertence a `BigDecimal`/`CalculadoraFinanceira` e valor liquidável pertence a `Dinheiro`.

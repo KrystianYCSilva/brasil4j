@@ -1,6 +1,6 @@
 # C1 · instruções para a revisão independente
 
-Entregar o mesmo pacote aos dois revisores, com [plano e decisão](README.md), [inventário](inventario.md), [matriz](matriz-cnpj.md) e [Spec 002](../../../specs/002-cnpj/spec.md). Identificar a versão e o hash do pacote no parecer. Trabalhar em leitura e registrar arquivos e revisões verificadas. Pareceres pendentes nesta preparação.
+Entregar o mesmo pacote aos dois revisores, com [plano e decisão](README.md), [inventário](inventario.md), [matriz](matriz-cnpj.md) e [Spec 002](../../../../../specs/002-cnpj/spec.md). Identificar a versão e o hash do pacote no parecer. Trabalhar em leitura e registrar arquivos e revisões verificadas. Pareceres pendentes nesta preparação.
 
 ## Claude · arquitetura e consumidor
 
