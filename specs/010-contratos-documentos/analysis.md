@@ -91,7 +91,7 @@ A pedido do usuário, a 010 foi rebaseada sobre `009-exemplos-utilizacao` (`ad3f
 
 ## Expansão: governança, automação e CI (2026-11-28)
 
-O usuário aprovou o [plano v2](../../docs/descoberta/010-contratos-documentos/plano-governanca-qualidade.md) para que planejamentos e revisões futuras cobrem explicitamente qualidade de desenho, padrões, arquitetura, regras de biblioteca e qualidade de testes. Todas as entregas abaixo foram verificadas em `8105a4e`.
+O usuário aprovou o [plano v2](../../docs/planejamento/v0.3.0/descoberta/010-contratos-documentos/plano-governanca-qualidade.md) para que planejamentos e revisões futuras cobrem explicitamente qualidade de desenho, padrões, arquitetura, regras de biblioteca e qualidade de testes. Todas as entregas abaixo foram verificadas em `8105a4e`.
 
 | Trilha | Commit | Entrega e evidência |
 | --- | --- | --- |

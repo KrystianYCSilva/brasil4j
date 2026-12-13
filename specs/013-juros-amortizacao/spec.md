@@ -3,7 +3,7 @@
 - **Identificador da spec** `013-juros-amortizacao`
 - **Criada em** 2026-11-28 · **Revisada em** 2026-11-28 (revisão independente do plano, Codex REPROVA, e decisões do mantenedor)
 - **Status** Especificada (plano e tarefas revisados; implementação sobre `develop` `ab25b44`, com as Specs 012 e 015 integradas e os nomes da API pós-015)
-- **Base** [Descoberta financeira F0](../../docs/descoberta/financeiro/recorte.md) (ordem 4), [Spec 008](../008-nucleo-monetario/spec.md), [Spec 010](../010-contratos-documentos/spec.md) (filosofia de regras extensíveis), [Spec 011](../011-calculadora-percentual-faixas/spec.md) e [Constituição v0.6.0](../../.specify/memory/constitution.md).
+- **Base** [Descoberta financeira F0](../../docs/planejamento/v0.3.0/descoberta/financeiro/recorte.md) (ordem 4), [Spec 008](../008-nucleo-monetario/spec.md), [Spec 010](../010-contratos-documentos/spec.md) (filosofia de regras extensíveis), [Spec 011](../011-calculadora-percentual-faixas/spec.md) e [Constituição v0.6.0](../../.specify/memory/constitution.md).
 - **Origem** Rascunho da sessão Antigravity `9afeb0a6`, adotado e corrigido após verificação independente dos vetores (ver [research.md](research.md) D12 e D16 e [analysis.md](analysis.md)).
 
 ## Clarifications

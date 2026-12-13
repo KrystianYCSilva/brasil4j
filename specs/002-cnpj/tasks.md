@@ -20,7 +20,7 @@ Java fica em brasil4j-core e Kotlin em brasil4j-kotlin.
 
 **Goal**: Ler fontes e matriz
 
-- [x] T001 [US1] Conferir `docs/fontes.md` e `docs/descoberta/c1/matriz-cnpj.md` (FR-001, FR-002).
+- [x] T001 [US1] Conferir `docs/fontes.md` e `docs/planejamento/v0.1.0/descoberta/c1/matriz-cnpj.md` (FR-001, FR-002).
 
 ## Phase 2: Foundational
 

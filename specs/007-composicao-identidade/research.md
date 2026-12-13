@@ -7,7 +7,7 @@
 ## D1 · Contratos funcionais para consumidores
 
 - **Decisão** Usar `Predicate<? super T>` para compor a validação nativa com uma regra do consumidor e `Function<? super T, String>` para escolher a apresentação. Para NIS, `Predicate<? super Nis>` é a mesma interface na validação direta da Spec 006 e na operação em lista. Regras sobre o valor canônico podem ser compartilhadas pelo integrador e combinadas com `Predicate.and`, respeitando sua ordem de avaliação.
-- **Motivo** A mesma função tipada pode ser usada isoladamente e em itens que exigem validação e saída associadas. O conteúdo da regra é do consumidor. A política de DV da UEM é um exemplo já verificado em isolamento. [Descoberta](../../docs/descoberta/007-composicao-identidade/recorte.md) · [Contrato de NIS na Spec 006](../006-nis-estrutural/contracts/api.md#validação-e-formatação-explícitas)
+- **Motivo** A mesma função tipada pode ser usada isoladamente e em itens que exigem validação e saída associadas. O conteúdo da regra é do consumidor. A política de DV da UEM é um exemplo já verificado em isolamento. [Descoberta](../../docs/planejamento/v0.3.0/descoberta/007-composicao-identidade/recorte.md) · [Contrato de NIS na Spec 006](../006-nis-estrutural/contracts/api.md#validação-e-formatação-explícitas)
 - **Alternativas** Interfaces `Validator<T>` e `Formatter<T>` próprias repetiriam as assinaturas do JDK. Listas paralelas de funções perderiam a associação entre decisão e apresentação. Uma função vinculada por item resolve a associação, mas transfere a cada integrador a sequência, a privacidade e a classificação do resultado.
 
 ## D2 · Usar a fábrica do tipo uma vez
@@ -20,7 +20,7 @@
 
 - **Decisão** `DocumentCheck<T>` imutável, com fábricas tipadas e um `DocumentCheckResult` comum. Três estados de decisão, com `Optional<String>` para a saída. Cada método de configuração devolve um novo item, substitui a configuração anterior da mesma etapa e permite reutilizar o item de origem. A lista fica com o consumidor.
 - **Motivo** A referência heterogênea pode usar `<?>` em Java e `<*>` em Kotlin. A chamada de avaliação segue utilizável porque o resultado independe de `T`. Kotlin consome a API Java com SAM e recebe os tipos Java concretos. `Optional` distingue saída ausente de string vazia e mantém o acesso explícito.
-- **Alternativas** Superinterface nos valores, retorno do valor como `Object`, rótulo interno e método de lote não atendem a uma necessidade adicional do recorte. Fábricas Kotlin duplicadas acrescentariam uma segunda superfície e exigiriam adaptar os callbacks para value classes em posição genérica. [Pareceres](../../docs/descoberta/007-composicao-identidade/revisao.md#conferências-e-decisões)
+- **Alternativas** Superinterface nos valores, retorno do valor como `Object`, rótulo interno e método de lote não atendem a uma necessidade adicional do recorte. Fábricas Kotlin duplicadas acrescentariam uma segunda superfície e exigiriam adaptar os callbacks para value classes em posição genérica. [Pareceres](../../docs/planejamento/v0.3.0/descoberta/007-composicao-identidade/revisao.md#conferências-e-decisões)
 
 ## D4 · Verificação sobre os artefatos empacotados
 

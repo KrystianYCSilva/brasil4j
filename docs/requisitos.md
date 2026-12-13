@@ -1,6 +1,6 @@
 # Requisitos do brasil4j
 
-Java 8 é a plataforma mínima. O primeiro caso investigado foi o cadastro de empresas do Obrigações Core. A descoberta e a comparação de alternativas estão no [C1](descoberta/c1/README.md).
+Java 8 é a plataforma mínima. O primeiro caso investigado foi o cadastro de empresas do Obrigações Core. A descoberta e a comparação de alternativas estão no [C1](planejamento/v0.1.0/descoberta/c1/README.md).
 
 | ID | Requisito | Evidência |
 | --- | --- | --- |
