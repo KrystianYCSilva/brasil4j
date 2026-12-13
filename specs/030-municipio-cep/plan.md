@@ -8,7 +8,7 @@
 
 Compor um município a partir do código estrutural da Spec 005 e de um nome fornecido pelo consumidor. Derivar a UF do próprio código. Ler e formatar CEP em duas apresentações exatas usando a máscara compartilhada.
 
-A worktree foi atualizada para `225d33d880ce3a3944762efa4032cbb8a648df57` de `origin/develop`. O identificador da spec é `030-municipio-cep`. A antiga worktree de município/CEP preserva seus protótipos.
+A worktree foi atualizada para `4bdb4d88c6719ccd73e0ce956c9b892147e20859` de `origin/develop`. O identificador da spec é `030-municipio-cep`. A antiga worktree de município/CEP preserva seus protótipos.
 
 ## Technical Context
 
@@ -59,7 +59,7 @@ A fase 0 registra decisões e fontes em [research.md](research.md). A fase 1 fix
 
 | Requisitos e critérios | Unitários a introduzir em TDD | Evidência nos consumidores |
 | --- | --- | --- |
-| FR-001–003, SC-001/004 | `MunicipioTest` com código e nome obrigatórios, nome vazio, Unicode White_Space e NBSP, preservação exata, UF conhecida ou ausente, igualdade/hash entre objeto base e subclasse. | `LocalidadePostalJarIT` Java e Kotlin compõem Maringá com o código de referência da Spec 005, verificam valor e subclasse e exercitam prefixo desconhecido. |
+| FR-001–003, SC-001/004 | `MunicipioTest` com código e nome obrigatórios, nome vazio, cada ponto White_Space, casos aceitos U+001C, U+180E, U+200B e U+FEFF, preservação exata, UF conhecida ou ausente, igualdade/hash entre objeto base e subclasse. | `LocalidadePostalJarIT` Java e Kotlin compõem Maringá com o código de referência da Spec 005, verificam valor e subclasse e exercitam prefixo desconhecido. |
 | FR-004–006, SC-002–004 | `CepTest` parametrizado com as duas formas, zeros, noves, Unicode, espaços, sinais, apresentação parcial, controle, vazio e nulo. Cobrir as duas formas de sinalização e o diagnóstico fixo. | Os dois `LocalidadePostalJarIT` comparam canônico e máscara, preservam zeros e verificam rejeição. Os dois exemplos didáticos repetem a composição de um endereço sintético com município e CEP. |
 | Regressão e dependências | Rodar as suítes publicadas de `CodigoMunicipio`, `Uf` e máscara. ArchUnit verifica dependência estreita e ausência de ciclo. | Compilar sondas Java/Kotlin da Spec 005 com a API da base e executá-las com os JARs candidatos nos dois JDKs. |
 
@@ -90,14 +90,14 @@ specs/030-municipio-cep/
 
 ### Source Code (repository root)
 
-Tipos Java novos em `brasil4j-core/src/main/java/io/github/brasil4j/geografia/` e testes da feature no pacote espelho. Adaptadores `Municipio.kt` e `Cep.kt` e testes Kotlin em `io.github.brasil4j.kotlin.geografia`. O JarIT Kotlin verifica `MunicipioKt`, `Cep` e os tipos Java usados. Exemplos `LocalidadePostalJavaJarIT.java` e `LocalidadePostalKotlinJarIT.kt` em `brasil4j-exemplos`, separados dos JarITs de contrato nos módulos core e Kotlin. Empacotar o aviso e os termos Unicode em `META-INF/NOTICE` e `META-INF/licenses/Unicode-3.0.txt` do core. `LocalidadePostalJarIT` abre o JAR efetivamente carregado e confere os dois recursos e a referência ao conjunto White_Space 15.1. As mudanças de arquitetura e fontes acompanham a implementação.
+Tipos Java novos em `brasil4j-core/src/main/java/io/github/brasil4j/geografia/` e testes da feature no pacote espelho. Adaptadores `Municipio.kt` e `Cep.kt` e testes Kotlin em `io.github.brasil4j.kotlin.geografia`. O JarIT Kotlin verifica `MunicipioKt`, `CepKt`, o wrapper `Cep` e os tipos Java usados. Exemplos `LocalidadePostalJavaJarIT.java` e `LocalidadePostalKotlinJarIT.kt` em `brasil4j-exemplos`, separados dos JarITs de contrato nos módulos core e Kotlin. Empacotar o aviso e os termos Unicode em `META-INF/NOTICE` e `META-INF/licenses/Unicode-3.0.txt` do core. `LocalidadePostalJarIT` abre o JAR efetivamente carregado e confere os dois recursos e a referência ao conjunto White_Space 15.1. As mudanças de arquitetura e fontes acompanham a implementação.
 
 ## Complexity Tracking
 
 | Exceção ou ajuste | Motivo | Limite verificável |
 | --- | --- | --- |
 | JA-2 e DQ-13, classe `Municipio` extensível | A entrega pede subtipos de consumidor sem perder invariantes de valor. | Campos finais privados. Construtor protegido com validação. Getters, igualdade, hash e texto padrão finais. O estado adicional do subtipo fica fora da semântica de município. |
-| Limite de pacotes `geografia → JDK` na base atual | A capacidade de máscara já existe em um bloco sem contexto. | Ajustar documentação e ArchUnit para permitir só `Cep → DocumentMask`. Manter a proibição das demais dependências entre contextos. |
+| Limite de pacotes `geografia → JDK` na base atual | A capacidade de máscara já existe em um bloco sem contexto. | Ajustar documentação e ArchUnit para permitir só `Cep → DocumentMask`. Manter a proibição das demais dependências entre contextos. Testar em isolamento a falha de outra classe da geografia para a máscara ou de `Cep` para outro tipo de máscara. |
 
 ## Gate da release v0.4.0
 
