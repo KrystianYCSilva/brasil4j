@@ -23,6 +23,23 @@ As verificações locais confirmaram `AbstractDocument`, a composição por `Doc
 
 Na segunda rodada, o Claude Sonnet examinou `e9f807b476c2d32d1a0294556996d160db351744` e aprovou com ajustes, sem bloqueadores de domínio. A revisão apontou cinco correções. O quickstart perdeu o parêntese excedente e ganhou uma única origem da base, a montagem da tag, com hashes dos JARs e reprodução das sondas. As tasks alternam RED, GREEN e refatoração por grupo na US1 e verificam a sensibilidade dos testes de reuso em T011 e T012.
 
+Na confirmação final, o Claude Sonnet examinou o commit `01ab202e764ea0f16b128175b2e4dd15e14fa6da`, aceitou as cinco correções e emitiu **APROVAR**. A rodada examinou apenas os três anexos públicos afetados. A auditoria local conferiu a tag v0.3.0, a ancestralidade da base, o comparador e a visibilidade pública do contrato de testes do parser.
+
+## Speckit Analyze
+
+A conferência documental encontrou seis requisitos funcionais, quatro critérios de sucesso e 18 tarefas programadas. Cada requisito e critério tem tarefas de verificação. A tabela indica os pontos de evidência, sujeitos à execução futura.
+
+| Requisito ou critério | Tarefas | Resultado esperado |
+|---|---|---|
+| FR-001, SC-001 | T005, T007 | Gramática ASCII e teste das 100 origens possíveis com 28 aceites. |
+| FR-002 | T006, T007, T008 | Partes textuais, preservação do canônico e igualdade pelo literal. |
+| FR-003, SC-002 | T008–T010 | Todas as larguras suportadas, limites inválidos e preservação sob formatação explícita. |
+| FR-004 | T005, T011, T012 | DV informado estrutural, política opcional e encadeamento de regras. |
+| FR-005, SC-003 | T005–T007, T011, T012 | Categorias distintas, diagnósticos ocultos, ordem e curto-circuito. |
+| FR-006, SC-004 | T005–T007, T009, T012–T014, T016 | Equivalência Java/Kotlin, exemplos e execução contra os JARs nos dois JDKs. |
+
+As tarefas respeitam a precedência de preparação, US1, US2, US3 e gates finais. A arquitetura e a revisão estão rastreadas por T015 e T018. T002, T004 e T017 fixam a base v0.3.0 e a comparação de API e de comportamento. As verificações locais confirmaram os arquivos exigidos por `check-prerequisites.ps1`, os 18 IDs em ordem, links locais, cinco vetores de apresentação e a preservação dos dois protótipos por SHA-256. O diff documental contém nove Markdown dentro da pasta da spec.
+
 ## Evidências futuras
 
 Os testes de consumo, exemplos, matriz JDK e verificação de compatibilidade são atividades da fase de implementação. Os protótipos locais ficam preservados fora do conjunto de artefatos versionados.

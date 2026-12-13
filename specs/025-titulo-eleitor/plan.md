@@ -2,7 +2,7 @@
 
 **Branch** `feature/025-titulo-eleitor` · **Spec** [spec.md](spec.md)
 
-**Etapa** Design Quality Gate em revisão independente. A implementação aguarda autorização.
+**Etapa** Design Quality Gate aprovado pelo Claude. O resultado está no [relatório](analysis.md). A implementação aguarda autorização.
 
 ## Summary
 

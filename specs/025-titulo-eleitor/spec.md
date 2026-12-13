@@ -4,7 +4,7 @@
 
 **Created** 2026-11-28
 
-**Status** Design em revisão
+**Status** Documentação aprovada. Implementação aguarda autorização.
 
 **Input** Conferir a estrutura do título eleitoral com origem do TSE, preservar os zeros de entrada e exportar explicitamente 12 posições.
 
