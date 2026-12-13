@@ -8,7 +8,7 @@
 
 Entregar consultas de calendário nacional fixo, do art. 1º do calendário administrativo federal e de operações financeiras no recorte definido. A aplicação escolhe perfil, edição, direção de ajuste e política de expediente parcial. As edições têm cobertura fechada e origem explícita.
 
-A branch documental foi atualizada para `da92fb2`, após o MR #30 em `develop`. A implementação depende de `VigenciaData` da 022, que por sua vez segue a 017. A 020 usa apenas o período civil fechado, seus limites e pertencimento. T001 exige a 022 funcional em `develop` e a conferência de seu contrato público. O desenho exige que `[LocalDate.MAX − 1, LocalDate.MAX]` seja finito, distinguível de `semFim(início)`. Divergências de assinatura ou semântica reabrem o design desta spec antes do RED.
+A branch documental foi atualizada para `c1c3c6e`, após o MR #45 em `develop`. A implementação depende de `VigenciaData` da 022, que por sua vez segue a 017. A 020 usa apenas o período civil fechado, seus limites e pertencimento. T001 exige a 022 funcional em `develop` e a conferência de seu contrato público. O desenho exige que `[LocalDate.MAX − 1, LocalDate.MAX]` seja finito, distinguível de `semFim(início)`. Divergências de assinatura ou semântica reabrem o design desta spec antes do RED.
 
 ## Technical Context
 
@@ -36,7 +36,7 @@ A branch documental foi atualizada para `da92fb2`, após o MR #30 em `develop`. 
 - [x] **VI.3–VI.4.** Composição por edição e período civil, fábrica estática para validar invariantes e política explícita para dia parcial.
 - [x] **VI.5–VI.6.** Tipos finais, resultados explícitos, Kotlin delega ao Java e converte ausência de classificação em nulabilidade.
 - [x] **VI.7–VI.8.** Contratos de pacote verificáveis por ArchUnit e cenários Java/Kotlin fechados em checkpoints cumulativos.
-- [ ] **VI.9.** Claude e Agy revisaram o design na primeira rodada. O Claude confirmou o tratamento dos bloqueios na segunda. A confirmação da rodada final pelo Agy ficou pendente por cota. O [relatório](analysis.md) registra as duas rodadas e T018 prevê revisão do diff de implementação.
+- [ ] **VI.9.** Claude e Agy revisaram o design na primeira rodada. O Claude confirmou o tratamento dos bloqueios na segunda. O Agy confirmou a resolução dos dois bloqueios na terceira rodada e pediu testes explícitos de nulidade nas consultas. T005 e T011 incorporam o ajuste, que aguarda confirmação. O [relatório](analysis.md) registra as rodadas e T018 prevê revisão do diff de implementação.
 
 ## Design Decisions
 
@@ -56,10 +56,10 @@ A branch documental foi atualizada para `da92fb2`, após o MR #30 em `develop`. 
 
 | Rastreio | Prova planejada |
 |---|---|
-| FR-001/002, SC-001 | Conferir as 8 datas fixas anteriores a 2024 e as 9 a partir de 2024, feriado no domingo, dia comum, dia de fim de semana, limites inclusivos e os dois dias vizinhos fora da janela. |
+| FR-001/002, SC-001 | Conferir as 8 datas fixas anteriores a 2024 e as 9 a partir de 2024, feriado no domingo, dia comum, dia de fim de semana, limites inclusivos e os dois dias vizinhos fora da janela. T005 exige `NullPointerException` com a mensagem fixa ao criar calendário sem edição ou classificar data nula. |
 | FR-001/003, SC-002 | CSV de referência independente para as 19 ocorrências por edição, com 10 feriados, 6 facultativos integrais e 3 parciais. Comparar também os dias ordinários e de fim de semana de 2026 para detectar ocorrências extras. As três horas e seus sentidos passam pela classificação. Conferir os quatro resultados cruzados 28/30 de outubro e a independência das edições. |
 | FR-005, SC-004 | Fonte de janeiro de 2027, rótulo e proveniência, `Iterable` vazio ou de passo único que falha na segunda iteração, cópia defensiva e igualdade/hash dos quatro tipos de valor. Cobrir `assertThrowsExactly`, mensagens fixas sem eco, argumentos ou elemento nulos, branco ASCII e Unicode literal, duplicata idêntica ou divergente, fora da janela, fim aberto, `diaInteiro` com natureza ordinária, de fim de semana ou parcial, hora/sentido nulos e matriz de naturezas por perfil. |
-| FR-004/006, SC-003 | Comparar 365 dias com o vetor financeiro independente das 13 datas e suas naturezas. Separar 03/04, 04–05/06, 18/02 e 31/12 de expediente administrativo. Testar feriado no fim de semana, base útil, duas direções, base ou passo seguinte parcial com cada política, inclusive em `ANTERIOR`, e parcial em fim de semana sempre inelegível. Conferir estados sem data, base fora, ambas as bordas, janela unitária e bases úteis ou inelegíveis em `LocalDate.MIN/MAX`. |
+| FR-004/006, SC-003 | Comparar 365 dias com o vetor financeiro independente das 13 datas e suas naturezas. Separar 03/04, 04–05/06, 18/02 e 31/12 de expediente administrativo. Testar feriado no fim de semana, base útil, duas direções, base ou passo seguinte parcial com cada política, inclusive em `ANTERIOR`, e parcial em fim de semana sempre inelegível. Conferir estados sem data, base fora, ambas as bordas, janela unitária e bases úteis ou inelegíveis em `LocalDate.MIN/MAX`. T011 exige `NullPointerException` exata e diagnóstico fixo para cada argumento obrigatório nulo nas duas sobrecargas de `ajustar`, inclusive direção ou política nula com data-base fora da cobertura. |
 | FR-007, SC-001–004 | Surefire Kotlin prova classificação presente e nula, paridade e política padrão versus explícita. JarIT Java e Kotlin em JDK 8 e 21 verificam tipos e `VigenciaData` no JAR core, a fachada Kotlin em seu JAR e os casos funcionais do [roteiro](quickstart.md). Exemplos com asserções. |
 | II.3, III.1, VI.7 | Gate contratual da 022 e prova de finito máximo versus aberto antes do RED. ArchUnit valida saída exclusiva de calendário para sua lista autorizada e veda entradas de outros pacotes no core. AR-2 e o POM cobrem as dependências do artefato Kotlin. RED comportamental sobre API capaz de compilar, com falha de API registrada separadamente. |
 
