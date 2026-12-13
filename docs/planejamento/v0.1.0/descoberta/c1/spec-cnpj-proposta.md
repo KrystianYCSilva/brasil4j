@@ -3,7 +3,7 @@
 **Feature:** `001-cnpj`  
 **Criada:** 25/11/2026  
 **Status:** rascunho de descoberta para revisão no C2  
-**Requisitos relacionados:** RF-01–RF-04 e RNF-01–RNF-03 em [requisitos](../../requisitos.md).
+**Requisitos relacionados:** RF-01–RF-04 e RNF-01–RNF-03 em [requisitos](../../../../requisitos.md).
 
 ## Cenários e testes de aceitação
 

@@ -11,7 +11,7 @@ Os pedidos de revisão partiram dos mesmos dois documentos. Os hashes identifica
 | Documento | SHA-256 |
 | --- | --- |
 | [Recorte](recorte.md) | `D6226F05607D0C06053337EBB83716A7951D75751539CDFB8071C18CD942E4C4` |
-| [Matriz C1](../c1/nis-matriz.md) | `1B41F66F86D643B3F950EA29A75E8BB8D25CABD7E7DC7AF794A88E4015C84BD2` |
+| [Matriz C1](../../../v0.2.0/descoberta/c1/nis-matriz.md) | `1B41F66F86D643B3F950EA29A75E8BB8D25CABD7E7DC7AF794A88E4015C84BD2` |
 
 ## Parecer do Claude
 
@@ -31,7 +31,7 @@ O Antigravity reproduziu manualmente os casos 07, 17, 19 e 20 e distinguiu o DV 
 - **Declarações.** No checkout `ca3b3d9`, as chamadas qualificadas a `Nis.of` e `Nis.ofProvisionallyValidated` encontradas estão em testes. A fachada `GovValidators` é chamada pelo próprio tipo e pela suíte de testes. `Tipo13` e `Tipo30` do leiaute GFIP/SEFIP modelam um NIT textual de 11 posições, porém a busca pelos acessores nessa implementação encontrou declarações e testes. Isso acrescenta um contrato candidato, com integração em produção ainda por demonstrar.
 - **Censo Superior.** O DDL em `9117641` declara `CPCFPN BIGINT` (linha 98) e mapeia a coluna para `NU_PIS_PASEP` (linha 256). Reexecutei em Corretto 21.0.13 o corpo de `ZkUtils.verificaPIS` em `7b75b74`, isolado com os vetores sintéticos do C1. Aceitou 02, 07, 17, 19 e 22 e rejeitou 08 e 20. O caso 07 distingue esse helper de `PisStrategy`. A sondagem caracteriza o método em isolamento.
 - **Caixa.** Na p. 25, o exemplo impresso usa a base `1002412610`. A soma ponderada dá 90, o resto é 2 e o DV é 9. O documento diz “Se resto igual a um, número de inscrição é inválido.” A cláusula vale para o processo PIS/Pasep documentado no caderno. [Caixa · Caderno do Agente Financeiro v016](https://www.caixa.gov.br/Downloads/fgts-conectividade-social/CADERNO_AGENTE_FINANCEIRO_V_016_05_04_2024.pdf#page=25)
-- **Critério de promoção.** A Spec 005 usou códigos observados em fluxos consumidores como evidência. A constituição pede demanda identificada e contrato para novos contextos. A quantidade de consumidores da descoberta de IBGE foi uma condição daquela rodada. Para esta decisão, importa demonstrar pelo menos uma operação em que a validação de forma e a preservação de zeros resolvam uma necessidade concreta. [Spec 005](../../../specs/005-municipio-ibge-uf/spec.md) · [Constituição](../../../.specify/memory/constitution.md)
+- **Critério de promoção.** A Spec 005 usou códigos observados em fluxos consumidores como evidência. A constituição pede demanda identificada e contrato para novos contextos. A quantidade de consumidores da descoberta de IBGE foi uma condição daquela rodada. Para esta decisão, importa demonstrar pelo menos uma operação em que a validação de forma e a preservação de zeros resolvam uma necessidade concreta. [Spec 005](../../../../../specs/005-municipio-ibge-uf/spec.md) · [Constituição](../../../../../.specify/memory/constitution.md)
 
 ## Impacto de migração
 

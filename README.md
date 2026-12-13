@@ -28,7 +28,7 @@ Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O buil
 - **Spec 014** · [Conferência histórica de CTPS](specs/014-ctps-historica/spec.md)
 - **Spec 018** · [CNO, CAEPF, CEI e raiz do CNPJ](specs/018-inscricoes-cadastrais/spec.md)
 
-[Contexto de engenharia](.context/README.md) · [Requisitos](docs/requisitos.md) · [Arquitetura](docs/arquitetura.md) · [Constituição](.specify/memory/constitution.md) · [Fontes](docs/fontes.md) · [Descoberta do C1](docs/descoberta/c1/README.md)
+[Contexto de engenharia](.context/README.md) · [Requisitos](docs/requisitos.md) · [Arquitetura](docs/arquitetura.md) · [Constituição](.specify/memory/constitution.md) · [Fontes](docs/fontes.md) · [Descoberta do C1](docs/planejamento/v0.1.0/descoberta/c1/README.md)
 
 ## Uso dos documentos
 

@@ -9,7 +9,7 @@
 | FR-005 e SC-004 | T009, T006, T007 | Dados oficiais, busca por nome, DDD compartilhado/imutável e consumo pelos JARs. |
 | Governança e DDD | T001, T008 | Revisão aprovada e seleção da spec antes do código. Propagação do novo contexto com a entrega. |
 
-O [fechamento do C1](../../docs/descoberta/c1/fechamento-expansao.md) registra a base revisada, as decisões e as pendências. A reprodução Java caracterizou os vetores e a transformação para `Long`. Os dois pareceres foram consolidados. O aceite de Krystian foi registrado na T001.
+O [fechamento do C1](../../docs/planejamento/v0.2.0/descoberta/c1/fechamento-expansao.md) registra a base revisada, as decisões e as pendências. A reprodução Java caracterizou os vetores e a transformação para `Long`. Os dois pareceres foram consolidados. O aceite de Krystian foi registrado na T001.
 
 ## Verificação da entrega · 2026-11-26
 

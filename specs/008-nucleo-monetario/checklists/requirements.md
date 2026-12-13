@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Validated against Constitution v0.4.0 and `docs/descoberta/financeiro/recorte.md`.
+- Validated against Constitution v0.4.0 and `docs/planejamento/v0.3.0/descoberta/financeiro/recorte.md`.

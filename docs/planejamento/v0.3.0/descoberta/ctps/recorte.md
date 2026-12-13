@@ -1,6 +1,6 @@
 # Descoberta · Carteira de Trabalho e Previdência Social
 
-**Data e consulta das fontes** 2026-11-27 · **Estado** Descoberta revisada e formalizada na [Spec 014](../../../specs/014-ctps-historica/spec.md). [Pareceres e decisões](revisao.md)
+**Data e consulta das fontes** 2026-11-27 · **Estado** Descoberta revisada e formalizada na [Spec 014](../../../../../specs/014-ctps-historica/spec.md). [Pareceres e decisões](revisao.md)
 
 ## Primeiro caso de uso
 
