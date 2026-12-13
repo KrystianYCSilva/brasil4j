@@ -16,6 +16,8 @@ O Claude Sonnet revisou `55c37b8a68d3276aa9f772db4dbf12b35f1998a6` em 13/12/2026
 | Estado de origem | O modelo inclui início, fim e indicação sem termo. Declaração sem termo é rejeitada mesmo sem limites. |
 | Compatibilidade | O gate sempre compara com a última release estável e mantém a v0.3.0 como referência fixa. |
 
+Na segunda rodada, o Claude Sonnet revisou `08a50df982f3bbf8af4ba67258118914e6ccf10b` e confirmou as cinco correções com três ajustes de consistência. A comparação contra release posterior agora inclui japicmp e sondas Java/Kotlin em JDK 8/21. Os dois exemplos exigem seleção, número e datas nessa ordem e testam falhas concorrentes. O quickstart fixa cinco desfechos compartilhados.
+
 ## Evidências futuras
 
 A Spec 022 fornece a vigência no core. A Spec 016 fornece o país apenas nos exemplos. As entregas de código e os resultados de testes são tarefas posteriores. O protótipo local fica preservado fora do diff.
