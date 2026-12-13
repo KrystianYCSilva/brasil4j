@@ -2,7 +2,7 @@
 
 **Branch**: `feature/030-municipio-cep` | **Date**: 2026-11-29 | **Spec**: [Requisitos](spec.md)
 
-**Etapa** Design Quality Gate em revisão independente na Spec 030.
+**Etapa** Design Quality Gate aprovado pelo Claude. O [relatório](analysis.md) registra o parecer e a análise de consistência.
 
 ## Summary
 

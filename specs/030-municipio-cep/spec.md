@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/030-municipio-cep`
 **Created**: 2026-11-28
-**Status** Design em revisão
+**Status** Documentação aprovada. Implementação aguarda autorização.
 **Input**: Compor um município a partir de código IBGE e nome e representar o CEP em suas duas formas textuais.
 
 ## User Scenarios & Testing *(mandatory)*
