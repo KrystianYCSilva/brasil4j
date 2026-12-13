@@ -6,7 +6,22 @@ A revisão começa pelo PRD e pelo mapa de integração da v0.4.0. A 025 pode av
 
 ## Gate de design
 
-A revisão do Claude examina o desenho com as lentes BMAD de crítica adversarial, casos de fronteira e estrutura, além do Design Quality Gate constitucional. O relatório consolidado registra o commit efetivamente examinado, os achados e o desfecho.
+A revisão do Claude examina o desenho com as lentes BMAD de crítica adversarial, casos de fronteira e estrutura, além do Design Quality Gate constitucional. Na primeira rodada, o Claude Sonnet examinou `d9d2efbfb2bf5fa5f2bf4ac14257f71c908e6995` e aprovou com ajustes. O recorte de domínio ficou aprovado. Os oito apontamentos foram tratados no desenho e nas tarefas.
+
+| Achado | Resolução |
+|---|---|
+| Padrões e compatibilidade | O plano declara Decorator, composição de formatação e a condição para Strategy de DV nativo, além das três dimensões de compatibilidade. |
+| Sondas e japicmp | O quickstart indica o comparador existente, os nomes das sondas e a troca de JARs entre a release e o candidato. |
+| Base na develop | A tag final foi conferida e o back-merge a torna ancestral da base adotada. |
+| Arquitetura e testes reutilizáveis | O plano indica documentação arquitetural, ArchUnit e aplicação do contrato de parser existente. |
+| Gramática | O contrato e os testes cobrem a string inteira, inclusive sinais, quebra final, espaços e dígitos árabe-índicos. |
+| Composição | A ordem da decoração, o primeiro erro e a contagem das regras estão explicitados. |
+| Proveniência | A pesquisa registra a redação consultada, publicação e entrada em vigor. T003 prevê o registro de escopo em `docs/fontes.md`. |
+| Redação do quickstart | Corrigidos o delimitador da origem Exterior e o texto da política. |
+
+As verificações locais confirmaram `AbstractDocument`, a composição por `DocumentParsers` e a classificação de retorno vazio do normalizador como `INVALID_FORMAT`. A revisão do Claude foi documental e usou os anexos publicados.
+
+Segunda rodada em curso.
 
 ## Evidências futuras
 

@@ -39,6 +39,13 @@ Ler inscrições de comprimentos diferentes em um cadastro inspirado no formulá
 
 ## Design Decisions
 
+| Decisão | Aplicação e limites | Princípios |
+|---|---|---|
+| Fábrica nomeada e valor imutável | `parser()` constrói um `TituloEleitor` somente após o aceite. Campos derivados vêm do canônico literal. | VI.1–VI.2, VI.5 |
+| Decorator e composição de formatação | `withRule` compõe critérios após o aceite. `DocumentFormatter.canonical()` e `TituloEleitor::formatar12` dão as duas apresentações explícitas. | VI.3–VI.4 |
+| Strategy de DV nativo | O ponto de extensão existente aceita uma regra do consumidor. Adotar um algoritmo nativo exigiria parâmetros oficiais reproduzíveis. | V.5–V.6, VI.2–VI.4 |
+| Compatibilidade | O desenho acrescenta um tipo Java e uma extensão Kotlin. As assinaturas publicadas e o comportamento esperado são verificados nas dimensões binária, de compilação de fonte e de execução. | I.2, IV.4, VI.5–VI.6 |
+
 ### Pesquisa e alternativas
 
 A [pesquisa](research.md) resolve proveniência, edição, largura e limites do DV. Foram consideradas uma máscara fixa para entrada, normalização automática para 12 posições e uma regra nativa de DV. A entrada de largura variável conserva melhor o dado de origem. A regra nativa exigiria fonte reproduzível com todos os parâmetros. O caso de largura fixa usa uma operação explícita.
@@ -48,6 +55,8 @@ A [pesquisa](research.md) resolve proveniência, edição, largura e limites do 
 - **US1** · Construir o valor a partir da largura e origem aceitas. Expor as partes como texto e conservar zeros. Distinguir ausência e entrada inválida sem expor dados.
 - **US2** · Usar `formatar12()` para completar a sequência. Preservar a origem e os verificadores. A igualdade segue o literal de entrada, inclusive quando duas entradas diferentes geram a mesma apresentação fixa.
 - **US3** · Encadear a regra sintética do consumidor aos resultados originalmente aceitos e propagar seu motivo e código. Reutilizar o mesmo contrato em Java e Kotlin.
+
+A [matriz de consumo e compatibilidade](quickstart.md) usa o comparador versionado `scripts/check-api-compatibility.py` e duas sondas identificadas, executadas com o mesmo classpath externo de cada par de JARs.
 
 A API está definida no [contrato](contracts/api.md) e no [modelo de dados](data-model.md). O [quickstart](quickstart.md) descreve a execução pelos JARs.
 
@@ -61,7 +70,8 @@ A especificação, a pesquisa, o modelo, o contrato e o quickstart ficam em `spe
 
 - Java · `brasil4j-core/src/main/java/io/github/brasil4j/identidade/eleitoral/TituloEleitor.java`.
 - Kotlin · `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/identidade/eleitoral/TitulosEleitorais.kt`.
-- Testes · Suíte do valor, `TituloEleitorJarIT` e `TituloEleitorKotlinJarIT`, com cenários equivalentes nas duas linguagens. Confirmar em execução o carregamento pelos JARs.
+- Testes · Suíte do valor, especialização de `DocumentParserContractTest<TituloEleitor>`, contrato de igualdade e apresentação herdado de `AbstractDocument`, composição pelos formatadores existentes, `TituloEleitorJarIT` e `TituloEleitorKotlinJarIT`, com cenários equivalentes nas duas linguagens. Confirmar em execução o carregamento pelos JARs.
+- Arquitetura · Registrar o pacote e a allowlist em `.context/patterns/architecture.md` e `docs/arquitetura.md`, com cobertura no `ArchitectureTest`.
 - Exemplos · Cadastro sintético e apresentação explícita de largura fixa em `brasil4j-exemplos`. A integração com sistemas de matrícula e do Sisen permanece a cargo das aplicações.
 
 ## Complexity Tracking

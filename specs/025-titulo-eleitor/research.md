@@ -4,6 +4,8 @@
 
 ## Estrutura e origem
 
+A referência é a redação compilada do art. 36, consultada em 13/12/2026. O art. 140 prevê vigência a partir da publicação. O TSE registra a publicação no DJe de 05/11/2021 e a republicação em 10/12/2021. [Registro de publicação e art. 140](https://www.tse.jus.br/legislacao/codigo-eleitoral/normas-editadas-pelo-tse/resolucao-no-23-659-de-26-de-outubro-de-2021)
+
 O art. 36, parágrafo único, alíneas a–c, descreve a sequência de até oito posições, o código de origem de duas posições e os dois verificadores. A emissão despreza os zeros à esquerda da sequência. A tabela do TSE atribui `06` ao Paraná e `28` ao Exterior (ZZ). A origem da inscrição é um dado distinto do domicílio eleitoral atual. [Resolução TSE 23.659/2021, texto compilado](https://www.tse.jus.br/legislacao/compilada/res/2021/resolucao-no-23-659-de-26-de-outubro-de-2021)
 
 O perfil da biblioteca usa 5 a 12 dígitos ASCII e exige sequência não vazia. O mínimo de cinco e a exigência de ASCII são escolhas do perfil de interoperabilidade. Os quatro últimos dígitos determinam a divisão. A sequência pode conter zeros, inclusive uma sequência formada somente por zeros. Os códigos 01 a 28 seguem a tabela eleitoral e permanecem textuais.
