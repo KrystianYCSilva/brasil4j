@@ -34,7 +34,7 @@ Como responsável por uma carteira migratória, quero conservar a validade que a
 
 1. **Dada** uma CRNM com início e vencimento declarados e residência indeterminada na fonte, **quando** consultada a carteira, **então** o vencimento declarado permanece finito.
 2. **Dada** uma CRNM cuja validade se perdeu na importação, **quando** consultada, **então** fica explícita a ausência. Uma declaração expressamente sem fim conserva o início sem término.
-3. **Dados** início e fim iguais, **quando** a vigência é registrada, **então** ela inclui só aquele dia. Se houver fim anterior ao início, fim isolado ou início isolado sem indicação expressa de validade sem termo, a composição é rejeitada sem reproduzir a data.
+3. **Dados** início e fim iguais, **quando** a vigência é registrada, **então** ela inclui só aquele dia. Se houver fim anterior ao início, fim isolado ou início isolado sem indicação expressa de validade sem termo, o consumidor rejeita os limites antes de criar uma CRNM e preserva a linha, sem reproduzir a data.
 
 ---
 
@@ -49,6 +49,7 @@ Como responsável por uma matrícula ou migração histórica, quero manter o r�
 **Acceptance Scenarios**
 
 1. **Dado** o texto `A001234-Z` rotulado como RNE histórico, **quando** migrado no exemplo de consumo, **então** seu tipo e texto são mantidos como fornecidos pela origem. A linha rotulada como RNM segue a gramática própria.
+2. **Dados** uma linha DPRNM, uma com rótulo desconhecido e outra sem rótulo, **quando** importadas, **então** o consumidor conserva o literal de todas e o tipo informado ou ausente, sem construir RNM ou CRNM por inferência.
 
 ### Edge Cases
 
@@ -62,7 +63,7 @@ Como responsável por uma matrícula ou migração histórica, quero manter o r�
 
 - **FR-001** Interpretar um prefixo de letra ASCII maiúscula, seis dígitos ASCII e um sufixo ASCII alfanumérico maiúsculo. Aceitar exatamente a forma compacta ou um hífen imediatamente antes do sufixo.
 - **FR-002** Preservar zeros e oferecer a forma compacta e a apresentação impressa de maneira explícita. Limitar a conferência ao formato.
-- **FR-003** Compor a CRNM com o RNM e a vigência declarada opcional. Distinguir ausência, intervalo fechado com os limites inclusivos e início com declaração expressa de validade sem termo. Rejeitar início isolado sem essa indicação, fim sem início, fim anterior ao início e declaração sem termo sem início ou acompanhada de fim. O diagnóstico omite as datas e limites iguais formam vigência de um dia.
+- **FR-003** Compor a CRNM com o RNM e a vigência declarada opcional. Distinguir ausência, intervalo fechado com os limites inclusivos e início com declaração expressa de validade sem termo. No exemplo, rejeitar antes da composição início isolado sem essa indicação, fim sem início, fim anterior ao início e declaração sem termo sem início ou acompanhada de fim. O diagnóstico omite as datas e limites iguais formam vigência de um dia.
 - **FR-004** Demonstrar em um exemplo que o RNE histórico permanece um campo da fonte com tipo e valor originais, sem conversão automática para RNM. O prazo de residência não determina a validade da CRNM. Rótulo ausente, desconhecido ou de documento provisório preserva o texto na aplicação para tratamento próprio.
 - **FR-005** Ocultar números e metadados pessoais em representações padrão e nos diagnósticos da biblioteca. Dar acesso à apresentação integral somente por operação explícita.
 - **FR-006** Oferecer o mesmo comportamento observável a consumidores Java e Kotlin.
@@ -84,7 +85,7 @@ Como responsável por uma matrícula ou migração histórica, quero manter o r�
 
 - **SC-001** As duas representações aceitas de um mesmo RNM produzem um valor equivalente e recuperam zeros e letra final.
 - **SC-002** Os casos distintos de sufixo dígito e letra são aceitos, e os três casos de hífen a mais, fora de posição ou substituído por outro separador são rejeitados.
-- **SC-003** Os três estados de vigência permanecem distinguíveis e limites iguais formam um dia. Rejeitar início isolado sem indicação de validade sem termo, fim isolado e fim anterior ao início sem expor os dados. O prazo de residência indeterminado preserva o vencimento finito da carteira. O exemplo mantém RNE e RNM distintos mesmo com textos iguais.
+- **SC-003** Os três estados de vigência permanecem distinguíveis e limites iguais formam um dia. Rejeitar início isolado sem indicação de validade sem termo, fim isolado e fim anterior ao início sem expor os dados. O prazo de residência indeterminado preserva o vencimento finito da carteira. O exemplo mantém RNE e RNM distintos mesmo com textos iguais e conserva o literal para DPRNM, rótulo desconhecido e rótulo ausente. A inconsistência de datas impede a criação da CRNM.
 - **SC-004** Em todos os casos de aceitação e rejeição, a representação padrão e os diagnósticos próprios da biblioteca omitem os dados dos documentos. Uma solicitação explícita recupera o número integral com os zeros preservados.
 - **SC-005** Os consumidores Java e Kotlin obtêm os mesmos resultados para um identificador aceito, uma forma rejeitada e uma consulta de vigência declarada, inclusive no vencimento.
 
