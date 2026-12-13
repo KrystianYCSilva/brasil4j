@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/029-passaporte`
 **Created**: 2026-11-28
-**Status** Design em revisão
+**Status** Documentação aprovada. Implementação aguarda autorização e as dependências planejadas.
 **Input**: Conferir a forma do passaporte brasileiro comum, representar a vigência declarada e preservar o campo geral de documentos do Censo.
 
 ## User Scenarios & Testing *(mandatory)*

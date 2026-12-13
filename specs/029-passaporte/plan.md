@@ -2,7 +2,7 @@
 
 **Branch** `feature/029-passaporte` · **Spec** [spec.md](spec.md)
 
-**Etapa** Design Quality Gate em revisão independente.
+**Etapa** Design Quality Gate aprovado pelo Claude. O [relatório](analysis.md) registra o parecer e a análise de consistência.
 
 ## Summary
 
