@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/020-calendario-brasileiro`\
 **Created**: 2026-11-28\
-**Status**: Planejamento documentado, confirmação de QA pendente\
+**Status**: Planejamento aprovado. Implementação condicionada a T001 e T002\
 **Input**: Consultar feriados fixos de âmbito nacional, dias da administração federal e dias úteis de operações financeiras em perfis explícitos. Ajustar datas com cobertura conhecida.
 
 ## User Scenarios & Testing *(mandatory)*

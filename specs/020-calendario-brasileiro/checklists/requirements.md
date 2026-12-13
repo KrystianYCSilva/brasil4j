@@ -31,4 +31,4 @@
 
 ## Notes
 
-Conferência revalidada em 2026-12-04. As fontes incluem hora e sentido dos limites de expediente parcial verificados na Portaria MGI. Os pareceres e a confirmação pendente do Agy estão na [análise](../analysis.md).
+Conferência revalidada em 2026-12-04. As fontes incluem hora e sentido dos limites de expediente parcial verificados na Portaria MGI. Os pareceres e a aprovação final do Agy em 2026-12-13 estão na [análise](../analysis.md).

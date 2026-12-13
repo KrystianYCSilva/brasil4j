@@ -16,9 +16,10 @@ O Spec Kit resolveu o template ativo e a [spec](spec.md), consolidou o [plano](p
 |---|---|---|
 | 1, design | Aprovar com ajustes | Reprovar por lacunas nos testes de construção/diagnósticos e no oráculo anual financeiro. |
 | 2, design corrigido e tarefas | Aprovar com ajustes. Conferiu o tratamento dos dois bloqueios. | Confirmação pendente. O CLI retornou cota esgotada (`RESOURCE_EXHAUSTED`, HTTP 429), com renovação em cerca de 20 horas no momento da tentativa. |
-| 3, confirmação do desenho e das tarefas (2026-12-13, 428617d) | | Aprovar com ajustes. Confirmou os dois bloqueios resolvidos. Pediu testes explícitos de nulidade em construção, classificação e ajuste, inclusive precedência sobre a verificação de cobertura. |
+| 3, confirmação do desenho e das tarefas (2026-12-13, `428617d`) | — | Aprovar com ajustes. Confirmou os dois bloqueios resolvidos. Pediu testes explícitos de nulidade em construção, classificação e ajuste, inclusive precedência sobre a verificação de cobertura. |
+| 4, conferência do ajuste (2026-12-13, `1a6a62d`) | — | Aprovar. Conferiu T005 e T011 com a estratégia do plano e o contrato, incluindo o diagnóstico fixo e a validação antes da cobertura. |
 
-Os pareceres integrais ficam na worktree em `.squad-reviews/020-design/`. Os ajustes finais abaixo incorporam os pareceres recebidos. VI.9 registra a confirmação pendente do ajuste de nulidade.
+Os pareceres integrais ficam na worktree em `.squad-reviews/020-design/`. Os ajustes finais abaixo incorporam os pareceres recebidos. O gate documental VI.9 foi concluído. Os pareceres trataram dos artefatos de planejamento e dos testes previstos.
 
 | Tema | Decisão e rastreio |
 |---|---|
@@ -40,4 +41,4 @@ Os pareceres integrais ficam na worktree em `.squad-reviews/020-design/`. Os aju
 | FR-006, SC-003 · ajuste e resultados sem data | T011–T014 |
 | FR-007, SC-001–004 · paridade, JARs e exemplos | T007, T010, T013–T018 |
 
-**Resultado documental** 7 requisitos, 4 critérios, 18 tarefas abertas, 16 campos com citações resolvidas, links locais conferidos, 19 datas por edição federal e 13 no perfil financeiro. A análise de consistência passou. A confirmação pelo Agy do ajuste de nulidade, a disponibilidade de `VigenciaData` da 022 e a entrada de arquitetura de T002 condicionam o início da implementação.
+**Resultado documental** 7 requisitos, 4 critérios, 18 tarefas abertas, 16 campos com citações resolvidas, links locais conferidos, 19 datas por edição federal e 13 no perfil financeiro. A análise de consistência passou. O Agy aprovou o pacote documental. A disponibilidade de `VigenciaData` da 022 e a entrada de arquitetura de T002 condicionam o início da implementação.

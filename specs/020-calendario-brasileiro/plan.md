@@ -36,7 +36,7 @@ A branch documental foi atualizada para `c1c3c6e`, após o MR #45 em `develop`. 
 - [x] **VI.3–VI.4.** Composição por edição e período civil, fábrica estática para validar invariantes e política explícita para dia parcial.
 - [x] **VI.5–VI.6.** Tipos finais, resultados explícitos, Kotlin delega ao Java e converte ausência de classificação em nulabilidade.
 - [x] **VI.7–VI.8.** Contratos de pacote verificáveis por ArchUnit e cenários Java/Kotlin fechados em checkpoints cumulativos.
-- [ ] **VI.9.** Claude e Agy revisaram o design na primeira rodada. O Claude confirmou o tratamento dos bloqueios na segunda. O Agy confirmou a resolução dos dois bloqueios na terceira rodada e pediu testes explícitos de nulidade nas consultas. T005 e T011 incorporam o ajuste, que aguarda confirmação. O [relatório](analysis.md) registra as rodadas e T018 prevê revisão do diff de implementação.
+- [x] **VI.9.** Claude e Agy revisaram o design. O Agy confirmou os dois bloqueios resolvidos na terceira rodada e aprovou o ajuste de nulidade em T005 e T011 na quarta. O [relatório](analysis.md) registra os pareceres. T018 prevê a revisão independente do diff de implementação.
 
 ## Design Decisions
 
