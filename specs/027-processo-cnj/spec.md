@@ -4,7 +4,7 @@
 
 **Created** 2026-11-28
 
-**Status** Design em revisão
+**Status** Documentação aprovada. Implementação aguarda autorização.
 
 **Input** Conferir número único do CNJ e exemplificar a diferença entre o número judicial e a referência de conciliação de 15 posições no S-2500.
 
