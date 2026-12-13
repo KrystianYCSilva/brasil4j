@@ -4,7 +4,7 @@
 
 **Created** 2026-11-28
 
-**Status** Design em revisão
+**Status** Documentação aprovada. Implementação aguarda autorização.
 
 **Input** Guardar a inscrição histórica do CGC e o contexto do cartão, com interpretação numérica de CNPJ explicitamente solicitada.
 
