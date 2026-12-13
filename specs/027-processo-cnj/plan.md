@@ -52,7 +52,7 @@ Artefatos em `specs/027-processo-cnj/`. Na implementação, atualizar `docs/font
 
 - Java · `brasil4j-core/src/main/java/io/github/brasil4j/identidade/cnj/NumeroProcessoCnj.java`. A regra de DV tem visibilidade privada ou de pacote.
 - Kotlin · `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/identidade/cnj/NumerosProcessoCnj.kt`.
-- JARs · `NumeroProcessoCnjJarIT.java`, `NumeroProcessoCnjKotlinJarIT.kt`, `ArchitectureTest` para as duas direções e exemplos em `brasil4j-exemplos`.
+- JARs · `NumeroProcessoCnjJarIT.java` e `NumeroProcessoCnjKotlinJarIT.kt` testam o contrato documental em seus módulos. `S2500CnjJavaJarIT.java` e `S2500CnjKotlinJarIT.kt` ficam em `brasil4j-exemplos`, com o código consumidor e os recursos do S-2500. Associar o Failsafe herdado no POM do módulo de exemplos e conferir `codeSource` no core e na fachada Kotlin em ambos os JDKs. `ArchitectureTest` verifica as duas direções das dependências.
 - Compatibilidade · `scripts/check-api-compatibility.py` e as sondas do [quickstart](quickstart.md).
 
 ## Complexity Tracking

@@ -11,7 +11,7 @@
 
 ## Phase 2 — Foundational
 
-- [ ] T003 Fixar os vetores da pesquisa em `brasil4j-core/src/test/resources/027-processo-cnj`. Criar os quatro fragmentos de controle em `brasil4j-exemplos/src/test/resources/027-processo-cnj`, com as origens 1, 2, 3 e 9 e as referências sintéticas documentadas. Incluir a data declarada nos trechos judiciais e parâmetros sintéticos de controle para máscara, DV inválido, ausência de referência e ausência de origem. Registrar edição, localização e fronteiras das fontes E027-1 a E027-4, ocupando os próximos identificadores livres em `docs/fontes.md`.
+- [ ] T003 Fixar os vetores da pesquisa em `brasil4j-core/src/test/resources/027-processo-cnj`. Criar os quatro fragmentos de controle em `brasil4j-exemplos/src/test/resources/027-processo-cnj`, com as origens 1, 2, 3 e 9 e as referências sintéticas documentadas. Incluir a data declarada nos trechos judiciais e parâmetros sintéticos de controle para máscara, DV inválido, ausência de referência e ausência de origem. Cobrir 19/21 posições na via judicial e, na origem 2, campo ausente, 14/16 posições e dígitos Unicode. Registrar edição, localização e fronteiras das fontes E027-1 a E027-4, ocupando os próximos identificadores livres em `docs/fontes.md`.
 - [ ] T004 Empacotar a tag isolada nos dois JDKs e caracterizar a API existente por `Compat027Java.java` e `Compat027Kotlin.kt` em `work/027-evidence/compatibilidade`. Registrar hashes e classpath da base.
 
 ## Phase 3 — US1 · Interpretar com DV (P1)
@@ -45,17 +45,17 @@
 
 ### Ciclos TDD dos exemplos
 
-- [ ] T012 [US3] Java · Escrever e validar por ciclos os exemplos em `brasil4j-exemplos/src/test/java/io/github/brasil4j/exemplos/java/NumeroProcessoCnjExemplosTest.java`. Ler os quatro fragmentos de T003. Testar as origens 1 e 3 com entrada compacta e segmento pertinente. Para ambas, exercitar máscara e larguras inválidas rejeitadas antes do parser, referência ausente e DV inválido em 20 dígitos. Preservar os zeros e conferir a largura no fluxo de origem 2. Exercitar origem ausente e desconhecida sem chamar o parser. Testar em controle a rejeição CNJ da referência de 15 dígitos.
-- [ ] T013 [US3] Kotlin · Repetir as decisões em `brasil4j-exemplos/src/test/kotlin/io/github/brasil4j/exemplos/kotlin/NumeroProcessoCnjKotlinExemplosTest.kt`, usando os mesmos recursos. Nos testes Java e Kotlin pelos JARs, passar os caminhos de T003 ao processo consumidor sem copiar as fixtures. Compilar o consumidor de exemplo para ambos os JarITs com os mesmos casos de encaminhamento e o classpath empacotado. Manter o roteamento de S-2500 no código de teste dos consumidores.
+- [ ] T012 [US3] Java · Escrever e validar por ciclos os exemplos em `brasil4j-exemplos/src/test/java/io/github/brasil4j/exemplos/java/S2500CnjJavaJarIT.java`. Ler os quatro fragmentos de T003. Testar as origens 1 e 3 com entrada compacta e segmento pertinente. Conferir individualmente os seis campos e a máscara completa para ambas. Para ambas, exercitar máscara e larguras inválidas rejeitadas antes do parser, referência ausente e DV inválido em 20 dígitos. Preservar os zeros no fluxo de origem 2. Testar ausência, larguras 14/16 e Unicode sem chamar o parser CNJ. Exercitar origem ausente e desconhecida sem chamar o parser. Testar em controle a rejeição CNJ da referência de 15 dígitos.
+- [ ] T013 [US3] Kotlin · Repetir as decisões em `brasil4j-exemplos/src/test/kotlin/io/github/brasil4j/exemplos/kotlin/S2500CnjKotlinJarIT.kt`, usando os mesmos recursos. Reutilizar os quatro fragmentos de T003 e executar todos os controles negativos em ambas as linguagens. Conferir os seis campos e a máscara para 1 e 3. Os JarITs carregam as fixtures como recursos do módulo de exemplos. Manter o roteamento de S-2500 no código de teste dos consumidores.
 
 **Checkpoint US3** T012 e T013 verdes com quatro referências e nenhum domínio eSocial na biblioteca.
 
 ## Phase 6 — Polish e validação transversal
 
-- [ ] T014 Confirmar que os exemplos usam a tarefa de extração/roteamento do evento e que os JarITs compilam e executam contra os JARs sem diretórios de classes. Rastrear seleção de origem, DV e preservação no relatório.
+- [ ] T014 Ativar em `brasil4j-exemplos/pom.xml` o Failsafe herdado. Em JDK 8 e 21, executar `S2500CnjJavaJarIT` e `S2500CnjKotlinJarIT` com os quatro fragmentos e todos os controles. A origem de `NumeroProcessoCnj` e da fachada Kotlin, por `codeSource`, deve apontar para os JARs do reator. Registrar encaminhamento, DV, campos e preservação no relatório.
 - [ ] T015 Atualizar `docs/fontes.md`, `.context/patterns/architecture.md`, `docs/arquitetura.md`, `CHANGELOG.md` e Javadoc/KDoc dos contratos. Conferir a regra de arquitetura de T008.
 - [ ] T016 Rodar a matriz do [quickstart](quickstart.md) com `clean verify`, exemplos e JarITs em JDK 8 e 21. Registrar bytecode 52, JaCoCo, ArchUnit, DocLint nos dois JDKs e PIT e Dokka em JDK 21.
-- [ ] T017 Reexecutar as sondas e comparar os dois artefatos com a tag fixa através de `scripts/check-api-compatibility.py` no JDK 21. Em JDK 8 e 21, recompilar, trocar os JARs e executar os binários antigos com os dois pares. Registrar em `analysis.md` o código integral das sondas, seus hashes, comandos para cada JDK, classpaths e resultados equivalentes. Se aplicável, repetir também contra a release estável mais recente.
+- [ ] T017 Reexecutar as sondas e comparar os dois artefatos com a tag fixa através de `scripts/check-api-compatibility.py` no JDK 21. Em JDK 8 e 21, compilar as sondas com a base, executar na base, executar o mesmo binário com o par candidato e só depois recompilar e executar com o candidato. Registrar em `analysis.md` o código integral das sondas, seus hashes, comandos para cada JDK, classpaths e resultados equivalentes. Se aplicável, repetir também contra a release estável mais recente.
 - [ ] T018 Registrar FR/SC, ciclos RED/GREEN, evidências de consumo e revisão independente do diff candidato em `specs/027-processo-cnj/analysis.md`.
 
 ## Dependencies & Execution Order

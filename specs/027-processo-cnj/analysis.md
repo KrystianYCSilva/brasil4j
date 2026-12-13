@@ -16,6 +16,8 @@ Em 13/12/2026, o Claude Sonnet examinou `ddefa0ed31f4739496b71f33a6155eb5b48d0b7
 | Critério de aceite | SC-002 passa a exigir os três pares de DVs congruentes. |
 | Precisão | A pesquisa explicita que a base completa inclui os dois zeros e excede `Long.MAX_VALUE`. |
 
+A segunda rodada examinou `7641717b3fec89cb1b990b5e06721b3b13444d69` e confirmou os cinco ajustes. O resultado foi **APROVAR COM AJUSTES**. A documentação passa a identificar os dois JarITs em `brasil4j-exemplos`, com Failsafe e confirmação de `codeSource` em ambos os JDKs. As tarefas exigem os seis campos e a máscara nos exemplos judiciais, controles negativos específicos da origem 2 e execução do binário compilado na base antes de recompilar no candidato.
+
 ## Evidências futuras
 
 A implementação e a execução dos gates permanecem planejadas. Os protótipos preexistentes são preservados em isolamento.
