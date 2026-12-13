@@ -25,7 +25,7 @@ Pacote `io.github.brasil4j.identidade.passaporte`.
 | Período presente sem termo | `IllegalArgumentException("Validade do passaporte exige fim declarado.")`. |
 | Período com fim anterior ao início | `VigenciaData.fechada` rejeita com `IllegalArgumentException("Fim anterior ao início.")`. Os limites brutos são tratados pela aplicação antes da fábrica de passaporte. |
 
-Para consulta, a aplicação fornece uma referência civil não nula e usa `getValidadeDeclarada().map(periodo -> periodo.contem(referencia))`. A falta do período gera resultado ausente. Um fim igual ao início representa um dia e `LocalDate.MAX` continua um fim finito. Somente os getters explícitos entregam número ou período. O valor de `VigenciaData` obtido explicitamente segue seu próprio contrato. Diagnósticos e apresentações padrão dos novos tipos omitem os campos.
+Para consulta, a aplicação fornece uma referência civil não nula e usa `getValidadeDeclarada().map(periodo -> periodo.contem(referencia))`. A falta do período gera resultado ausente. Um fim igual ao início representa um dia e `LocalDate.MAX` continua um fim finito. Somente os getters explícitos entregam número ou período. O valor de `VigenciaData` obtido explicitamente segue seu próprio contrato. Diagnósticos e apresentações padrão dos novos tipos, da linha e dos resultados do exemplo omitem os campos. O consumidor que usa o getter obtém deliberadamente o período e deve escolher como apresentá-lo.
 
 No exemplo, ausência dos dois limites sem declaração de validade produz credencial sem período. Data parcial, data textual inválida, inversão ou declaração sem termo impedem a composição e preservam a origem. O diagnóstico omite a entrada e a causa original de parsing textual.
 

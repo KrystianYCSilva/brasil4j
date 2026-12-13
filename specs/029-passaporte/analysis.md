@@ -6,7 +6,15 @@ A 029 segue o PRD da v0.4.0. O formato da PF, os limites da validade declarada e
 
 ## Gate de design
 
-A revisão independente aplica as lentes BMAD de crítica adversarial, casos de fronteira e estrutura, com os critérios constitucionais de Design Quality Gate.
+O Claude Sonnet revisou `55c37b8a68d3276aa9f772db4dbf12b35f1998a6` em 13/12/2026, em somente leitura, com as lentes BMAD adversarial, casos de fronteira e estrutura. O parecer foi **APROVAR COM AJUSTES**, sem achado de severidade alta.
+
+| Achado | Resolução |
+|---|---|
+| Perfis de caracteres | A spec e as tarefas incluem letras e dígitos trocados de posição, caracteres não ASCII visualmente semelhantes e campo só com espaços. |
+| Decisão no exemplo | O quickstart fixa rótulos exatos, precedência e desfechos comuns a Java/Kotlin. |
+| Privacidade | A garantia cobre os novos valores, as linhas e os resultados do exemplo. O período exposto deliberadamente segue a 022. |
+| Estado de origem | O modelo inclui início, fim e indicação sem termo. Declaração sem termo é rejeitada mesmo sem limites. |
+| Compatibilidade | O gate sempre compara com a última release estável e mantém a v0.3.0 como referência fixa. |
 
 ## Evidências futuras
 

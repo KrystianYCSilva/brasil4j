@@ -83,8 +83,8 @@ Como responsável por importar o Censo Superior, quero aplicar a gramática bras
 
 ### Measurable Outcomes
 
-- **SC-001** O caso válido conserva os oito caracteres e os zeros e permite recuperar série e algarismos. Os quatro grupos inválidos de caixa, tamanho, separador e não ASCII são rejeitados no perfil brasileiro.
-- **SC-002** O intervalo finito inclui o próprio vencimento, e a ausência completa mantém a vigência desconhecida. Limites iguais formam um dia. Uma declaração parcial, invertida ou sem termo é rejeitada sem produzir credencial.
+- **SC-001** O caso válido conserva os oito caracteres e os zeros e permite recuperar série e algarismos. Entradas de caixa, tamanho, separador e alfabeto incorretos são rejeitadas. Letras na parte de dígitos, números em posição de série e um campo só com espaços produzem erro de formato.
+- **SC-002** O intervalo finito inclui o próprio vencimento, e a ausência completa mantém a vigência desconhecida. Limites iguais formam um dia. Uma declaração parcial, invertida ou sem termo é rejeitada sem produzir credencial, inclusive quando a indicação sem termo vier sem os dois limites.
 - **SC-003** Nos seis casos da demonstração, os dois passaportes comuns brasileiros acionam a conferência. Um produz número tipado e o outro produz rejeição sem perder o campo da origem. O passaporte estrangeiro, a identidade, o passaporte brasileiro de categoria não comum e o campo com metadados desconhecidos conservam o texto sem aplicar o perfil.
 - **SC-004** Em todos os casos de aceitação e rejeição, a representação padrão e os diagnósticos próprios da biblioteca omitem os dados dos documentos. Uma solicitação explícita recupera o número integral com os zeros preservados.
 - **SC-005** Os consumidores Java e Kotlin obtêm os mesmos resultados para um identificador aceito, uma forma rejeitada e uma consulta de vigência declarada, inclusive no vencimento.
