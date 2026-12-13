@@ -45,7 +45,7 @@
 
 - [ ] T015 Rodar `clean verify`, JarITs, exemplos, bytecode 52, JaCoCo 90/85, ArchUnit e DocLint em JDK 8. Relatórios Surefire e Failsafe devem registrar contagem positiva por classe de consumo.
 - [ ] T016 Repetir T015 em JDK 21 e rodar PIT core com piso 90% e Dokka. Guardar os relatórios de cada JDK antes de outro `clean`.
-- [ ] T017 Executar japicmp com `scripts/check-api-compatibility.py` no JDK 21. Em JDK 8 e 21 compilar as sondas com a base, executar na base, executar os mesmos binários com o candidato e só então recompilar e executar no candidato. Preservar conteúdo, hashes, comandos e classpaths. Repetir também contra tag estável diferente da v0.3.0 quando ela for a mais recente.
+- [ ] T017 Executar japicmp com `scripts/check-api-compatibility.py` no JDK 21. Em JDK 8 e 21 compilar as sondas com a base, executar na base, executar os mesmos binários com o candidato e só então recompilar e executar no candidato. Guardar em `specs/030-municipio-cep/analysis.md` o código integral das sondas, SHA-256 dos JARs, comandos, classpaths e resultados por JDK e por base. A prova final deve ser reproduzível sem depender dos arquivos locais em `work/030-evidence/compatibilidade`. Repetir também contra tag estável diferente da v0.3.0 quando ela for a mais recente.
 - [ ] T018 Rastrear requisitos e critérios, documentar os ciclos e resultados e solicitar revisão independente do diff. O gate de integração usa `.github/workflows/verify.yml`.
 
 ## Dependencies & Execution Order
