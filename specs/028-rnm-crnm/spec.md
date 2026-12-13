@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/028-rnm-crnm`
 **Created**: 2026-11-28
-**Status** Design em revisão
+**Status** Documentação aprovada. Implementação depende da Spec 022 e aguarda autorização.
 **Input**: Representar o RNM em formas compacta e impressa, preservar a validade declarada da CRNM e manter o RNE histórico identificado pela fonte.
 
 ## User Scenarios & Testing *(mandatory)*
