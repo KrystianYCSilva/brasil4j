@@ -6,7 +6,15 @@ A 027 parte da entrega de documentos da v0.4.0. A [pesquisa](research.md) confer
 
 ## Gate de design
 
-O Claude revisa o contrato e o plano com as lentes BMAD adversarial, casos de fronteira e estrutura e com o Design Quality Gate da constituição.
+Em 13/12/2026, o Claude Sonnet examinou `ddefa0ed31f4739496b71f33a6155eb5b48d0b7e` com as lentes BMAD de crítica adversarial, casos de fronteira e estrutura. O resultado foi **APROVAR COM AJUSTES**, sem achado de severidade alta. O parecer confirmou os sete vetores e a diferença entre os três pares de verificadores congruentes.
+
+| Achado | Resolução |
+|---|---|
+| Formato judicial no exemplo | O despacho por origem precede o parser. Entradas judiciais precisam estar compactas. A suíte distingue apresentação, ausência, DV inválido, origem ausente e origem desconhecida. |
+| Pacote e isolamento | O plano justifica `identidade.cnj` como identidade documental e distingue a worktree com protótipos do checkout futuro de TDD. |
+| Reprodução | T017 e o quickstart exigem código integral das sondas, hashes, classpaths e comandos dos dois JDKs no relatório. |
+| Critério de aceite | SC-002 passa a exigir os três pares de DVs congruentes. |
+| Precisão | A pesquisa explicita que a base completa inclui os dois zeros e excede `Long.MAX_VALUE`. |
 
 ## Evidências futuras
 

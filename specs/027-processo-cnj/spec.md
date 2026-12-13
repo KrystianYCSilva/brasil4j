@@ -51,9 +51,10 @@ Uma pessoa que importa dados trabalhistas lê o código de origem para decidir s
 
 **Acceptance Scenarios**
 
-1. **Dado** origem `1` (Justiça do Trabalho) ou `3` (Justiça Comum) e `nrProcTrab` com 20 algarismos, **quando** o consumidor processar o fragmento de processo judicial, **então** pode interpretar o campo como número CNJ.
+1. **Dado** origem `1` (Justiça do Trabalho) ou `3` (Justiça Comum) e `nrProcTrab` com 20 algarismos, **quando** o consumidor processar o fragmento de processo judicial, **então** pode interpretar o campo como número CNJ. O exemplo exige a forma compacta antes de chamar o parser.
 2. **Dada** a origem `2` e `nrProcTrab` com 15 algarismos, **quando** o consumidor processar o fragmento de conciliação, **então** conserva o campo literal no fluxo da conciliação. Em um teste de controle, o parser CNJ rejeita essa largura.
 3. **Dada** uma origem desconhecida, **quando** o consumidor processar o fragmento de controle, **então** conserva a origem e a referência literais e encaminha para tratamento da aplicação.
+4. **Dada** uma origem judicial com campo ausente, pontuado ou com DV incorreto, **quando** o consumidor processar o fragmento, **então** o fluxo judicial devolve a falha correspondente. Origem ausente fica sem classificação para tratamento da aplicação.
 
 ### Edge Cases
 
@@ -87,7 +88,7 @@ Uma pessoa que importa dados trabalhistas lê o código de origem para decidir s
 ### Measurable Outcomes
 
 - **SC-001** Dois vetores com DVs distintos, incluindo um DV com zero inicial, conservam o mesmo canônico ao serem lidos em suas duas apresentações.
-- **SC-002** As variantes de DV divergente, truncamento e máscara parcial recebem a rejeição esperada. O vetor de DV calculado `98` é aceito e a variante de DV `01` é rejeitada.
+- **SC-002** As variantes de DV divergente, truncamento e máscara parcial recebem a rejeição esperada. Para os pares congruentes `98/01`, `02/99` e `97/00`, o campo com o primeiro DV é aceito e o segundo é rejeitado.
 - **SC-003** Os três casos de origem do S-2500 são encaminhados aos respectivos fluxos judicial ou de conciliação. A referência de 15 posições não é interpretada como processo CNJ. Origem desconhecida fica preservada para decisão do consumidor.
 - **SC-004** O exemplo judicial preserva os seis campos e recupera a máscara completa mediante solicitação explícita.
 - **SC-005** Java e Kotlin apresentam as mesmas categorias para ausência, formato inválido e DV divergente. O texto padrão, o resultado e a mensagem de exceção da biblioteca ocultam a inscrição.

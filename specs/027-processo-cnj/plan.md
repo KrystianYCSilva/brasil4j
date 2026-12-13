@@ -40,7 +40,7 @@ Interpretar o número CNJ completo, conferir o DV na posição normativa e compo
 
 - **US1 · Estrutura e DV.** O builder confere ausência e apresentação, depois calcula o DV em uma regra canônica. Usar `BigInteger` para calcular o resto de `NNNNNNN+AAAA+J+TR+OOOO+00`, sem conversão para tipo de capacidade insuficiente. Comparar o DV exato com os dois dígitos da posição 8–9. Uma regra baseada somente no resto 1 não detectaria os pares congruentes. A alternativa de reposicionar o DV no estado alteraria a apresentação canônica.
 - **US2 · Valor e apresentação.** Guardar apenas o canônico e reutilizar `MaskedDocument` e `DocumentFormatter`. A leitura dos seis campos usa fatias fixas. Fábricas por parte, enums jurisdicionais, calendário e consulta externa não integram o perfil.
-- **US3 · Exemplo de encaminhamento.** O núcleo não depende de eSocial. Fixar a visão por edição na [pesquisa](research.md). Os fragmentos representam somente `infoProcesso` e os campos pertinentes de contexto. O consumidor encaminha 1 e 3 ao perfil judicial com entrada compacta. A referência de 15 algarismos da origem 2 segue apartada. Um código desconhecido mantém a dupla origem e referência literal para decisão posterior.
+- **US3 · Exemplo de encaminhamento.** O núcleo não depende de eSocial. Fixar a visão por edição na [pesquisa](research.md). Os fragmentos representam somente `infoProcesso` e os campos pertinentes de contexto. O exemplo confere `origem` antes de `nrProcTrab`. Para 1 e 3, classifica ausência do campo, exige os 20 dígitos ASCII compactos e só então chama o parser, que pode rejeitar o DV. Para 2, verifica a largura de 15 dígitos ASCII no fluxo da conciliação. Um código desconhecido conserva a dupla origem e referência literal, e uma origem ausente fica pendente de classificação. Nenhuma referência judicial rejeitada cai no fluxo de conciliação.
 
 ## Project Structure
 
@@ -57,4 +57,4 @@ Artefatos em `specs/027-processo-cnj/`. Na implementação, atualizar `docs/font
 
 ## Complexity Tracking
 
-O pacote `identidade.cnj` guarda o identificador documental. Os protótipos preservados sob `judiciario` servem como evidência local. O exemplo integra o consumo do tipo sem criar dependência entre contextos.
+A decisão é publicar em `identidade.cnj`, porque o produto é um identificador documental com parser, formato e DV. Um contexto `judiciario` acrescentaria uma fronteira para regras de processo ou tramitação que não fazem parte do incremento. Os três protótipos em `judiciario` ficam na worktree documental, com backup em `work/027-evidence/antes-da-atualizacao/`. O checkout futuro de TDD começa isolado deles. O exemplo consome o tipo sem introduzir regras de eSocial no core.

@@ -23,7 +23,7 @@ A tabela foi conferida por resto de divisão inteira com precisão arbitrária. 
 | `00001042026502000100` | 96 | `02` | `0000104-02.2026.5.02.0001` |
 | `00001302026502000100` | 1 | `97` | `0000130-97.2026.5.02.0001` |
 
-Substituir os DVs `98`, `02` e `97` pelos pares `01`, `99` e `00`, respectivamente, conserva o resto 1 da verificação do número rearranjado, mas o resultado difere do DV calculado e a interpretação rejeita o campo. A base que começa com `9999999` excede um `long` assinado mesmo sem retirar os zeros finais.
+Substituir os DVs `98`, `02` e `97` pelos pares `01`, `99` e `00`, respectivamente, conserva o resto 1 da verificação do número rearranjado, mas o resultado difere do DV calculado e a interpretação rejeita o campo. A base completa que começa com `9999999` e termina em `00` excede `Long.MAX_VALUE`.
 
 ## Exemplo S-2500
 
