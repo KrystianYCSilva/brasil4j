@@ -21,7 +21,7 @@ A revisão do Claude examina o desenho com as lentes BMAD de crítica adversaria
 
 As verificações locais confirmaram `AbstractDocument`, a composição por `DocumentParsers` e a classificação de retorno vazio do normalizador como `INVALID_FORMAT`. A revisão do Claude foi documental e usou os anexos publicados.
 
-Segunda rodada em curso.
+Na segunda rodada, o Claude Sonnet examinou `e9f807b476c2d32d1a0294556996d160db351744` e aprovou com ajustes, sem bloqueadores de domínio. A revisão apontou cinco correções. O quickstart perdeu o parêntese excedente e ganhou uma única origem da base, a montagem da tag, com hashes dos JARs e reprodução das sondas. As tasks alternam RED, GREEN e refatoração por grupo na US1 e verificam a sensibilidade dos testes de reuso em T011 e T012.
 
 ## Evidências futuras
 

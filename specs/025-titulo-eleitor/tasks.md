@@ -12,22 +12,19 @@
 ## Phase 2 — Foundational
 
 - [ ] T003 Fixar os vetores sintéticos e suas referências em `brasil4j-core/src/test/resources/025-titulo-eleitor`. Incluir vetores de aceitação estrutural, dados malformados e o caso de política. Reservar os próximos identificadores livres de `docs/fontes.md` na base efetiva. Registrar TSE, UEM e Sisen com edição e alcance e registrar a redação compilada e a vigência da norma eleitoral, distinguindo a norma do perfil da biblioteca.
-- [ ] T004 Preparar `Compat025Java.java` e `Compat025Kotlin.kt` em `work/025-evidence/compatibilidade` e documentar comandos em `specs/025-titulo-eleitor/analysis.md`. Caracterizar CPF, CNPJ, NIS e composição de documentos pelos JARs publicados antes de usar o candidato para comparação.
+- [ ] T004 Preparar `Compat025Java.java` e `Compat025Kotlin.kt` em `work/025-evidence/compatibilidade` e documentar comandos em `specs/025-titulo-eleitor/analysis.md`. Caracterizar CPF, CNPJ, NIS e composição de documentos pelos JARs empacotados da tag verificada em T002 antes de usar o candidato para comparação.
 
 ## Phase 3 — US1 · Interpretar a inscrição (P1)
 
 **Teste independente** Ler as partes do título sintético, incluindo Exterior, e conferir gramática, ausência e privacidade. FR-001, FR-002, FR-005 e FR-006. SC-001, SC-003 e SC-004.
 
-### Testes TDD
+### Ciclos TDD por grupo de comportamento
 
-- [ ] T005 [US1] RED · Em `brasil4j-core/src/test/java/io/github/brasil4j/identidade/eleitoral/TituloEleitorTest.java`, testar cada largura de 5 a 12, rejeitar 4 e 13, percorrer os códigos de 00 a 99 com exatamente 28 aceites, conservar sequência com zeros, inclusive apenas zeros, e preservar os verificadores informados. Aplicar `DocumentParserContractTest<TituloEleitor>` em `TituloEleitorParserContractTest.java`, no mesmo pacote. Testar nulo, vazio, entrada só com espaços, quebra de linha ao fim de inscrição válida, sinais, separador, letra, dígitos árabe-índicos e caracteres suplementares. Verificar categorias sem código, igualdade/hash e ocultação no valor, no resultado e em `parseOrThrow`.
-- [ ] T006 [US1] RED · Criar os casos equivalentes pelos JARs em `brasil4j-core/src/test/java/io/github/brasil4j/identidade/eleitoral/TituloEleitorJarIT.java` e `brasil4j-kotlin/src/test/kotlin/io/github/brasil4j/kotlin/identidade/eleitoral/TituloEleitorKotlinJarIT.kt`. Conferir o parser Java e a extensão nullable Kotlin com aceites e rejeições. Confirmar origem real dos tipos com `codeSource`.
+- [ ] T005 [US1] Gramática e origem · Em `brasil4j-core/src/test/java/io/github/brasil4j/identidade/eleitoral/TituloEleitorTest.java`, executar RED → GREEN → refatoração para a gramática e a classificação das falhas, antes de executar outro RED → GREEN → refatoração para origem. Na gramática, testar as larguras de 5 a 12, rejeitar 4 e 13 e distinguir nulo e vazio de espaços, quebra de linha final, sinais, separador, letra, dígitos árabe-índicos e caracteres suplementares. Na origem, percorrer os códigos de 00 a 99 com exatamente 28 aceites. A cada ciclo, acrescentar o caso Java em `TituloEleitorJarIT.java` no mesmo pacote antes do GREEN da invariante e manter as alterações de produção em `brasil4j-core/src/main/java/io/github/brasil4j/identidade/eleitoral/TituloEleitor.java`.
+- [ ] T006 [US1] Partes, igualdade e ocultação · Completar T005 antes de começar. Executar o RED → GREEN → refatoração de partes e preservação literal, incluindo sequência formada só por zeros e dois verificadores informados. Repetir o ciclo para igualdade/hash e depois para a ocultação no valor, no resultado e em `parseOrThrow`. Usar `TituloEleitorTest.java` e os casos Java por JAR de T005. Aplicar `DocumentParserContractTest<TituloEleitor>` em `TituloEleitorParserContractTest.java` no mesmo pacote. Nos casos satisfeitos pelo reuso, registrar a sensibilidade a uma violação da expectativa em isolamento. Conferir `codeSource` do valor no consumidor Java.
+- [ ] T007 [US1] Adaptador Kotlin · Após T006, escrever os casos de consumo equivalentes em `brasil4j-kotlin/src/test/kotlin/io/github/brasil4j/kotlin/identidade/eleitoral/TituloEleitorKotlinJarIT.kt`. Obter RED no consumidor antes de adicionar `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/identidade/eleitoral/TitulosEleitorais.kt`. Obter GREEN, conferir a origem de valor e extensão por `codeSource`, e repetir os JarITs Java e Kotlin depois da refatoração.
 
-### Implementação planejada
-
-- [ ] T007 [US1] GREEN/REFACTOR · Entregar `brasil4j-core/src/main/java/io/github/brasil4j/identidade/eleitoral/TituloEleitor.java` e `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/identidade/eleitoral/TitulosEleitorais.kt` para satisfazer T005 e T006. Registrar os ciclos menores por grupo de invariantes, com o teste focal e o retorno a GREEN para cada grupo.
-
-**Checkpoint US1** T005–T007 e JarITs da história no JDK de desenvolvimento verdes. Continuar depois de registrar os RED/GREEN de cada grupo.
+**Checkpoint US1** T005–T007 concluídas na ordem, com os ciclos registrados e os JarITs da história verdes no JDK de desenvolvimento.
 
 ## Phase 4 — US2 · Apresentar largura fixa (P2)
 
@@ -36,7 +33,7 @@
 ### Testes TDD
 
 - [ ] T008 [US2] RED · Acrescentar ao `TituloEleitorTest.java` casos de apresentação para todas as larguras de 5 a 12. Verificar zeros à esquerda da sequência, sufixo intacto, objeto imutável, preservação do literal, campo de 12 posições estável e a diferença de igualdade entre `0072891` e `000000072891`.
-- [ ] T009 [US2] RED · Ampliar os dois JarITs de T006 com formato literal, formato fixo pela referência de método Java e pela chamada Kotlin e com o caso de igualdade. Conferir a composição da referência Java com `DocumentFormatter<TituloEleitor>`.
+- [ ] T009 [US2] RED · Ampliar os dois JarITs de T005 e T007 com formato literal, formato fixo pela referência de método Java e pela chamada Kotlin e com o caso de igualdade. Conferir a composição da referência Java com `DocumentFormatter<TituloEleitor>`.
 
 ### Implementação planejada
 
@@ -50,7 +47,7 @@
 
 ### Testes TDD e confirmação de reuso
 
-- [ ] T011 [US3] Em `TituloEleitorTest.java`, acrescentar um teste de integração com `ValidationRule`. Contar uma execução por parse aceito, zero para ausência e formato inválido, preservar `POLICY` e `REGRA_EXEMPLO`, testar ordem e curto-circuito com duas regras, manter o parser original e confirmar que o diagnóstico genérico não contém o número.
+- [ ] T011 [US3] Em `TituloEleitorTest.java`, acrescentar um teste de integração com `ValidationRule`. Contar uma execução por parse aceito, zero para ausência e formato inválido, preservar `POLICY` e `REGRA_EXEMPLO`, testar ordem e curto-circuito com duas regras, manter o parser original e confirmar que o diagnóstico genérico não contém o número. Se o contrato reutilizado satisfizer o teste desde o primeiro ciclo, registrar a sensibilidade a uma violação da expectativa em isolamento.
 - [ ] T012 [US3] Cobrir a mesma composição e categorias nos JarITs de T006. Se a regra existente já satisfaz o teste, registrar como evidência de reuso e demonstrar sensibilidade do teste com alteração controlada do arranjo, em isolamento. Havendo lacuna no comportamento novo, registrar RED e aplicar apenas o GREEN necessário no ponto de extensão do título.
 
 **Checkpoint US3** T011–T012 verdes com evidência de reuso ou RED/GREEN. Executar os JarITs cumulativos.
@@ -61,7 +58,7 @@
 - [ ] T014 [P] Criar `brasil4j-exemplos/src/test/kotlin/io/github/brasil4j/exemplos/kotlin/TituloEleitorKotlinExemplosTest.kt` com o mesmo cenário.
 - [ ] T015 Acrescentar a restrição do pacote eleitoral em `brasil4j-core/src/test/java/io/github/brasil4j/ArchitectureTest.java`, incluindo a ausência de dependência inversa do pacote raiz de identidade. Registrar a regra em `.context/patterns/architecture.md` e `docs/arquitetura.md`. Conferir Javadoc/KDoc e atualizar `CHANGELOG.md` e `docs/fontes.md`.
 - [ ] T016 Executar a matriz do [quickstart](quickstart.md) em JDK 8 e 21 com `clean verify`, exemplos, JarITs, ArchUnit, bytecode 52, JaCoCo e DocLint. Executar PIT e Dokka em JDK 21. Registrar comandos, contagens e artefatos.
-- [ ] T017 Executar a comparação com a v0.3.0 fixada em T002. Comparar os dois artefatos por japicmp no JDK 21 com `scripts/check-api-compatibility.py`. Nos JDKs 8 e 21, recompilar os consumidores, executar os binários antigos com ambos os pares de JARs e comparar os resultados das sondas de T004.
+- [ ] T017 Executar a comparação com a v0.3.0 fixada em T002. Comparar os dois artefatos por japicmp no JDK 21 com `scripts/check-api-compatibility.py`. Nos JDKs 8 e 21, recompilar os consumidores, executar os binários antigos com ambos os pares de JARs e comparar os resultados das sondas de T004. Anexar conteúdo, hashes e comandos das sondas ao relatório e registrar SHA-256 dos JARs de base e candidato.
 - [ ] T018 Atualizar `specs/025-titulo-eleitor/analysis.md` com a matriz de requisitos, evidências de execução e revisão independente do diff candidato.
 
 ## Dependencies & Execution Order
