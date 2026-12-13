@@ -17,6 +17,8 @@ Na primeira rodada, o Claude Sonnet revisou `630865ebe942e65e221e34eab804aa65c8d
 | Proveniência | O critério cobre RNE, DPRNM, rótulos desconhecidos e ausentes. |
 | Padrões | O plano explica o papel do Decorator e as alternativas rejeitadas. |
 
+A segunda rodada, no commit `78a6ef3066472290d59829ef293803b24e3f3f72`, confirmou as seis correções e pediu ajustes nas tarefas. O desenho agora distingue JarITs de contrato no core e no adaptador dos testes de consumo no módulo de exemplos. T004 antecipa a ativação de Failsafe, e T012 e T015 exigem execução efetiva. T011 testa a única aresta Kotlin permitida para `VigenciaData`. Os mesmos cenários de proveniência são obrigatórios para Java e Kotlin em T013.
+
 ## Evidências futuras
 
 A 028 depende da entrega da 022. A fase documental valida o contrato e o planejamento. A implementação, os JarITs, a compatibilidade e os gates de execução são posteriores. O protótipo preexistente fica preservado localmente.

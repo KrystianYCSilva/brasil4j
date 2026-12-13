@@ -52,7 +52,7 @@ Artefatos em `specs/028-rnm-crnm/`. Na implementação, atualizar `docs/fontes.m
 
 - Java · `brasil4j-core/src/main/java/io/github/brasil4j/identidade/rnm/{Rnm,Crnm}.java`.
 - Kotlin · `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/identidade/rnm/{Rnms,Crnms}.kt`.
-- JARs · `RnmCrnmJarIT.java`, `RnmCrnmKotlinJarIT.kt`, `MigracaoJavaJarIT` e `MigracaoKotlinJarIT` sob Failsafe em `brasil4j-exemplos`, usando os mesmos recursos, e ArchUnit no mesmo incremento.
+- JARs · `RnmCrnmJarIT.java` em `brasil4j-core` e `RnmCrnmKotlinJarIT.kt` em `brasil4j-kotlin` verificam o contrato dos tipos. Os testes de origem ficam em `MigracaoJavaJarIT` e `MigracaoKotlinJarIT` sob Failsafe em `brasil4j-exemplos`, usando os mesmos recursos. Ativar o Failsafe de exemplos na fase de preparação (T004). Verificar as duas fronteiras com ArchUnit no core e no adaptador, com dependência de teste no adaptador quando necessária.
 - Compatibilidade · `scripts/check-api-compatibility.py` e dois consumidores identificados no [quickstart](quickstart.md).
 
 ## Complexity Tracking
