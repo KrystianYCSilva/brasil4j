@@ -24,6 +24,6 @@ O exemplo usa um fragmento sintético inspirado apenas no campo CGC da institui�
 | `00012345678979` | Aceita e preserva os 14 dígitos. | Rejeita por DV. |
 | `00000000000000` | Aceita o texto completo de 14 posições. | Rejeita pela política publicada do parser numérico, com `INVALID_CHECK_DIGITS`. |
 | `12ABC34501DE35` | Rejeita por formato. | Fora do fluxo de conversão de CGC. |
-| `00.012.345/6789-78` | Rejeita por formato. | Fora do fluxo de conversão de CGC. |
+| Vetor com final `78` apresentado com a máscara de CNPJ | Rejeita por formato. | Fora do fluxo de conversão de CGC. |
 
 Para a base sintética `000123456789`, as somas ponderadas do CNPJ são 202 e 245, os restos são 4 e 3, e os verificadores são 7 e 8. Para o registro, exercitar datas ausentes, emissão isolada, vencimento isolado, datas iguais, intervalo crescente e invertido. Incluir registro em que uma data informada seja posterior à transição cadastral e confirmar sua preservação literal.
