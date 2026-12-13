@@ -10,7 +10,7 @@ Implementar a apresentação estrita e três modos de validação Java, com uma 
 
 ## Alternatives Considered
 
-A descoberta comparou correção local, uso de artefato de terceiros e implementação independente. A decisão desta entrega é usar a estrutura própria, com regras rastreáveis e compatibilidade JVM. [Evidências do C1](../../docs/descoberta/c1/README.md) · [Fontes](../../docs/fontes.md).
+A descoberta comparou correção local, uso de artefato de terceiros e implementação independente. A decisão desta entrega é usar a estrutura própria, com regras rastreáveis e compatibilidade JVM. [Evidências do C1](../../docs/planejamento/v0.1.0/descoberta/c1/README.md) · [Fontes](../../docs/fontes.md).
 
 ## Cálculo e conferência da conversão ASCII
 
