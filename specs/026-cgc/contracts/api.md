@@ -23,10 +23,10 @@ Pacote `io.github.brasil4j.identidade.cgc`. Os dois tipos são finais e imutáve
 | `Cgc.parser().parseOrThrow` sobre entrada rejeitada | `IllegalArgumentException` com `CGC inválido.` |
 | Conversão de `00012345678979` ou `00000000000000` | `INVALID_CHECK_DIGITS`, sem código, conforme o modo numérico publicado. O parser de CGC aceita ambas estruturalmente. |
 | Argumento Java nulo na fábrica de registro | `NullPointerException` com mensagem genérica do campo, sem dado. A ausência de data usa `Optional.empty()`. |
-| Origem vazia ou em branco | `IllegalArgumentException` com `Origem documental obrigatória.`. Considerar em branco texto que fica vazio em `String.trim()` (caracteres até U+0020). Uma origem aceita é mantida sem ajuste. |
+| Origem vazia ou em branco | `IllegalArgumentException` com `Origem documental obrigatória.`. Considerar em branco texto que fica vazio em `String.trim()` (caracteres até U+0020). Uma origem aceita é mantida sem ajuste, inclusive um texto composto só por U+00A0. |
 | Emissão posterior ao vencimento, quando ambos presentes | `IllegalArgumentException` com `Datas documentais em ordem inválida.` |
 
-A origem e as datas informadas permanecem no acervo do consumidor. Os diagnósticos da biblioteca ocultam o canônico, a origem e as datas. Ausência de vencimento indica dado desconhecido. Não há cálculo de prazo, de situação cadastral ou de validade legal do cartão.
+A fábrica verifica argumentos nulos na ordem da assinatura, depois conteúdo da origem e por fim a ordem das datas. O `toString()` do resultado de uma conversão aceita também é oculto. A origem e as datas informadas permanecem no acervo do consumidor. Os diagnósticos da biblioteca ocultam o canônico, a origem e as datas. Ausência de vencimento indica dado desconhecido. Não há cálculo de prazo, de situação cadastral ou de validade legal do cartão.
 
 ## API Kotlin
 

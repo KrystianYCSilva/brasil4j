@@ -24,7 +24,7 @@ Importar o campo completo do CGC de um arquivo fiscal histórico, guardar o regi
 - **III.1–III.3, VI.8** · Ciclo RED/GREEN/refatoração por invariante, separado dos protótipos. Usar `DocumentParserContractTest<Cgc>` e casos de Java/Kotlin pelos JARs.
 - **IV.1–IV.6, VI.5–VI.6** · As APIs são aditivas. Conferir compatibilidade binária, compilação de fonte e comportamento com v0.3.0, conforme [quickstart](quickstart.md).
 - **V.2–V.6, VI.3** · Preparar a catalogação das fontes por autoridade, edição, localizador e alcance. Proteger número, datas e origem em diagnósticos.
-- **VI.7, VI.9, VII.1–VII.4** · Desenho revisto por Claude, dependências explícitas, worktree própria e PR para `develop` com gates obrigatórios quando autorizado.
+- **VI.7, VI.9, VII.1–VII.4** · Revisão independente por Claude registrada em `analysis.md`, dependências explícitas, worktree própria e PR para `develop` com gates obrigatórios quando autorizado.
 
 ### Design Quality Gate
 
@@ -38,7 +38,9 @@ Importar o campo completo do CGC de um arquivo fiscal histórico, guardar o regi
 
 ## Design Decisions
 
-- **US1 · Importação estrutural.** Preservar os 14 dígitos sem qualquer limpeza implícita. A pontuação pode existir na imagem ou etiqueta de origem. O consumidor extrai o campo aplicável antes do parser. O formato completo foi escolhido em vez de inferir números truncados de oito posições.
+A herança de `Cnpj` misturaria o contrato histórico estrutural com as invariantes atuais. Um algoritmo próprio duplicaria a verificação contemporânea e exigiria outra fonte para o DV histórico. Um valor de intervalo imporia uma interpretação às datas parciais que os metadados não fazem. A composição resolve os três casos sem essas dependências.
+
+- **US1 · Importação estrutural.** Preservar os 14 dígitos sem qualquer limpeza implícita. A pontuação pode existir na imagem ou etiqueta de origem. O consumidor extrai o campo aplicável antes do parser. O formato completo foi escolhido em vez de inferir números truncados de oito posições. Confirmar em RED a rejeição de espaços, Unicode e quebra final. Se o bloco de máscara não satisfizer o contrato, usar normalizador que valide largura e ASCII do texto inteiro.
 - **US2 · Reconciliação explícita.** Usar `Cnpj.parser(CnpjValidationMode.NUMERIC)` sobre o canônico. A entrada de 14 zeros diferencia perfil estrutural e política do CNPJ, mesmo com DV aritmeticamente possível. Projetar equivalência contra o parser e congelar também vetores com desfechos esperados.
 - **US3 · Proveniência e datas.** Compor `RegistroCgc` com duas datas declaradas. A data isolada permanece informação parcial e não exige `tempo` ou a Spec 022. Um intervalo fechado só faz sentido quando há dois limites informados. Datas e validade legal pertencem a evidências diferentes e a API não infere uma da outra.
 
@@ -46,13 +48,14 @@ Importar o campo completo do CGC de um arquivo fiscal histórico, guardar o regi
 
 ### Documentação
 
-Especificação, pesquisa, contrato, modelo, quickstart, análise e tarefas em `specs/026-cgc/`. Durante a implementação, registrar dependências em `.context/patterns/architecture.md` e `docs/arquitetura.md`.
+Especificação, pesquisa, contrato, modelo, quickstart, análise e tarefas em `specs/026-cgc/`. Durante a implementação, registrar dependências em `.context/patterns/architecture.md` e `docs/arquitetura.md`, fontes em `docs/fontes.md` e a entrega em `CHANGELOG.md`.
 
 ### Código e testes previstos
 
 - Java · `brasil4j-core/src/main/java/io/github/brasil4j/identidade/cgc/{Cgc,RegistroCgc}.java`.
 - Kotlin · `brasil4j-kotlin/src/main/kotlin/io/github/brasil4j/kotlin/identidade/cgc/Cgcs.kt`.
 - JARs · `CgcJarIT.java`, `CgcKotlinJarIT.kt` e exemplos Java/Kotlin em `brasil4j-exemplos`.
+- Arquitetura · `ArchitectureTest` permite do pacote CNPJ exclusivamente `Cnpj` e `CnpjValidationMode`, e proíbe retorno ao CGC a partir da raiz de identidade ou do pacote CNPJ.
 - Compatibilidade · `scripts/check-api-compatibility.py` e sondas `Compat026Java.java` e `Compat026Kotlin.kt`, nos termos do quickstart.
 
 ## Complexity Tracking
