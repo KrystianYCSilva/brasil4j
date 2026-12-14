@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 — 2026-12-14
+
+- Atualiza Maven Enforcer para 3.7.0, Maven Javadoc Plugin para 3.12.0, Maven Failsafe para 3.6.1 e Kotlin para 2.4.21.
+- Atualiza o JUnit BOM para 5.14.5, linha compatível com o Java 8, a partir da análise do PR [#32](https://github.com/KrystianYCSilva/brasil4j/pull/32).
+- Mantém as regras de domínio da v0.3.1. O adaptador passa a trazer a stdlib Kotlin 2.4.21. A [verificação de consumo](docs/planejamento/v0.3.2/validacao.md) cobre recompilação com Kotlin 2.3.10 e execução de consumidores pré-compilados em JDK 8 e 21.
+
 ## 0.3.1 — 2026-12-14
 
 - Conferência dos DVs de CPF e CNPJ pelos JARs Java e Kotlin com vetores publicados e alterações isoladas nos dígitos. Os exemplos compõem a política do campo `cpfDep` do eSocial e mostram como mascarar o CNPJ em logs.
