@@ -29,7 +29,7 @@ A worktree foi atualizada para `bd3b3c7`, com o [planejamento BMAD da v0.4.0](..
 - [x] **II.1–II.3.** O desenho usa valores civis do JDK, com `tempo` como bloco compartilhado na constituição 0.7.0. A [decisão de arquitetura](decisao-arquitetura.md) fixa a direção das dependências; T020 verifica AR-10 no bytecode quando o pacote for introduzido.
 - [x] **III.1–III.3.** TDD por comportamento com RED observado, GREEN e refatoração. Casos de regressão e consumo dos JARs nas duas linguagens.
 - [x] **IV.1–IV.6.** Matriz JDK 8/21, bytecode 52, JaCoCo 90/85, japicmp, PIT no piso da base de integração e DocLint/Dokka.
-- [x] **V.1–V.6.** Evidência por versão e escopo. Vetores rastreáveis, convenções delimitadas e diagnósticos que omitem entradas. Registrar fontes novas em `docs/fontes.md` quando as regras forem implementadas.
+- [x] **V.1–V.6.** Evidência por versão e escopo. Vetores rastreáveis, convenções delimitadas e diagnósticos que omitem entradas. Registrar fonte, revisão e alcance em `research.md` e `docs/fontes.md` e conferir a matriz com revisão independente antes do primeiro RED.
 - [x] **VII.1–VII.4.** Feature em worktree própria, PR futuro para `develop` após os checks. Registrar a mudança na seção da versão no changelog.
 
 ### Design Quality Gate (VI — lenses from `.context/standards/review-checklist.md`)
@@ -73,7 +73,7 @@ A fase 0 registra decisões e fontes em [research.md](research.md). A fase 1 fix
 | Sondas de compatibilidade e regressão | Sim | Sim | Compilar consumidores da API publicada na baseline, executar com os JARs candidatos e recompilar contra esses JARs. |
 | Mutação Java core | — | Sim | Job `mutation`, manter cobertura efetiva dos novos ramos e o mínimo de 90% da `origin/develop` consultada. |
 
-O comparador japicmp usa exclusivamente a tag v0.3.0 final, no SHA ce84367ebafb22d0b75b4d76978d3bb16efb791a. A versão v0.4.0-SNAPSHOT da candidata é comparada nos módulos core e Kotlin.
+O comparador japicmp usa exclusivamente a tag v0.3.2 final, no SHA d2fa03933378d378154d533b6849916729d8b84c. A versão v0.4.0-SNAPSHOT da candidata é comparada nos módulos core e Kotlin.
 
 ## Project Structure
 
@@ -96,6 +96,10 @@ Java em `brasil4j-core/src/main/java/io/github/brasil4j/tempo/`, com testes corr
 
 A emenda 0.7.0 e AR-10 registram a fronteira de `tempo`. A [decisão de arquitetura](decisao-arquitetura.md) aponta a verificação ArchUnit prevista na T020.
 
+## Conferência das fontes antes da implementação
+
+As referências de S-1000, S-1200 e S-1299 distinguem as restrições do XSD histórico da escolha de perfil pelo leiaute. A edição retificada do MIT ancora o par numérico. As entradas mensais válidas e inválidas e a entrada anual estão mapeadas a T012–T014. O consumidor escolhe o formato pelo campo e pela edição. O código de datas permanece independente de janelas de recepção, conforme II.2 e V.2–V.6.
+
 ## Gate da release v0.4.0
 
-Fixar a compatibilidade em v0.3.0 (ce84367ebafb22d0b75b4d76978d3bb16efb791a), alcançável em develop. Empacotar a tag em diretório isolado e interromper se o SHA ou a ancestralidade divergirem. Usar japicmp no JDK 21 nos dois artefatos, e nos JDKs 8 e 21 recompilar consumidores Java e Kotlin, executar os binários antigos com ambos os pares de JARs e comparar o comportamento. Fechar primeiro a conversão de competência usada pela 022 e a regra de dependências de tempo como bloco JDK. A demonstração do MIT continua no consumidor.
+Fixar a compatibilidade em v0.3.2 (d2fa03933378d378154d533b6849916729d8b84c), alcançável em develop. Empacotar a tag em diretório isolado e interromper se o SHA ou a ancestralidade divergirem. Usar japicmp no JDK 21 nos dois artefatos, e nos JDKs 8 e 21 recompilar consumidores Java e Kotlin, executar os binários antigos com ambos os pares de JARs e comparar o comportamento. Fechar primeiro a conversão de competência usada pela 022 e a regra de dependências de tempo como bloco JDK. A demonstração do MIT continua no consumidor.
