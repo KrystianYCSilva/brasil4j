@@ -7,7 +7,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Vetores sintéticos da matriz C1 (docs/descoberta/c1/nis-matriz.md) com somas e restos conferidos na D6. */
+/** Vetores sintéticos da matriz C1 (docs/planejamento/v0.2.0/descoberta/c1/nis-matriz.md) com somas e restos conferidos na D6. */
 class Modulus11PisTest {
     @ParameterizedTest(name = "{0} · {1}")
     @CsvSource({

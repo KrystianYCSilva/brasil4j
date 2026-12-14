@@ -50,7 +50,7 @@ O desenho segue os padrões de [JVM](../../.context/standards/design-quality.md)
 
 ## Phase 0 · Outline & Research
 
-As decisões D1–D4 estão em [research.md](research.md). O leiaute histórico e a sondagem do XSD estão registrados na [descoberta](../../docs/descoberta/006-nis/leiautes-oficiais.md). As alternativas de origem, máscara e DV foram avaliadas para preservar o recorte estrutural.
+As decisões D1–D4 estão em [research.md](research.md). O leiaute histórico e a sondagem do XSD estão registrados na [descoberta](../../docs/planejamento/v0.3.0/descoberta/006-nis/leiautes-oficiais.md). As alternativas de origem, máscara e DV foram avaliadas para preservar o recorte estrutural.
 
 ## Phase 1 · Design & Contracts
 
