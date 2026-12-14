@@ -1,6 +1,6 @@
 # Pesquisa técnica · Spec 010
 
-**Data** 2026-11-27 · **Base** `18bfe9c` · **Revisão** [pareceres](../../docs/descoberta/010-contratos-documentos/revisao.md)
+**Data** 2026-11-27 · **Base** `18bfe9c` · **Revisão** [pareceres](../../docs/planejamento/v0.3.0/descoberta/010-contratos-documentos/revisao.md)
 
 ## D1 · Contratos segregados e padrões GoF
 
@@ -54,7 +54,7 @@
   - `Modulus11.pisLegacyMod11()`: restos 0 e 1 → 0.
   - `NisRules.repeatedDigits()`: `ValidationRule<Nis>` que rejeita onze algarismos iguais, com fonte RV_03 das Regras de Validação v1.3 do SIPREV Gestão e alcance no SIPREV.
   - `LEGACY_MOD11` inclui a guarda. `CAIXA_FGTS_V016` não a inclui; o consumidor a encadeia por `withRule`.
-- **Motivo.** Princípio V e decisão do usuário: nada é descrito como "oficial" sem norma confirmada. A fórmula da Caixa tem alcance documentado só para PIS/Pasep no FGTS ([006-nis](../../docs/descoberta/006-nis/recorte.md)). Os legados divergem no caso 17 ([C1](../../docs/descoberta/c1/nis-matriz.md)).
+- **Motivo.** Princípio V e decisão do usuário: nada é descrito como "oficial" sem norma confirmada. A fórmula da Caixa tem alcance documentado só para PIS/Pasep no FGTS ([006-nis](../../docs/planejamento/v0.3.0/descoberta/006-nis/recorte.md)). Os legados divergem no caso 17 ([C1](../../docs/planejamento/v0.2.0/descoberta/c1/nis-matriz.md)).
 - **Vetores conferidos:**
 
   | Vetor | Soma | Resto | Caixa FGTS v016 | Legado |

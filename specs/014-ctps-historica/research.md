@@ -3,13 +3,13 @@
 ## D1 · Autoridade e limites do perfil histórico
 
 - **Decisão** Usar `trabalhador/documentos/CTPS` de `evtAdmissao.xsd` no namespace `http://www.esocial.gov.br/schema/evt/evtAdmissao/v02_05_00`. O ZIP da NT 18 tem SHA-256 `64329D891A2D072BA4731724D03089B7D74809A9007AD52650628F1A175DBB19`. A NT 19 manteve os XSDs. [ZIP oficial](https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais/esquemas_xsd_v02-05-00_nt18.zip) · [NT 19/2020](https://www.gov.br/esocial/pt-br/noticias/publicada-nota-tecnica-no-19-2020-com-ajustes-diversos-nos-leiautes-do-esocial)
-- **Motivo** O grupo é opcional. `TCtps` define a sequência obrigatória `nrCtps`, `serieCtps`, `ufCtps`. Os dois primeiros são `xs:string` com limites inclusivos de 2 a 11 e 1 a 5 caracteres e conservam espaços. A enumeração de UF coincide com `Uf`. [Recorte e sondagem](../../docs/descoberta/ctps/recorte.md#contraprova-do-xsd-oficial)
+- **Motivo** O grupo é opcional. `TCtps` define a sequência obrigatória `nrCtps`, `serieCtps`, `ufCtps`. Os dois primeiros são `xs:string` com limites inclusivos de 2 a 11 e 1 a 5 caracteres e conservam espaços. A enumeração de UF coincide com `Uf`. [Recorte e sondagem](../../docs/planejamento/v0.3.0/descoberta/ctps/recorte.md#contraprova-do-xsd-oficial)
 - **Alternativas avaliadas** Máscara geral e gramática só de dígitos excluiriam campos aceitos pelo XSD. `Uf.fromName` admitiria tolerâncias alheias ao perfil.
 
 ## D2 · Origem física, projeção histórica e identificação digital
 
 - **Decisão** Exigir origem declarada em todo grupo presente. `PHYSICAL` permite interpretar como de expedição a UF de um resultado conforme. `CPF_PROJECTION` cobre a projeção nos campos legados e `UNDETERMINED` registra falta de evidência. A perda de informação é uma indicação independente. Para CTPS Digital, usar os modos da API de CPF. [Orientação de transição do eSocial](https://www.gov.br/esocial/pt-br/noticias/simplificacao-do-esocial-veja-como-preencher-o-grupo-ctps) · [MTE · CTPS Digital](https://www.gov.br/trabalho-e-emprego/pt-br/servicos/trabalhador/carteira-de-trabalho/perguntas-frequentes-carteira-de-trabalho-digital/)
-- **Motivo** Na projeção histórica a UF podia vir da residência ou do estabelecimento. Os editais da UEM evidenciam o uso institucional e o mapeamento numérico de RH evidencia perda potencial de zeros. [Evidências da UEM](../../docs/descoberta/ctps/recorte.md#uso-documentado-na-uem)
+- **Motivo** Na projeção histórica a UF podia vir da residência ou do estabelecimento. Os editais da UEM evidenciam o uso institucional e o mapeamento numérico de RH evidencia perda potencial de zeros. [Evidências da UEM](../../docs/planejamento/v0.3.0/descoberta/ctps/recorte.md#uso-documentado-na-uem)
 - **Alternativas avaliadas** Inferir origem pela tripla confundiria projeção e carteira física. Recompor CPF ou preencher zeros reconstruiria dados sem evidência.
 
 ## D3 · Composição e resultado
