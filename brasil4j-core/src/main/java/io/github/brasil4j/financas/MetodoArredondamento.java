@@ -22,10 +22,9 @@ import java.util.Objects;
 @FunctionalInterface
 public interface MetodoArredondamento {
     /**
-     * Desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14 em {@code docs/fontes.md}):
-     * empate exato em {@code 5} arredonda para o algarismo par mais próximo ({@link RoundingMode#HALF_EVEN}
-     * sobre decimais exatos). O identificador é mantido por compatibilidade de nomes e não certifica
-     * conformidade com a norma.
+     * Usa {@link RoundingMode#HALF_EVEN} sobre decimais exatos. Em um empate, conserva o resultado
+     * cujo último algarismo é par. O identificador preserva a compatibilidade da API.
+     * A atribuição à ABNT NBR 5891 depende da conferência descrita na F-14 de {@code docs/fontes.md}.
      */
     MetodoArredondamento ABNT_NBR_5891 = ModoArredondamentoPadrao.ABNT_NBR_5891;
 

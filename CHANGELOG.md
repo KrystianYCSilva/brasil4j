@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-12-14
+
+- Conferência dos DVs de CPF e CNPJ pelos JARs Java e Kotlin com vetores publicados e alterações isoladas nos dígitos. Os exemplos compõem a política do campo `cpfDep` do eSocial e mostram como mascarar o CNPJ em logs.
+- Proveniência por edição e escopo para CNPJ, NIS, CTPS e código municipal. Os exemplos de campos XML decimais usam `DECIMAL_PONTO`, com teste de desempate para o par.
+- A revisão de fontes passa a exigir rastreio entre autoridade, vigência, requisito e teste antes da implementação. As assinaturas, os modos e o texto canônico de CNPJ permanecem compatíveis com a v0.3.0.
+
 ## 0.3.0 — 2026-11-30
 
 ### NIS e composição de documentos (Specs 006 e 007)
