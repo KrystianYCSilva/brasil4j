@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.brasil4j</groupId>
     <artifactId>brasil4j</artifactId>
-    <version>0.3.1</version>
+    <version>0.3.2</version>
     <packaging>pom</packaging>
     <name>brasil4j</name>
     <description>Biblioteca de domínio brasileiro para Java e Kotlin.</description>
@@ -41,8 +41,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>8</maven.compiler.release>
-        <kotlin.version>2.3.10</kotlin.version>
-        <junit.version>5.12.2</junit.version>
+        <kotlin.version>2.4.21</kotlin.version>
+        <junit.version>5.14.5</junit.version>
         <jacoco.version>0.8.16</jacoco.version>
         <archunit.version>1.5.1</archunit.version>
         <pitest.version>1.30.2</pitest.version>
@@ -92,7 +92,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-failsafe-plugin</artifactId>
-                    <version>3.5.3</version>
+                    <version>3.6.1</version>
                     <configuration>
                         <systemPropertyVariables>
                             <brasil4j.reactor.version>${project.version}</brasil4j.reactor.version>
@@ -162,7 +162,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
-                <version>3.6.2</version>
+                <version>3.7.0</version>
                 <executions>
                     <execution>
                         <id>supported-build-tools</id>
