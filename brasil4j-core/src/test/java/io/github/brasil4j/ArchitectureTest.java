@@ -44,6 +44,15 @@ class ArchitectureTest {
     }
 
     @Test
+    void inscricoesUsamApenasContratosDeIdentidadeEMascara() {
+        classes().that().resideInAPackage("..identidade.inscricoes..")
+                .should().onlyDependOnClassesThat(resideInAnyPackage(
+                        "java..", "..identidade", "..identidade.inscricoes..", "..mascara.."))
+                .because("VI.7: inscricoes não dependem de outros contextos ou tipos de documento")
+                .check(producao);
+    }
+
+    @Test
     void geografiaNaoDependeDeOutrosPacotes() {
         noClasses().that().resideInAPackage("..geografia..")
                 .should().dependOnClassesThat()

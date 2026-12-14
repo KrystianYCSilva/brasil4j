@@ -2,7 +2,13 @@
 
 ## Não lançado
 
-Nenhuma mudança desde a 0.3.0.
+### Inscrições cadastrais (Spec 018)
+
+- Tipos estruturais de CNO, CAEPF, CEI e raiz de CNPJ em Java e Kotlin. Preservam zeros iniciais e ocultam os valores na apresentação padrão. A espécie e o modo da raiz são escolhas explícitas do consumidor, que pode compor regras após a conferência estrutural.
+
+### Publicação
+
+- `scripts/central-bundle.py` gera, a partir de um `git archive` da tag, o bundle do Maven Central das versões 0.1.0, 0.2.0 e 0.3.0 sem alterar as tags publicadas. Para a 0.1.0, que não tinha o perfil `central`, os POMs do pai e dos módulos vêm da 0.2.0 com a versão reescrita. O envio é opcional e `USER_MANAGED`: a publicação final continua manual no Portal. Veja [publicação no Central](docs/publicacao-central.md).
 
 ## 0.3.0 — 2026-11-30
 

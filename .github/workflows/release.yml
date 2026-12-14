@@ -1,7 +1,8 @@
 name: Release
 
 # GF-4: a tag vX.Y.Z on main publishes a GitHub Release with the JARs and the CHANGELOG section.
-# Maven Central publication is pending namespace approval and is not part of this workflow.
+# Maven Central publication is pending namespace approval and is not part of this workflow;
+# bundles are built locally with scripts/central-bundle.py (see docs/publicacao-central.md).
 on:
   push:
     tags: ['v*']

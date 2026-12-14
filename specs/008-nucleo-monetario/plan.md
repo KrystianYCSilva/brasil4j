@@ -1,7 +1,7 @@
 # Implementation Plan: Núcleo monetário, rateio sem perda e conversão cambial
 
 - **Branch**: `008-nucleo-monetario` | **Date**: 2026-11-27 | **Spec**: [spec.md](spec.md)
-- **Input**: [spec.md](spec.md) e [recorte.md](../../docs/descoberta/financeiro/recorte.md)
+- **Input**: [spec.md](spec.md) e [recorte.md](../../docs/planejamento/v0.3.0/descoberta/financeiro/recorte.md)
 - **Base Git e Coordenação Paralela (`AGENTS.md`)**:
   - **Responsável**: Antigravity (com revisão independente de plano e código pelo Claude).
   - **Isolamento**: Desenvolvimento e verificações ocorrem exclusivamente na worktree `work/008-nucleo-monetario` (branch `008-nucleo-monetario`, criada sobre `5fd9dae` / `v0.2.0`), sem tocar a árvore principal onde o Codex desenvolve a `Spec 007`.

@@ -5,7 +5,7 @@
 - **Identificador da spec** `007-composicao-identidade`
 - **Criada em** 2026-11-27
 - **Status** Especificada, pronta para planejamento
-- **Base** [Recorte revisado](../../docs/descoberta/007-composicao-identidade/recorte.md) e [pareceres consolidados](../../docs/descoberta/007-composicao-identidade/revisao.md).
+- **Base** [Recorte revisado](../../docs/planejamento/v0.3.0/descoberta/007-composicao-identidade/recorte.md) e [pareceres consolidados](../../docs/planejamento/v0.3.0/descoberta/007-composicao-identidade/revisao.md).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -27,7 +27,7 @@ Como integrador que recebe campos de um leiaute ou sistema de origem, quero reun
 
 Como integrador, quero fornecer uma regra opcional para compor com o validador do NIS, tanto na conferência direta quanto em uma lista. Assim posso aplicar as regras do meu fluxo sobre os dígitos recebidos, preservando inclusive os zeros iniciais.
 
-**Why this priority** A política da UEM dá um caso concreto em que uma inscrição conforme à forma pode ser rejeitada em uma segunda etapa. [Matriz C1](../../docs/descoberta/c1/nis-matriz.md) · [Contraprova da Spec 006](../006-nis-estrutural/analysis.md#contraprova-isolada-com-a-uem)
+**Why this priority** A política da UEM dá um caso concreto em que uma inscrição conforme à forma pode ser rejeitada em uma segunda etapa. [Matriz C1](../../docs/planejamento/v0.2.0/descoberta/c1/nis-matriz.md) · [Contraprova da Spec 006](../006-nis-estrutural/analysis.md#contraprova-isolada-com-a-uem)
 
 **Independent Test** Usar a mesma regra do importador no validador direto e em um item. Avaliar também os vetores sintéticos do C1 com uma política de teste que registre os valores e a contagem de chamadas.
 
@@ -95,6 +95,6 @@ Como responsável por acompanhar a conferência, quero distinguir um campo rejei
 ## Assumptions
 
 - O integrador conhece o tipo pelo leiaute ou pela origem e mantém posição ou rótulo fora do item. A escolha de omitir um campo ausente do processamento também pertence ao consumidor.
-- A política da UEM é um exemplo verificado em isolamento com dados sintéticos. A descoberta não identificou chamador de produção para o helper avaliado. O código da UEM permanece no consumidor. [Evidência](../../docs/descoberta/007-composicao-identidade/recorte.md#prova-de-encaixe-com-o-dv-da-uem)
+- A política da UEM é um exemplo verificado em isolamento com dados sintéticos. A descoberta não identificou chamador de produção para o helper avaliado. O código da UEM permanece no consumidor. [Evidência](../../docs/planejamento/v0.3.0/descoberta/007-composicao-identidade/recorte.md#prova-de-encaixe-com-o-dv-da-uem)
 - A compatibilidade será planejada contra a `v0.2.0` e o commit `5fd9dae`, que inclui a Spec 006. As assinaturas e a estratégia de verificação dos dois artefatos pertencem ao plano.
 - CTPS, extração de arquivos, consultas a cadastros, DV de NIS embutido, um processador de lote da biblioteca e publicação no Maven Central ficam fora desta entrega.

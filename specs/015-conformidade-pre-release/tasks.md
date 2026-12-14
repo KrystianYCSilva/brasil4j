@@ -68,7 +68,7 @@ description: "Task list for Spec 015 — Conformidade de contratos antes da v0.3
 
 **Independent Test**: tudo compila com os nomes novos; suíte da Spec 012 e T005 verdes.
 
-- [X] T035 [US3] Migrar chamadas `Moeda.of` → `Moeda.de`, `Moeda.iso` → `Moeda.deIso`, `fromJdkCurrency` → `deJdk` e `fromRoundingMode` → `deModoJdk` em `TCORE/financas/*` (11 arquivos), `TKT/*`, `EX/**` (4 arquivos), `brasil4j-exemplos/README.md`, `docs/descoberta/financeiro/recorte.md`, **`CHANGELOG.md:16`** e a referência da API sucessora no contrato histórico da Spec 009; **no mesmo commit verde de T031** (renomeação com todos os consumidores).
+- [X] T035 [US3] Migrar chamadas `Moeda.of` → `Moeda.de`, `Moeda.iso` → `Moeda.deIso`, `fromJdkCurrency` → `deJdk` e `fromRoundingMode` → `deModoJdk` em `TCORE/financas/*` (11 arquivos), `TKT/*`, `EX/**` (4 arquivos), `brasil4j-exemplos/README.md`, `docs/planejamento/v0.3.0/descoberta/financeiro/recorte.md`, **`CHANGELOG.md:16`** e a referência da API sucessora no contrato histórico da Spec 009; **no mesmo commit verde de T031** (renomeação com todos os consumidores).
 - [X] T036 [US3] `TCORE/financas/VocabularioMoedaExtensoTest.java` e `ExtensoMonetarioTest.java:269-271` (red): getters de subunidade devolvem `Optional`.
 - [X] T037 [US3] `CORE/financas/VocabularioMoedaExtenso.java` e `ExtensoMonetario.java`: `Optional`; Javadoc sem "ou `null`" (T036, T012 e `ExtensoMonetarioTest:269-271` verdes); commit atômico com T036.
 - [X] T038 [US3] `TCORE/financas/FormatadorMonetarioTest.java` (red, inclui as asserções `toString` de `:147-148` que citam `semSinal`): `Builder` com `REJEITADO` igual a `SPED`, rejeição de negativo e de sinal **na parte numérica** da leitura, ida e volta com símbolos literais `X-` e `(X)`, combinações com símbolo e agrupamento.
@@ -102,7 +102,7 @@ description: "Task list for Spec 015 — Conformidade de contratos antes da v0.3
 
 ## Phase 8: US6 — Proveniência e governança (P2)
 
-- [X] T058 [US6] Reescrever o Javadoc de `MetodoArredondamento.ABNT_NBR_5891` ("desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)"; identificador mantido) e de `Moeda.deIso`/`deJdk` (`research.md` R7); revisar `F-14` em `docs/fontes.md` e **`docs/descoberta/financeiro/recorte.md:25`**, que classifica a NBR 5891 como `OFICIAL`/`NORMA_TECNICA` (reescrever como convenção técnica com citação pendente).
+- [X] T058 [US6] Reescrever o Javadoc de `MetodoArredondamento.ABNT_NBR_5891` ("desempate para o par, conforme descrito na NBR 5891 (citação pendente, F-14)"; identificador mantido) e de `Moeda.deIso`/`deJdk` (`research.md` R7); revisar `F-14` em `docs/fontes.md` e **`docs/planejamento/v0.3.0/descoberta/financeiro/recorte.md:25`**, que classifica a NBR 5891 como `OFICIAL`/`NORMA_TECNICA` (reescrever como convenção técnica com citação pendente).
 - [X] T059 [US6] Busca textual `grep -rniE "conforme a norma|ISO 4217 validada|oficial|norma" brasil4j-core/src/main brasil4j-kotlin/src/main docs README.md specs/008-nucleo-monetario` (inclui `Uf.getNome`/`getCapital`); classificar cada ocorrência (aceita com fonte, reescrita, fora de escopo) e registrar o resultado no commit (`V.5`).
 - [X] T060 [US6] `docs/fontes.md` `F-13` e `F-08`: cada alegação vinculada a escopo, edição/emenda ou vigência e evidência confirmada na fonte; se a edição não for confirmável, registrar "edição não identificada" e a data de consulta.
 - [X] T061 [US6] `docs/fontes.md`: `F-09` apenas IBGE (BC250 2023, edição, escopo e evidência); nova **`F-24`** `CONVENCAO_TECNICA` descrevendo a relação UF→DDD (Anatel, consulta de 2026-11-26) com escopo "não é partição; `61` consta em `GO` e `DF`"; só citar plano de numeração e resolução após confirmação em fonte oficial; atualizar o Javadoc de `Uf.getDdds`.
@@ -129,8 +129,8 @@ description: "Task list for Spec 015 — Conformidade de contratos antes da v0.3
 - [X] T076 japicmp como em `.github/workflows/verify.yml:58-75`: determinar a tag de baseline (`v0.2.0`), `git archive` para um diretório temporário, `sh ./mvnw -B -ntp -Dmaven.test.skip=true package` nesse diretório, baixar `japicmp-0.26.1` com conferência de `sha256`, e rodar `python scripts/check-api-compatibility.py <diretório-baseline> . <japicmp.jar> ~/.m2/repository` (compara os **dois** módulos); registrar o diff de API de `geografia` (só `Uf.fromSigla`).
 - [X] T077 Revisão independente por outro modelo com os 12 lenses (`.context/workflows/llm-review.md`, `VI.9`); tratar MUST FIX e registrar o veredito.
 - [X] T078 Reexecutar a análise de consistência (`spec` × `plan` × `tasks` × `contracts`) e registrar em `analysis.md` (a ser criado pela sessão principal).
-- [ ] T080 Seguimento entre specs (não bloqueia esta PR): a Spec 013 será renumerada para `F-25`/`F-26` depois da integração da 015 (que fica com `F-24`) e terá as tarefas duplicadas T009/T010 removidas; registrar no PR da 015; a branch `feature/013-juros-amortizacao` não é editada por esta spec.
-- [ ] T079 Abrir PR `feature/015-conformidade-pre-release` → `develop` com todos os checks verdes (`VII.2`).
+- [X] T080 Seguimento entre specs (não bloqueia esta PR): a Spec 013 será renumerada para `F-25`/`F-26` depois da integração da 015 (que fica com `F-24`) e terá as tarefas duplicadas T009/T010 removidas; registrar no PR da 015; a branch `feature/013-juros-amortizacao` não é editada por esta spec.
+- [X] T079 Abrir PR `feature/015-conformidade-pre-release` → `develop` com todos os checks verdes (`VII.2`).
 
 ## Dependências e ordem
 

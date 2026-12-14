@@ -10,6 +10,10 @@ Finanças representa moedas, políticas explícitas de arredondamento, valores m
 
 Trabalhista confere o grupo histórico da CTPS segundo o leiaute S-2200 v2.5. O perfil usa a tabela de UFs de Geografia. A extração dos campos e a declaração da origem cabem ao consumidor. A identificação da CTPS Digital segue o contrato do CPF.
 
+## Bloco compartilhado de tempo
+
+II.3 inclui `tempo` como bloco compartilhado do core. A Spec 017 prevê datas civis e competências sobre `java.time`, com dependências limitadas ao JDK e aos tipos do próprio pacote. `kotlin.tempo` delega ao core. Cada dependência de outro pacote exige um plano aprovado e registro nas regras de arquitetura. A [decisão de arquitetura da Spec 017](../specs/017-datas-competencias/decisao-arquitetura.md) detalha a fronteira. A verificação ArchUnit de AR-10 entra na T020 da Spec 017.
+
 ## Módulos e pacotes
 
 | Módulo | Pacote | Responsabilidade |
@@ -21,6 +25,7 @@ Trabalhista confere o grupo histórico da CTPS segundo o leiaute S-2200 v2.5. O 
 | `brasil4j-core` | `io.github.brasil4j.identidade.cnpj` | Valor CNPJ, validação numérica, alfanumérica ou de formato, e apresentação. |
 | `brasil4j-core` | `io.github.brasil4j.identidade.cpf` | Valor CPF, política de formato ou DV numérico, e apresentação. |
 | `brasil4j-core` | `io.github.brasil4j.identidade.nis` | Inscrição estrutural de NIS, PIS, Pasep ou NIT, com consulta de forma e composição explícita com regras e apresentações do consumidor. |
+| `brasil4j-core` | `io.github.brasil4j.identidade.inscricoes` | CNO, CAEPF e CEI usam os contratos comuns de identidade e a gramática ASCII de `mascara`. A raiz permanece em `identidade.cnpj` e reutiliza o CNPJ existente. |
 | `brasil4j-core` | `io.github.brasil4j.geografia` | Código municipal, comparação com UF e metadados das unidades federativas. |
 | `brasil4j-core` | `io.github.brasil4j.financas` | Moedas, políticas de arredondamento, `Dinheiro` selado (`Real`, `Dolar`, `Euro`, `QuantiaMonetaria`), rateio/alocação sem perda, `TaxaCambio`, `CalculadoraFinanceira`, `Percentual` (*gross-up*), `TabelaProgressiva`, `FormatadorMonetario`, `FormatadorPosicionalMonetario` e `ExtensoMonetario` (`ApresentacaoMonetaria`, `LeitorMonetario`), juros e equivalência de taxas (`Prazo`, `ConvencaoDias`, `Juros`) e amortização (`MotorAmortizacao`, `SistemaAmortizacao`, `ParcelaAmortizacao`, `CronogramaAmortizacao`), com limites como `RegraDominio` substituíveis. |
 | `brasil4j-core` | `io.github.brasil4j.trabalhista.ctps` | Perfil histórico de CTPS, conferência estrutural e proveniência. |
@@ -42,6 +47,7 @@ O `ArchitectureTest` (ArchUnit, em `brasil4j-core`) verifica AR-4 a AR-9 no byte
 - **AR-7** Sem ciclos entre pacotes.
 - **AR-8** O núcleo não usa `java.util.logging`, `System.out`/`System.err` nem `java.lang.reflect`.
 - **AR-9** `trabalhista.ctps` usa só o JDK, os próprios tipos e `geografia.Uf`. Nenhum outro pacote depende dele.
+- **AR-10** O pacote `tempo` depende apenas do JDK e do próprio pacote. `verificacao` e `mascara` não dependem de `tempo`. Outros consumidores exigem plano aprovado e entrada na tabela de regras. O ArchUnit passa a verificar AR-10 na T020 da Spec 017.
 
 ## Contratos de documento (Spec 010)
 

@@ -1,0 +1,17 @@
+# Quickstart — Inscrições cadastrais
+
+## Matriz de comportamento
+
+| História | Requisitos | Evidência por linguagem |
+|---|---|---|
+| US1 | FR-001, FR-002, FR-005, FR-006 · SC-001, SC-003, SC-005, SC-006 | CNO `001234567890`, CAEPF `00012345678901`, CEI `009876543210`. Aceitar repetições, preservar zeros e rejeitar os comprimentos trocados, pontuação, Unicode e espaços. Distinguir MISSING e INVALID_FORMAT. Conferir toString e diagnósticos sem números, regra após aceite e POLICY. |
+| US2 | FR-002, FR-005 · SC-004 | CNO e CEI com o mesmo texto `001234567890` continuam distintos. Conferir igualdade e hash com o mesmo tipo, seleção pelo metadado e entrada sem espécie. |
+| US3 | FR-003, FR-004, FR-005, FR-006 · SC-002, SC-003, SC-005, SC-006 | `00012345` equivale nos dois modos. `12ABC345` só passa no alfanumérico e é a raiz do CNPJ de referência `12ABC34501DE35`. Cobrir também derivação numérica, 7/9/14 posições, Unicode, pontuação, minúsculas, texto ausente, espaço, privacidade e política. Testar modo e argumento nulos nas fábricas Java. |
+
+## Verificações previstas
+
+1. Nos JDKs 8 e 21, executar `./mvnw -B clean verify` (Windows: `mvnw.cmd`). Registrar `JAVA_HOME`, `java.version` efetivo do processo consumidor, Surefire/Failsafe, JaCoCo por módulo publicado (≥90% linhas, ≥85% branches), ArchUnit e DocLint. Executar Dokka no JDK 21 e `python3 scripts/check-bytecode.py` para confirmar bytecode 52 dos dois JARs após cada build.
+2. Nos dois JDKs, `InscricoesJarIT` e `RaizCnpjJarIT` exercitam a matriz em Java e Kotlin. Java consome somente o JAR core. Kotlin consome os JARs core e Kotlin com a stdlib. Registrar `codeSource` das classes públicas e das extensões em execução e verificar que o classpath do consumidor usa os artefatos empacotados em vez dos diretórios de classes. Executar os exemplos com `./mvnw -B test -pl brasil4j-exemplos -am` em ambos.
+3. No JDK 21, executar `./mvnw -B -pl brasil4j-core -Pmutation -Djacoco.skip=true test-compile org.pitest:pitest-maven:mutationCoverage` com a mesma desativação de JaCoCo usada no job de mutação, e registrar o score e o piso de `pitest.mutationThreshold` da base integrada (90% no `origin/develop` conferido na revisão). Conferir os POMs e o classpath de consumo quanto a dependências de runtime (IV.2).
+4. Resolver `v0.3.0^{commit}` e conferir que coincide com `ce84367ebafb22d0b75b4d76978d3bb16efb791a`. Empacotar a release em diretório isolado a partir da tag com `./mvnw -B -Dmaven.test.skip=true package`. Após empacotar o candidato, no JDK 21 executar `python3 scripts/check-api-compatibility.py <checkout-v0.3.0> . <japicmp.jar> <repositorio-maven>` para os dois módulos. Nos JDKs 8 e 21, compilar consumidores Java e Kotlin contra a release, executar seus binários com os JARs da release e depois exclusivamente com os JARs candidatos e dependências esperadas, comparar os mesmos vetores e recompilar as fontes dos consumidores com os candidatos. A v0.3.0 é a base obrigatória do gate. Divergência do SHA ou ausência de ancestralidade interrompe o gate e o RED.
+5. Registrar comandos, JVMs, artefatos, revisão da release e do candidato, contagens e resultado de cada combinação no `analysis.md`. O Verify do PR usa a tag alcançável do histórico da branch candidata.
