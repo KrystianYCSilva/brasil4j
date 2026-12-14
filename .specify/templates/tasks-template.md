@@ -11,6 +11,8 @@ description: "Task list template for feature implementation"
 
 **Tests**: MANDATORY (constitution, principle III — TDD). Each invariant gets a test written first, run red for the expected reason, then green and refactor; record red/green/refactor evidence.
 
+**Source evidence**: Before the first RED, check the trace from primary authority, edition, scope and applicable dates to the requirement and independent test vectors. Cover date boundaries where applicable. Record the independent design review in `analysis.md` (V.2–V.6, VI.9).
+
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
 ## Format: `[ID] [P?] [Story] Description`

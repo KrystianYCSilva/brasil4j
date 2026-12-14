@@ -11,6 +11,7 @@ import io.github.brasil4j.identidade.Rejection;
 import io.github.brasil4j.identidade.RejectionReason;
 import io.github.brasil4j.identidade.SecurityMaskedDocument;
 import io.github.brasil4j.identidade.ValidationResult;
+import io.github.brasil4j.identidade.ValidationRule;
 import io.github.brasil4j.identidade.cnpj.Cnpj;
 import io.github.brasil4j.identidade.cnpj.CnpjValidationMode;
 import io.github.brasil4j.identidade.cpf.Cpf;
@@ -176,7 +177,8 @@ class ContratosExemplosTest {
         // Máscara de segurança, por exemplo para telas de conferência e comprovantes.
         assertEquals("***.345.678-**", cpf.applySecurityMask());
         assertEquals("###.345.678-##", cpf.applySecurityMask('#'));
-        assertEquals("**.ABC.345/01DE-**", cnpj.applySecurityMask());
+        String identificadorParaLog = cnpj.applySecurityMask();
+        assertEquals("**.ABC.345/01DE-**", identificadorParaLog);
         assertEquals("***3456789*", nis.applySecurityMask());
 
         // As mesmas apresentações como estratégias reutilizáveis (java.util.function.Function).
@@ -211,5 +213,27 @@ class ContratosExemplosTest {
         assertEquals(Optional.of(Rejection.of(RejectionReason.INVALID_CHECK_DIGITS, "REPEATED_DIGITS")),
                 caixaComGuarda.parse("00000000000").getRejection());
         assertTrue(caixaComGuarda.isValid("11111111116"));
+    }
+
+    @Test
+    @DisplayName("Política do consumidor para a lista de CPF vedados no campo cpfDep do S-1210")
+    void aplicaListaDeCpfVedadosAoCampoDoDependente() {
+        // Leiaute eSocial S-1.3 NT 08/2026, S-1210 dedDepen/cpfDep.
+        String valorAdicionalDaLista = "00000000191";
+        Rejection vedado = Rejection.of(RejectionReason.POLICY, "CPF_DEP_VEDADO");
+        ValidationRule<Cpf> listaDoCampo = ValidationRule.of(cpf -> {
+            String valor = cpf.getCanonicalValue();
+            return !valor.equals(valorAdicionalDaLista) && valor.chars().anyMatch(digito -> digito != valor.charAt(0));
+        }, vedado);
+
+        DocumentParser<Cpf> dv = Cpf.parser(CpfValidationMode.NUMERIC);
+        DocumentParser<Cpf> cpfDep = dv.withRule(listaDoCampo);
+        for (String valor : Arrays.asList("00000000000", "11111111111", "22222222222", "33333333333",
+                "44444444444", "55555555555", "66666666666", "77777777777", "88888888888", "99999999999",
+                valorAdicionalDaLista)) {
+            assertTrue(dv.isValid(valor));
+            assertEquals(Optional.of(vedado), cpfDep.parse(valor).getRejection());
+        }
+        assertTrue(cpfDep.isValid("28001238938"));
     }
 }

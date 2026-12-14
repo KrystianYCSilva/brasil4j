@@ -111,4 +111,15 @@ class FormatacaoExtensoExemplosTest {
                 "duzentas e uma mil libras esterlinas e dois pence",
                 extensoComLibra.formatar(Dinheiro.exato("201000.02", gbp)));
     }
+
+    @Test
+    @DisplayName("Desempate para o par antes da escrita de um campo xs:decimal")
+    void formataCampoDecimalXmlComEscalaEArredondamentoEscolhidos() {
+        FormatadorMonetario decimalXml = FormatadorMonetario.DECIMAL_PONTO;
+        assertEquals("1.00", decimalXml.formatar(Real.de("1.005")));
+        assertEquals("1.02", decimalXml.formatar(Real.de("1.015")));
+        assertEquals("-1.02", decimalXml.formatar(Real.de("-1.015")));
+        assertEquals("-1.00", decimalXml.formatar(Real.de("-1.005")));
+        assertEquals("1.01", decimalXml.formatar(Real.de("1.0051")));
+    }
 }

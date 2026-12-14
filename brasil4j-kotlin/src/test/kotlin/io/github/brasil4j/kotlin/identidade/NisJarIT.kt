@@ -1,5 +1,6 @@
 package io.github.brasil4j.kotlin.identidade
 
+import io.github.brasil4j.identidade.nis.NisValidationMode
 import io.github.brasil4j.identidade.nis.Nis as JavaNis
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -95,5 +96,13 @@ class NisJarIT {
             Arguments.of("vazio-curto", "", false),
             Arguments.of("vazio-longo", "", false)
         )
+    }
+
+    @Test
+    fun `perfis opcionais de NIS divergem no resto um`() {
+        val vetor = "00000000060"
+        assertEquals(vetor, vetor.toNis().canonicalValue)
+        assertEquals(vetor, vetor.toNis(NisValidationMode.LEGACY_MOD11).canonicalValue)
+        assertNull(vetor.toNisOrNull(NisValidationMode.CAIXA_FGTS_V016))
     }
 }

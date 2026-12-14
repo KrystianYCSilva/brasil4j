@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
@@ -92,5 +93,13 @@ class NisJarIT {
             NodeList inscricoes = ((Element) trabalhadores.item(0)).getElementsByTagNameNS(NAMESPACE_S2200, "nisTrab");
             return inscricoes.getLength() == 0 ? null : inscricoes.item(0).getTextContent();
         }
+    }
+
+    @Test
+    void distingueOsPerfisOpcionaisParaRestoUm() {
+        String vetor = "00000000060";
+        assertTrue(Nis.parser().isValid(vetor));
+        assertTrue(Nis.parser(NisValidationMode.LEGACY_MOD11).isValid(vetor));
+        assertFalse(Nis.parser(NisValidationMode.CAIXA_FGTS_V016).isValid(vetor));
     }
 }
