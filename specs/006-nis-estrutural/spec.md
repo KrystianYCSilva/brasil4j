@@ -3,7 +3,7 @@
 - **Identificador da spec** `006-nis-estrutural`
 - **Criada em** 2026-11-26
 - **Status** Recorte aprovado para especificação por Krystian em 2026-11-26
-- **Base** [Descoberta da 006](../../docs/descoberta/006-nis/recorte.md), [pareceres](../../docs/descoberta/006-nis/revisao.md) e [leiautes oficiais](../../docs/descoberta/006-nis/leiautes-oficiais.md).
+- **Base** [Descoberta da 006](../../docs/planejamento/v0.3.0/descoberta/006-nis/recorte.md), [pareceres](../../docs/planejamento/v0.3.0/descoberta/006-nis/revisao.md) e [leiautes oficiais](../../docs/planejamento/v0.3.0/descoberta/006-nis/leiautes-oficiais.md).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -11,7 +11,7 @@
 
 Como responsável pela importação ou conferência de um arquivo trabalhista histórico, quero verificar a apresentação do campo de inscrição e recuperar seu valor textual exato para identificar registros fora do formato esperado e preservar os zeros iniciais durante o processamento.
 
-**Why this priority** A leitura do leiaute pode admitir entradas mais amplas que a forma canônica. O S-2200 do eSocial 2.5 fornece o primeiro caso de uso para conferência do campo. Os leiautes da CQC e do CAGED histórico corroboram o formato de 11 dígitos. [Evidência de leiautes e sondagem](../../docs/descoberta/006-nis/leiautes-oficiais.md)
+**Why this priority** A leitura do leiaute pode admitir entradas mais amplas que a forma canônica. O S-2200 do eSocial 2.5 fornece o primeiro caso de uso para conferência do campo. Os leiautes da CQC e do CAGED histórico corroboram o formato de 11 dígitos. [Evidência de leiautes e sondagem](../../docs/planejamento/v0.3.0/descoberta/006-nis/leiautes-oficiais.md)
 
 **Independent Test** Extrair o campo de exemplos sintéticos de registros históricos, passá-lo como texto à conferência e verificar o resultado esperado em cada cenário.
 
@@ -75,7 +75,7 @@ Como mantenedor de uma integração, quero consultar se o campo tem forma canôn
 ### Measurable Outcomes
 
 - **SC-001** — Nos quatro vetores sintéticos de campo histórico `00000000019`, `01234567897`, `1234567897` e `A1234567897`, a conferência preserva integralmente os dois primeiros e rejeita os dois últimos.
-- **SC-002** — A conferência classifica os 22 vetores da [matriz do C1](../../docs/descoberta/c1/nis-matriz.md) conforme a gramática. Aceita 01, 07–09 e 15–21. Rejeita 02–06, 10–14 e 22. Um vetor adicional de 12 dígitos é rejeitado.
+- **SC-002** — A conferência classifica os 22 vetores da [matriz do C1](../../docs/planejamento/v0.2.0/descoberta/c1/nis-matriz.md) conforme a gramática. Aceita 01, 07–09 e 15–21. Rejeita 02–06, 10–14 e 22. Um vetor adicional de 12 dígitos é rejeitado.
 - **SC-003** — Duas ocorrências do mesmo texto canônico com rótulos distintos têm igualdade. Uma comparação com outro texto canônico resulta em desigualdade.
 - **SC-004** — Dois valores canônicos distintos produzem o mesmo marcador de ocultação. Uma entrada canônica solicitada explicitamente pode ser recuperada integralmente. Em todos os rejeitados do SC-002, a mensagem comunica erro de formato sem expor o texto recebido.
 - **SC-005** — A consulta estrutural classifica os mesmos vetores de SC-002. Uma política sintética aceita um valor canônico e rejeita outro, sem ser chamada com uma entrada fora da gramática. Uma apresentação sintética recebe o valor canônico completo, preserva os zeros conforme sua regra e não altera o marcador padrão.
