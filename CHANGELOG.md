@@ -10,6 +10,12 @@
 
 - `scripts/central-bundle.py` gera, a partir de um `git archive` da tag, o bundle do Maven Central das versões 0.1.0, 0.2.0 e 0.3.0 sem alterar as tags publicadas. Para a 0.1.0, que não tinha o perfil `central`, os POMs do pai e dos módulos vêm da 0.2.0 com a versão reescrita. O envio é opcional e `USER_MANAGED`: a publicação final continua manual no Portal. Veja [publicação no Central](docs/publicacao-central.md).
 
+## 0.3.1 — 2026-12-14
+
+- Conferência dos DVs de CPF e CNPJ pelos JARs Java e Kotlin com vetores publicados e alterações isoladas nos dígitos. Os exemplos compõem a política do campo `cpfDep` do eSocial e mostram como mascarar o CNPJ em logs.
+- Proveniência por edição e escopo para CNPJ, NIS, CTPS e código municipal. Os exemplos de campos XML decimais usam `DECIMAL_PONTO`, com teste de desempate para o par.
+- A revisão de fontes passa a exigir rastreio entre autoridade, vigência, requisito e teste antes da implementação. As assinaturas, os modos e o texto canônico de CNPJ permanecem compatíveis com a v0.3.0.
+
 ## 0.3.0 — 2026-11-30
 
 ### NIS e composição de documentos (Specs 006 e 007)

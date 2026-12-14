@@ -44,7 +44,7 @@ Cite rule IDs from `.specify/memory/constitution.md`. An unchecked item needs a 
 - [ ] II. DDD (II.1–II.3): rule lives in the type that owns the invariant; context boundaries respected.
 - [ ] III. TDD (III.1–III.3): red/green/refactor planned per invariant; characterization before refactor; JAR consumer tests.
 - [ ] IV. Platform (IV.1–IV.6): Java 8 + bytecode 52, JDK 8/21, JaCoCo ≥90/85, japicmp vs latest release tag, mutation threshold, DocLint/Dokka.
-- [ ] V. Provenance (V.1–V.6): sources in `docs/fontes.md`; "official" only with a confirmed normative source.
+- [ ] V. Provenance (V.1–V.6): link source-backed rules from `research.md` into `docs/fontes.md`; record pinpoint citations, edition, scope, applicable dates and artifact SHA-256. Apply the evidence checks in `.context/standards/review-checklist.md` before the first RED.
 - [ ] VII. Delivery (VII.1–VII.4): `feature/*` branch from `develop`, PR with required checks, CHANGELOG.
 
 ### Design Quality Gate (VI — lenses from `.context/standards/review-checklist.md`)

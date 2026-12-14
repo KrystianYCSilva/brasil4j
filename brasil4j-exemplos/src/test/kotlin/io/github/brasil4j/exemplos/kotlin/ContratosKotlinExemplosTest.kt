@@ -1,13 +1,16 @@
 package io.github.brasil4j.exemplos.kotlin
 
 import io.github.brasil4j.identidade.DocumentParser
+import io.github.brasil4j.identidade.Rejection
 import io.github.brasil4j.identidade.RejectionReason
+import io.github.brasil4j.identidade.ValidationRule
 import io.github.brasil4j.identidade.cnpj.CnpjValidationMode
 import io.github.brasil4j.identidade.cpf.CpfValidationMode
 import io.github.brasil4j.identidade.nis.NisRules
 import io.github.brasil4j.identidade.nis.NisValidationMode
 import io.github.brasil4j.kotlin.identidade.Cpf
 import io.github.brasil4j.kotlin.identidade.parseOrNull
+import io.github.brasil4j.kotlin.identidade.toCnpj
 import io.github.brasil4j.kotlin.identidade.toCnpjOrNull
 import io.github.brasil4j.kotlin.identidade.toCpfOrNull
 import io.github.brasil4j.kotlin.identidade.toNis
@@ -64,5 +67,30 @@ class ContratosKotlinExemplosTest {
             .withPolicy({ it.canonicalValue.startsWith("0") }, "PREFIXO_FOLHA")
         assertTrue(folha.isValid("00000000019"))
         assertEquals("PREFIXO_FOLHA", folha.parse("11111111116").rejection.flatMap { it.code }.orElse(null))
+    }
+
+    @Test
+    @DisplayName("Política do consumidor para CPF vedados no campo cpfDep e máscara explícita de CNPJ")
+    fun `compoe politica de campo sem alterar o parser de CPF`() {
+        // Leiaute eSocial S-1.3 NT 08/2026, S-1210 dedDepen/cpfDep.
+        val valorAdicionalDaLista = "00000000191"
+        val vedado = Rejection.of(RejectionReason.POLICY, "CPF_DEP_VEDADO")
+        val listaDoCampo = ValidationRule.of<JavaCpf>({ cpf ->
+            val valor = cpf.canonicalValue
+            valor != valorAdicionalDaLista && valor.any { it != valor.first() }
+        }, vedado)
+
+        val dv = JavaCpf.parser(CpfValidationMode.NUMERIC)
+        val cpfDep = dv.withRule(listaDoCampo)
+        val rejeitados = ('0'..'9').map { it.toString().repeat(11) } + valorAdicionalDaLista
+        for (valor in rejeitados) {
+            assertTrue(dv.isValid(valor))
+            assertEquals(vedado, cpfDep.parse(valor).rejection.get())
+        }
+        assertTrue(cpfDep.isValid("28001238938"))
+
+        val declarante = "12ABC34501DE35".toCnpj(CnpjValidationMode.ALPHANUMERIC)
+        val identificadorParaLog = declarante.applySecurityMask()
+        assertEquals("**.ABC.345/01DE-**", identificadorParaLog)
     }
 }

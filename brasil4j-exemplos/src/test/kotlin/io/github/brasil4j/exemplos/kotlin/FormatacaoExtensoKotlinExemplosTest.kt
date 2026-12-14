@@ -49,4 +49,15 @@ class FormatacaoExtensoKotlinExemplosTest {
             estorno.porExtenso(ExtensoMonetario.COM_SINAL_MENOS)
         )
     }
+
+    @Test
+    @DisplayName("Desempate para o par antes da escrita de um campo xs:decimal")
+    fun `formata campo decimal XML`() {
+        val decimalXml = FormatadorMonetario.DECIMAL_PONTO
+        assertEquals("1.00", "1.005".reais().formatar(decimalXml))
+        assertEquals("1.02", "1.015".reais().formatar(decimalXml))
+        assertEquals("-1.02", "-1.015".reais().formatar(decimalXml))
+        assertEquals("-1.00", "-1.005".reais().formatar(decimalXml))
+        assertEquals("1.01", "1.0051".reais().formatar(decimalXml))
+    }
 }
