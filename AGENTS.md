@@ -32,10 +32,10 @@ On Windows use `.\mvnw.cmd`. `*IT` tests run only in `verify` (Failsafe, against
 
 After cloning, install the Spec Kit step skills (they are gitignored, not versioned): `specify integration install claude` and `specify integration install codex` (its `.agents/skills` also serves Antigravity). Never run `specify integration upgrade --force`: the plan, spec and tasks templates in `.specify/templates/` are customized; diff them before any upgrade.
 
-BMAD 7.1.0 is optional and planning-only (ideas, PRD, architecture, epics, review lenses, retrospective). Its skills are gitignored too; `skills-lock.json` and `_bmad/config.toml` are versioned. `skills-lock.json` is the installer's record of the full install (26 skills, each with commit and hash); it is not pruned. Requires Node.js (`npx`) and `uv`. To install after cloning, pin both modules (the npm version alone does not pin the skills), prune to the 12 kept skills and check the setup:
+BMAD 7.2.1 is optional and planning-only (ideas, PRD, architecture, epics, review lenses, retrospective). Its skills are gitignored too; `skills-lock.json` and `_bmad/config.toml` are versioned. `skills-lock.json` is the installer's record of the full install (26 skills, each with commit and hash); it is not pruned. Requires Node.js (`npx`) and `uv`. To install after cloning, pin both modules (the npm version alone does not pin the skills), prune to the 12 kept skills and check the setup:
 
 ```sh
-npx -y bmad-method@7.1.0 install -d . -m 'core-tools#v7.1.0,method#v7.1.0' -t claude-code,codex -y --no-telemetry --copy
+npx -y bmad-method@7.2.1 install -d . -m 'core-tools#v7.2.1,method#v7.2.1' -t claude-code,codex -y --no-telemetry --copy
 git diff --exit-code skills-lock.json                   # same commit and hashes as versioned
 # remove from .agents/skills and .claude/skills: bmad-agent-dev bmad-build bmad-build-auto bmad-project-context
 #   bmad-code-review bmad-walkthrough bmad-qa-generate-e2e-tests bmad-agent-ux-designer bmad-party-mode
