@@ -92,7 +92,7 @@ public final class Modulus11 implements CheckDigitAlgorithm {
 
     /**
      * Convenção técnica observada nos validadores legados de Declarações e da UEM (matriz C1 em
-     * {@code docs/descoberta/c1/nis-matriz.md}): os mesmos pesos da fórmula da Caixa, com restos 0 e 1
+     * {@code docs/planejamento/v0.2.0/descoberta/c1/nis-matriz.md}): os mesmos pesos da fórmula da Caixa, com restos 0 e 1
      * convertidos em DV 0. Diverge da fórmula da Caixa quando o resto é 1. A guarda de algarismos
      * repetidos observada nesses legados é uma regra separada.
      *

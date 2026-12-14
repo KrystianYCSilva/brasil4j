@@ -73,7 +73,7 @@ A lista mantém os mesmos três estados do exemplo Java. O CNPJ em `FORMAT_ONLY`
 
 ## Uma política local de NIS · exemplo da UEM
 
-No sistema da UEM, a expressão `nis -> ValidationUtils.isPis(nis.getCanonicalValue())` adapta o helper local a `Predicate<Nis>`. O consumidor pode fornecer esse predicado em `.withPolicy(...)` ou na sobrecarga do `NisValidator`. Os testes da biblioteca usam funções sintéticas para reproduzir estes desfechos e observar chamadas. Os casos 15 e 17 são aceitos e preservam zeros iniciais, o 09 é rejeitado pela política, e o 02 é rejeitado pela forma com zero chamadas aos callbacks. [Matriz C1](../../docs/descoberta/c1/nis-matriz.md)
+No sistema da UEM, a expressão `nis -> ValidationUtils.isPis(nis.getCanonicalValue())` adapta o helper local a `Predicate<Nis>`. O consumidor pode fornecer esse predicado em `.withPolicy(...)` ou na sobrecarga do `NisValidator`. Os testes da biblioteca usam funções sintéticas para reproduzir estes desfechos e observar chamadas. Os casos 15 e 17 são aceitos e preservam zeros iniciais, o 09 é rejeitado pela política, e o 02 é rejeitado pela forma com zero chamadas aos callbacks. [Matriz C1](../../docs/planejamento/v0.2.0/descoberta/c1/nis-matriz.md)
 
 ## Verificação em JDK 8 e JDK 21
 

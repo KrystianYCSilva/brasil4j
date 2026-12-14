@@ -44,4 +44,4 @@ As classes de suporte Java ficam no mesmo pacote de `Nis`. As funções Kotlin u
 
 Espaços, sinais, separadores, máscaras, letras, dígitos Unicode e comprimento divergente geram a mesma falha. Repetições e DV divergente são aceitos quando a forma é canônica. A extração de arquivo, a política de ausência, o DV, o cadastro e a identificação de emissor pertencem ao fluxo consumidor.
 
-A adição é pública nos dois artefatos. O contrato de migração para adaptadores históricos é entregar o campo textual original. A [matriz de impacto](../../../docs/descoberta/006-nis/revisao.md#impacto-de-migração) registra as diferenças observadas para integrações que hoje removem pontuação ou verificam DV. Um fluxo com essas regras precisa preservá-las na sua própria etapa.
+A adição é pública nos dois artefatos. O contrato de migração para adaptadores históricos é entregar o campo textual original. A [matriz de impacto](../../../docs/planejamento/v0.3.0/descoberta/006-nis/revisao.md#impacto-de-migração) registra as diferenças observadas para integrações que hoje removem pontuação ou verificam DV. Um fluxo com essas regras precisa preservá-las na sua própria etapa.

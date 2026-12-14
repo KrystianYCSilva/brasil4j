@@ -63,7 +63,7 @@ O Codex deu o veredito **REPROVA**. Cada ponto foi verificado no código e incor
   - o tamanho é validado antes de `toArray()`.
 - **Commits e ciclos:** RED antes de cada mudança de símbolo e de limite. Ficam quatro commits verdes atômicos: renomeação, `Optional`, enum e igualdade.
 - **Proveniência:**
-  - F-14 e `docs/descoberta/financeiro/recorte.md:25` param de chamar a NBR 5891 de oficial;
+  - F-14 e `docs/planejamento/v0.3.0/descoberta/financeiro/recorte.md:25` param de chamar a NBR 5891 de oficial;
   - F-08, F-09 e F-13 ficam amarradas a escopo, edição e evidência;
   - F-24 passa a registrar a relação UF→DDD.
 - **Numeração:** a 015 fica com F-24, e a 013 vai para F-25/F-26 (T080).
