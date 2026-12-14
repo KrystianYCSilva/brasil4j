@@ -63,3 +63,22 @@ Claude e Agy emitiram **APROVAR COM AJUSTES** para a constituição **0.7.0** e 
 **Resultado da análise após a emenda.** C1, o bloqueio constitucional anterior, está resolvido na branch da 017. Os cinco FRs, quatro SCs e seis campos canônicos continuam ligados a 25 tarefas ainda abertas. O checklist de requisitos segue sem pendências e a tag v0.3.0 é ancestral da base. O Design Quality Gate está concluído para a futura implementação.
 
 A T020 continua sendo trabalho de implementação. Os testes, os JarITs, a cobertura, a mutação, o japicmp da entrega e a evidência de RED/GREEN ficam para a execução das tarefas. Nenhum arquivo de código ou de teste foi alterado nesta emenda.
+
+
+## Revalidação documental após a v0.3.2 — 14/12/2026
+
+A branch documental parte de `567c90b`, merge do back-merge da v0.3.2 em `develop`. A tag `v0.3.2` resolve para `d2fa03933378d378154d533b6849916729d8b84c` e é ancestral da candidata. Plano, roteiro e T001/T024 usam essa referência. A v0.3.0 citada nas seções anteriores registra a análise histórica. O checkout dos quatro protótipos ficou separado.
+
+| Requisito | Critério associado | Tarefas de prova |
+| --- | --- | --- |
+| FR-001, datas civis estritas | SC-001, SC-002 | T003–T007 |
+| FR-002, competência e ano | SC-002, SC-003 | T008–T014 |
+| FR-003, competência inteira e projeção MIT | SC-003, SC-004 | T008–T009, T012–T019 |
+| FR-004, formato explícito e diagnóstico seguro | SC-002, SC-003 | T003–T006, T008–T014, T017–T018 |
+| FR-005, paridade e consumo | SC-001–004 | T005–T007, T012–T014, T017–T019, T022–T024 |
+
+A nova análise do Spec Kit confirmou os pré-requisitos, a cobertura dos cinco FRs e quatro SCs, as citações dos seis campos do modelo nas tarefas de implementação e os gates da Constituição I, II.3, III, IV e V.2–V.6. O calendário civil, os perfis de competência e os dois campos numéricos do MIT continuam no contrato aprovado. A seleção de perfil, o controle de vigência e a recepção por edição pertencem ao consumidor.
+
+O Claude aprovou a revisão documental com ajustes. T012–T014 cobrem a ausência ou texto vazio de `fimValid`, as apurações mensal e anual e suas rejeições distintas. O roteiro nomeia `ANO_MES_COMPACTO`. A referência de `dtAdm` ficou alinhada à NT 08/2026. A limitação da evidência GRRF ficou explícita em T001. T015, T017 e T019 registram os limites mensais e o par 4/2025, com asserções Java e Kotlin.
+
+**Resultado** A análise documental está sem bloqueios. As 25 tarefas continuam abertas, incluindo a confirmação da baseline e das fontes em T001/T002 antes do RED. Os testes de implementação serão executados nessas tarefas.
