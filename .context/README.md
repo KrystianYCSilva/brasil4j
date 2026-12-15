@@ -11,6 +11,8 @@ Read the [constitution](../.specify/memory/constitution.md) first, then open onl
 | Add a package, module or dependency | [architecture](patterns/architecture.md), [docs/arquitetura.md](../docs/arquitetura.md) |
 | Write or review tests | [testing](standards/testing.md) |
 | Branch, PR, release, CI | [git-flow](workflows/git-flow.md) |
+| Maven Central bundle and publication | [git-flow](workflows/git-flow.md) (GF-7, GF-8), [docs/publicacao-central.md](../docs/publicacao-central.md) |
+| Why a past architecture decision was made | [docs/adr/](../docs/adr/README.md) |
 | Ask another LLM for a review | [llm-review](workflows/llm-review.md) |
 | Add a Brazilian rule or vector | [docs/fontes.md](../docs/fontes.md) and the spec in `specs/` |
 

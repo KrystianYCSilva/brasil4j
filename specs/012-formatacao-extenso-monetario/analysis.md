@@ -101,3 +101,10 @@ Revisão com dois pareceres (Codex: reprova; Claude Sonnet: aprova com ajustes).
 
 - **PIT (`-pl brasil4j-core -Pmutation test-compile org.pitest:pitest-maven:mutationCoverage`, JDK 21)**: `BUILD SUCCESS`, 1497 de 1672 mutantes mortos (90%), cobertura de linhas 98% (2221/2269), *test strength* 91%, acima do limiar de 89%.
 - **japicmp contra `v0.2.0`** (`scripts/check-api-compatibility.py`): aprovado (saída 0). Para `financas` só há classes novas; as modificações listadas pertencem à Spec 010 (develop).
+
+## Verificação final · 2026-12-14
+
+- **Status** Entregue na 0.3.0: a tag `v0.3.0` (`ce84367`) contém `FormatadorMonetario`, `FormatadorPosicionalMonetario` e `ExtensoMonetario`.
+- **Tarefas** 14 de 14 marcadas em `tasks.md`.
+- **CHANGELOG** Seção `0.3.0` de `CHANGELOG.md`.
+- **Reexecução da tag** Em 2026-12-14, numa worktree destacada da `v0.3.0`, `clean verify` passou em Corretto 8u512 e 21.0.13 sem falhas, e `check-bytecode.py` confirmou bytecode 52 nos JARs do núcleo e do Kotlin.

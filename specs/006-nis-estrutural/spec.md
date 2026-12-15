@@ -2,7 +2,7 @@
 
 - **Identificador da spec** `006-nis-estrutural`
 - **Criada em** 2026-11-26
-- **Status** Recorte aprovado para especificação por Krystian em 2026-11-26
+- **Status** Entregue na v0.3.0 (tag `v0.3.0`, `ce84367`). Recorte aprovado para especificação por Krystian em 2026-11-26
 - **Base** [Descoberta da 006](../../docs/planejamento/v0.3.0/descoberta/006-nis/recorte.md), [pareceres](../../docs/planejamento/v0.3.0/descoberta/006-nis/revisao.md) e [leiautes oficiais](../../docs/planejamento/v0.3.0/descoberta/006-nis/leiautes-oficiais.md).
 
 ## User Scenarios & Testing *(mandatory)*

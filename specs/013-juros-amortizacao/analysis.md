@@ -187,3 +187,10 @@ Todos os requisitos e critérios têm ao menos uma tarefa; toda tarefa de códig
 | T031–T036 | _pendente_ | _pendente_ | _pendente_ | — |
 | T041–T043 | comandos e pontuações de JDK 8/21, bytecode, japicmp e PIT: _pendente_ | | | — |
 | T045 | achados da revisão independente: _pendente_ | | | — |
+
+## Verificação final · 2026-12-14
+
+- **Status** Entregue na 0.3.0: a tag `v0.3.0` (`ce84367`) contém `Juros`, `Prazo`, `ConvencaoDias` e a amortização Price e SAC.
+- **Tarefas** 62 de 62 marcadas em `tasks.md`.
+- **CHANGELOG** Seção `0.3.0` de `CHANGELOG.md`.
+- **Reexecução da tag** Em 2026-12-14, numa worktree destacada da `v0.3.0`, `clean verify` passou em Corretto 8u512 e 21.0.13 sem falhas, e `check-bytecode.py` confirmou bytecode 52 nos JARs do núcleo e do Kotlin.

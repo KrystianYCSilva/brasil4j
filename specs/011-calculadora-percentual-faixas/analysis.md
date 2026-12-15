@@ -43,3 +43,10 @@ Após a primeira aprovação em JDK 8 e JDK 21, o Claude executou revisão adver
 | `B2` | BAIXA | Ausência de `equals`, `hashCode` e `toString` em `TabelaProgressiva`, `FaixaProgressiva`, `FaixaApurada` e `ApuracaoProgressiva`. | Implementados por valor e com `toString()` legível para auditoria, cobertos em `TabelaProgressivaTest`. |
 | `B3` | BAIXA | Laço de ordenação e distribuição de Hamilton duplicado em `AritmeticaMonetaria`. | Extraído o auxiliar único `distribuirUnidadesMaioresRestos`, compartilhado entre `reconciliarFaixasMaioresRestos` e `alocarHamiltonEscalado`. |
 | `B4` | BAIXA | `ApuracaoProgressiva.getAliquotaEfetiva` reutilizava mensagem de erro de casas decimais de moeda em vez de casas percentuais. | Mensagem dedicada validada em `TabelaProgressivaTest`. |
+
+## Verificação final · 2026-12-14
+
+- **Status** Entregue na 0.3.0: a tag `v0.3.0` (`ce84367`) contém `CalculadoraFinanceira`, `Percentual` e `TabelaProgressiva`.
+- **Tarefas** 12 de 12 marcadas em `tasks.md`.
+- **CHANGELOG** Seção `0.3.0` de `CHANGELOG.md`.
+- **Reexecução da tag** Em 2026-12-14, numa worktree destacada da `v0.3.0`, `clean verify` passou em Corretto 8u512 e 21.0.13 sem falhas, e `check-bytecode.py` confirmou bytecode 52 nos JARs do núcleo e do Kotlin.

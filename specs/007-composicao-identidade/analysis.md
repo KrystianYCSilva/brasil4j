@@ -16,7 +16,7 @@ O `clean verify` da Spec 006 foi executado em uma cópia isolada de `5fd9dae`, n
 
 ## Ciclos de TDD
 
-Os ciclos do núcleo foram executados com o Wrapper, `-pl brasil4j-core` e seleção das classes `DocumentCheck*Test`. Os logs por tarefa ficaram em `.tmp/spec007/`.
+Os ciclos do núcleo foram executados com o Wrapper, `-pl brasil4j-core` e seleção das classes `DocumentCheck*Test`. Os logs por tarefa ficaram na área local de evidências, arquivada fora do repositório.
 
 | Ciclo | RED | GREEN e revisão |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Em uma cópia isolada, remover separadamente cada guarda de modo nulo fez falhar
 
 As duas execuções do candidato passaram com zero falhas, erros ou testes pulados. Cada suíte existente manteve sua contagem. Foram acrescentados 28 testes unitários Java e sete testes de consumo por JAR em cada linguagem. As suítes de NIS e os fragmentos S-2200 da Spec 006 continuaram verdes. Os testes confrontaram `codeSource` e os relatórios do Failsafe mostraram os JARs do reator em `target/` no classpath. Os dois artefatos passaram em bytecode 52. DocLint passou nos dois JDKs e Dokka no JDK 21.
 
-JaCoCo registrou 100% de linhas nos dois módulos e 112 de 112 branches no núcleo, em ambos os JDKs. As classes novas tiveram 33 de 33 linhas e seis de seis branches cobertos. A evidência da verificação está em `.tmp/spec007/verify-8.log`, `verify-21.log`, `evidence-8.txt` e `evidence-21.txt`.
+JaCoCo registrou 100% de linhas nos dois módulos e 112 de 112 branches no núcleo, em ambos os JDKs. As classes novas tiveram 33 de 33 linhas e seis de seis branches cobertos. A evidência da verificação (`verify-8.log`, `verify-21.log`, `evidence-8.txt` e `evidence-21.txt`) ficou na área local de evidências, arquivada fora do repositório.
 
 ## Compatibilidade de API · T018
 
@@ -50,7 +50,7 @@ As duas bases foram empacotadas em diretórios separados no Corretto 21.0.13 usa
 | `v0.2.0` (`8e94704`) | Compatível. Adições da 006 e da 007. | Compatível. Adições da 006. |
 | Spec 006 (`5fd9dae`) | Compatível. Adições limitadas a `DocumentCheck`, `DocumentCheckResult` e `DocumentCheckResult.Status`. | Compatível. Comparação sem diferenças. |
 
-Os relatórios estão em `.tmp/spec007/baseline-v020-api.log` e `baseline006-api.log`. As cópias temporárias das baselines foram removidas após a verificação.
+Os relatórios `baseline-v020-api.log` e `baseline006-api.log` ficaram na área local de evidências, arquivada fora do repositório. As cópias temporárias das baselines foram removidas após a verificação.
 
 ## Revisão da implementação pré-commit · 2026-11-27
 
@@ -67,4 +67,10 @@ O `catch` de `IllegalArgumentException` permanece restrito à chamada das fábri
 
 `clean verify` passou com 480 testes em cada JDK, sem falhas, erros ou testes pulados. O núcleo executou 267 no Surefire e 83 no Failsafe. O módulo Kotlin executou 45 no Surefire e 85 no Failsafe. Dentro dessas contagens, os `DocumentCheckJarIT` executaram sete casos Java e nove Kotlin. Bytecode 52 passou nos dois artefatos. JaCoCo registrou 100% de linhas nos dois módulos e 112/112 branches no núcleo. DocLint passou nos dois JDKs e Dokka no JDK 21.
 
-O caso já existente de saída ausente, vazia e com espaços foi movido para `DocumentCheckResultTest`, junto da API que testa. Os 29 testes unitários da composição passaram novamente nos dois JDKs após essa movimentação. A revisão estática não encontrou placeholders ou testes desativados. As quatro comparações japicmp foram repetidas com `v0.2.0` e `5fd9dae` e passaram em compatibilidade binária e de fonte. Os logs estão em `.tmp/spec007/review-verify-*.log`, `review-result-*.log` e `review-base-*-api.log`.
+O caso já existente de saída ausente, vazia e com espaços foi movido para `DocumentCheckResultTest`, junto da API que testa. Os 29 testes unitários da composição passaram novamente nos dois JDKs após essa movimentação. A revisão estática não encontrou placeholders ou testes desativados. As quatro comparações japicmp foram repetidas com `v0.2.0` e `5fd9dae` e passaram em compatibilidade binária e de fonte. Os logs `review-verify-*.log`, `review-result-*.log` e `review-base-*-api.log` ficaram na área local de evidências, arquivada fora do repositório.
+
+## Verificação final · 2026-12-14
+
+- **Status** Substituída pela [Spec 010](../010-contratos-documentos/spec.md) e removida antes do lançamento.
+- **Evidência** `identidade.composicao` não existe em nenhuma tag (`git ls-tree -r v0.3.0`); o CHANGELOG da 0.3.0 registra a substituição.
+- **Tarefas** As tarefas marcadas registram a implementação que existiu em `develop` antes da remoção; não há entrega a verificar.

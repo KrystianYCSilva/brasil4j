@@ -101,4 +101,4 @@ O núcleo depende apenas do JDK em produção. Kotlin depende dele e da bibliote
 
 ## Plataforma e entrega
 
-Maven Wrapper, JDK 8 e 21, JaCoCo por módulo e JavaDoc com DocLint. CI confere o bytecode 52 dos JARs. Requisitos precedem código pelo Spec Kit, e os testes precedem cada regra de domínio por TDD.
+Maven Wrapper, JDK 8 e 21, JaCoCo por módulo e JavaDoc com DocLint. CI confere o bytecode 52 dos JARs. Requisitos precedem código pelo Spec Kit, e os testes precedem cada regra de domínio por TDD. As decisões que moldaram esta arquitetura estão registradas nos [ADRs](adr/README.md).

@@ -8,7 +8,7 @@ Biblioteca de domínio brasileiro para Java e Kotlin, com Java 8 como versão m�
 | Kotlin | `io.github.brasil4j:brasil4j-kotlin` | Value classes, operadores e extensões sobre o núcleo |
 | Exemplos *(somente repositório, sem deploy)* | [brasil4j-exemplos](brasil4j-exemplos/README.md) | Suítes de teste comentadas em Java e Kotlin demonstrando o uso prático da biblioteca |
 
-Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O build verifica testes, cobertura e JavaDoc. Em JDK 21, o verify verifica KDoc com Dokka e gera a referência Kotlin em target/dokka. As versões lançadas têm tag e artefatos no [GitHub Releases](https://github.com/KrystianYCSilva/brasil4j/releases). O [CHANGELOG](CHANGELOG.md) detalha as mudanças. A publicação no Maven Central depende da verificação do namespace e ainda não ocorreu. [Guia do bundle local e do namespace](specs/004-publicacao-central/quickstart.md) e [publicação das versões lançadas](docs/publicacao-central.md).
+Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O build verifica testes, cobertura e JavaDoc. Em JDK 21, o verify verifica KDoc com Dokka e gera a referência Kotlin em target/dokka. As versões lançadas têm tag e artefatos no [GitHub Releases](https://github.com/KrystianYCSilva/brasil4j/releases). O [CHANGELOG](CHANGELOG.md) detalha as mudanças. A versão mais recente é a v0.3.2. O mantenedor confirmou o namespace `io.github.brasil4j` e fará a publicação manual no Maven Central. [Guia do bundle local e do namespace](specs/004-publicacao-central/quickstart.md) e [publicação das versões lançadas](docs/publicacao-central.md).
 
 ## Especificações
 
@@ -26,9 +26,13 @@ Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O buil
 - **Spec 012** · [Formatação monetária determinística (pt-BR, SPED, CNAB) e valor por extenso](specs/012-formatacao-extenso-monetario/spec.md)
 - **Spec 013** · [Juros, equivalência de taxas e amortização (Price e SAC)](specs/013-juros-amortizacao/spec.md)
 - **Spec 014** · [Conferência histórica de CTPS](specs/014-ctps-historica/spec.md)
-- **Spec 018** · [CNO, CAEPF, CEI e raiz do CNPJ](specs/018-inscricoes-cadastrais/spec.md)
+- **Spec 015** · [Conformidade antes da v0.3.0](specs/015-conformidade-pre-release/spec.md)
+- **Spec 031** · [Conformidade da v0.3.1](specs/031-conformidade-v031/spec.md)
+- **Spec 018** (integrada em develop, ainda sem release) · [CNO, CAEPF, CEI e raiz do CNPJ](specs/018-inscricoes-cadastrais/spec.md)
 
-[Contexto de engenharia](.context/README.md) · [Requisitos](docs/requisitos.md) · [Arquitetura](docs/arquitetura.md) · [Constituição](.specify/memory/constitution.md) · [Fontes](docs/fontes.md) · [Descoberta do C1](docs/planejamento/v0.1.0/descoberta/c1/README.md)
+As Specs 016, 017 e 019 a 030 fazem parte do [planejamento da v0.4.0](docs/planejamento/v0.4.0/prd.md).
+
+[Decisões](docs/adr/README.md) · [Contexto de engenharia](.context/README.md) · [Requisitos](docs/requisitos.md) · [Arquitetura](docs/arquitetura.md) · [Constituição](.specify/memory/constitution.md) · [Fontes](docs/fontes.md) · [Descoberta do C1](docs/planejamento/v0.1.0/descoberta/c1/README.md)
 
 ## Uso dos documentos
 

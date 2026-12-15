@@ -108,3 +108,10 @@ A comparação final com a baseline v0.2.0 reconstruída em JDK 21 passou nos do
 ### Sequência na Spec 007
 
 A Spec 006 entrega os pontos de extensão locais de NIS revisados acima. A Spec 007 será a etapa para definir os contratos e interfaces compartilhados de validação e formatação e aplicar composição a CPF, CNPJ e NIS. O desenho deverá avaliar operações em listas heterogêneas e políticas fornecidas pelo consumidor, como a regra de DV da UEM, preservando a compatibilidade das APIs Java e Kotlin. A CTPS terá especificação própria.
+
+## Verificação final · 2026-12-14
+
+- **Status** Entregue na 0.3.0: a tag `v0.3.0` (`ce84367`) contém `identidade.nis` (`Nis`).
+- **Tarefas** 22 de 22 marcadas em `tasks.md`.
+- **CHANGELOG** Seção `0.3.0` de `CHANGELOG.md`.
+- **Reexecução da tag** Em 2026-12-14, numa worktree destacada da `v0.3.0`, `clean verify` passou em Corretto 8u512 e 21.0.13 sem falhas, e `check-bytecode.py` confirmou bytecode 52 nos JARs do núcleo e do Kotlin.

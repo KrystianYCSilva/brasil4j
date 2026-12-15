@@ -2,7 +2,7 @@
 
 - **Feature Branch**: `009-exemplos-utilizacao`
 - **Created**: 2026-11-27
-- **Status**: Ready for implementation
+- **Status**: Entregue na v0.3.0 (tag `v0.3.0`, `ce84367`); módulo não publicado
 - **Base**: Branch `008-nucleo-monetario` (`517280f`), isolada em worktree
 
 ## User Scenarios & Testing *(mandatory)*

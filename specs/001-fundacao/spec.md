@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-fundacao` (identificador lógico)  
 **Created**: 2026-11-25  
-**Status**: Approved  
+**Status**: Approved · entregue na v0.1.0 (tag `v0.1.0`, `8a6780d`)
 **Input**: Estruturar dois artefatos Maven, com namespace neutro, verificação Java 8/21 e documentação de API.
 
 ## User Scenarios & Testing *(mandatory)*

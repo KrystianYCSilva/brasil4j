@@ -2,7 +2,7 @@
 
 **Feature Branch**: `005-municipio-ibge-uf` (identificador da spec)
 **Created**: 2026-11-26
-**Status**: Approved — aceite de Krystian em 2026-11-26
+**Status**: Approved — aceite de Krystian em 2026-11-26 · entregue na v0.2.0 (tag `v0.2.0`, `8e94704`)
 **Input**: Recorte estrutural aprovado para descoberta no C1, com consumidores em Obrigações Core e Censo Superior/UEM.
 
 **Aditamento**: Em 2026-11-26, Krystian solicitou nome, sigla, capital, DDDs e busca por nome na mesma v0.2.0. Na API, sigla representa o acrônimo da UF.

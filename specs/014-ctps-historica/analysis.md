@@ -6,11 +6,11 @@
 
 - O seletor do Spec Kit resolveu a Spec 014 na worktree própria. O checklist de requisitos tem 16 itens atendidos.
 - A base tem as mesmas fontes e POMs do candidato `93ca2e6`, que passou com 20.823 testes em Corretto 8u512 e 21.0.13. A conferência usou `git diff --exit-code 93ca2e6 HEAD -- 'brasil4j-*' pom.xml`.
-- JDKs Corretto 8u512 e 21.0.13, Wrapper e cache local verificados. O ZIP para `CTPS_XSD_ZIP` fica no cache de auditoria `.tmp/audit008/esocial-xsd-v25-nt18.zip` da árvore principal, com SHA-256 `64329D891A2D072BA4731724D03089B7D74809A9007AD52650628F1A175DBB19`.
+- JDKs Corretto 8u512 e 21.0.13, Wrapper e cache local verificados. O ZIP para `CTPS_XSD_ZIP` (`esocial-xsd-v25-nt18.zip`) ficou na área local de evidências, arquivada fora do repositório, com SHA-256 `64329D891A2D072BA4731724D03089B7D74809A9007AD52650628F1A175DBB19`.
 
 ## Oráculo XSD
 
-`CTPS_XSD_ZIP` apontou para o ZIP descrito na preparação e o hash foi conferido antes do uso. A execução local em Corretto 21.0.13 usou `java .tmp/ctps014/XsdCheck.java <zip> brasil4j-core/src/test/resources/ctps/esocial-2.5`. O verificador extraiu o `TCtps` original e validou o elemento `documentos` com grupo opcional. Confirmou 01 a 05 conformes ao XSD e 06 a 11 fora. Para os pontos suplementares, aplica-se a expectativa normativa da pesquisa D4, devido à divergência UTF-16 já observada no JAXP de ambos os JDKs.
+`CTPS_XSD_ZIP` apontou para o ZIP descrito na preparação e o hash foi conferido antes do uso. A execução local em Corretto 21.0.13 usou o verificador local `XsdCheck.java` (`java XsdCheck.java <zip> brasil4j-core/src/test/resources/ctps/esocial-2.5`), arquivado fora do repositório. O verificador extraiu o `TCtps` original e validou o elemento `documentos` com grupo opcional. Confirmou 01 a 05 conformes ao XSD e 06 a 11 fora. Para os pontos suplementares, aplica-se a expectativa normativa da pesquisa D4, devido à divergência UTF-16 já observada no JAXP de ambos os JDKs.
 
 ## TDD e consumo da US1
 
@@ -24,7 +24,7 @@
 
 ### T012 · checkpoint interno fechado antes da US2
 
-As duas cópias isoladas tinham o mesmo manifesto de fontes, com hash `0b77be39d6ee6a3636254d2f92c9ac8412a2ba652bc5c3a33e74f42d9cd6217f`. O Maven Wrapper executou `clean verify` em Corretto 8u512 e 21.0.13. Cada JDK passou com 20.912 testes, sem falhas, erros ou pulos. Cada `CtpsJarIT` executou 17 casos, incluindo os 11 IDs obrigatórios, cinco extras e a confirmação do JAR pelo `codeSource`. Os dois artefatos apresentaram bytecode 52 em cada JDK. Os relatórios `checkpoint-*` ficam em `.tmp/ctps014-builds/` da árvore principal. A US2 começou após essa conferência.
+As duas cópias isoladas tinham o mesmo manifesto de fontes, com hash `0b77be39d6ee6a3636254d2f92c9ac8412a2ba652bc5c3a33e74f42d9cd6217f`. O Maven Wrapper executou `clean verify` em Corretto 8u512 e 21.0.13. Cada JDK passou com 20.912 testes, sem falhas, erros ou pulos. Cada `CtpsJarIT` executou 17 casos, incluindo os 11 IDs obrigatórios, cinco extras e a confirmação do JAR pelo `codeSource`. Os dois artefatos apresentaram bytecode 52 em cada JDK. Os relatórios `checkpoint-*` ficaram na área local de evidências, arquivada fora do repositório. A US2 começou após essa conferência.
 
 | JDK | Conclusão do checkpoint (BRT) | SHA-256 core | SHA-256 Kotlin |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ As duas cópias isoladas tinham o mesmo manifesto de fontes, com hash `0b77be39d
 
 ## Gate final em Java 8 e 21
 
-As duas execuções do Maven Wrapper usaram clean verify em cópias isoladas com o mesmo manifesto de fontes, de SHA-256 b20596fbd2d0e98889c6fc016fcfd201ff27385655bca744c82b45da8dc64f81. Os relatórios final-* ficam na área local ignorada .tmp/ctps014-builds/ da árvore principal.
+As duas execuções do Maven Wrapper usaram clean verify em cópias isoladas com o mesmo manifesto de fontes, de SHA-256 b20596fbd2d0e98889c6fc016fcfd201ff27385655bca744c82b45da8dc64f81. Os relatórios `final-*` ficaram na área local de evidências, arquivada fora do repositório.
 
 - **corretto-1.8.0_512** 20.925 testes, sem falhas, erros ou pulos. Bytecode 52 confirmado. Cada CtpsJarIT executou 19 testes, com os 11 fragmentos obrigatórios, cinco extras e os ensaios de origem do artefato, proveniência e identificação digital.
   - brasil4j-core · 20725 testes · JaCoCo 98,84% linhas e 94,50% branches · CTPS BRANCH 30/30, LINE 75/75 · SHA-256 413A70F1D77F9D1E3955A638F14AF6A5D111C3AC55447BD9C2CCBF89E449111F.
@@ -91,7 +91,7 @@ A vitrine ganhou exemplos executáveis em Java e Kotlin para importação físic
 
 ### Revalidação da revisão em Java 8 e 21
 
-As duas execuções do Maven Wrapper usaram clean verify em cópias isoladas com o mesmo manifesto de fontes, de SHA-256 e6cab6ec72580dc764d042128f874cda74c6f4995d8dacb318b0e39f1078adb7. Os relatórios review-gated-* ficam na área local ignorada .tmp/ctps014-builds/ da árvore principal.
+As duas execuções do Maven Wrapper usaram clean verify em cópias isoladas com o mesmo manifesto de fontes, de SHA-256 e6cab6ec72580dc764d042128f874cda74c6f4995d8dacb318b0e39f1078adb7. Os relatórios `review-gated-*` ficaram na área local de evidências, arquivada fora do repositório.
 
 - **corretto-1.8.0_512** 20933 testes, sem falhas, erros ou pulos. Bytecode 52 confirmado. Cada CtpsJarIT executou 19 testes, com os 11 fragmentos obrigatórios, cinco extras e os ensaios de origem do artefato, proveniência e identificação digital.
   - brasil4j-core · 20727 testes · JaCoCo 98,84% linhas e 94,50% branches · CTPS BRANCH 30/30, LINE 75/75 · SHA-256 47E4B006C656110EDDFF93AB80D3C5C7E375A138DB2B8C89356A6C28F81E337B.
@@ -117,3 +117,10 @@ A checagem estática independente aprovou a comparação com a versão do reator
 ## Integração com develop
 
 A branch `feature/014-ctps-historica` parte de `b4ad5ec`, com a Spec 010 integrada. As evidências acima registram a rodada de revisão na base original. Para atender às fronteiras do núcleo na develop, o perfil histórico foi movido para `io.github.brasil4j.trabalhista.ctps`. O ArchUnit confere que o pacote usa apenas o JDK, seus próprios tipos e `Uf`. As extensões Kotlin preservam o pacote e declaram a visibilidade pública. A conferência dos fragmentos, a proveniência e o uso de CPF para identificação digital seguem o contrato revisado.
+
+## Verificação final · 2026-12-14
+
+- **Status** Entregue na 0.3.0: a tag `v0.3.0` (`ce84367`) contém `trabalhista.ctps` (`CtpsProfile.ESOCIAL_S2200_V2_5`).
+- **Tarefas** 24 de 24 marcadas em `tasks.md`.
+- **CHANGELOG** Seção `0.3.0` de `CHANGELOG.md`.
+- **Reexecução da tag** Em 2026-12-14, numa worktree destacada da `v0.3.0`, `clean verify` passou em Corretto 8u512 e 21.0.13 sem falhas, e `check-bytecode.py` confirmou bytecode 52 nos JARs do núcleo e do Kotlin.

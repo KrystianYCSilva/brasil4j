@@ -1,6 +1,6 @@
 # Architecture rules (II.3, IV.2, VI.7)
 
-AR-4…AR-9 are enforced by `ArchitectureTest` (ArchUnit) in `brasil4j-core`; AR-1…AR-3 by the module POMs and review. Spec 017 task T020 adds the ArchUnit enforcement for AR-10 when `tempo` is implemented. Human overview: [docs/arquitetura.md](../../docs/arquitetura.md).
+AR-4…AR-9 are enforced by `ArchitectureTest` (ArchUnit) in `brasil4j-core`; AR-1…AR-3 by the module POMs and review. Spec 017 task T020 adds the ArchUnit enforcement for AR-10 when `tempo` is implemented. Human overview: [docs/arquitetura.md](../../docs/arquitetura.md). Rationale: [ADR-0001](../../docs/adr/0001-dois-artefatos-java-kotlin.md) (AR-1, AR-2), [ADR-0008](../../docs/adr/0008-exemplos-fora-da-publicacao.md) (AR-3), [ADR-0002](../../docs/adr/0002-pacote-por-documento-e-isolamento.md) (AR-4…AR-10).
 
 ## Modules
 
