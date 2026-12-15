@@ -1,5 +1,11 @@
 # brasil4j
 
+[![Verify](https://github.com/brasil4j/brasil4j/actions/workflows/verify.yml/badge.svg?branch=develop)](https://github.com/brasil4j/brasil4j/actions/workflows/verify.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.brasil4j/brasil4j-core)](https://central.sonatype.com/artifact/io.github.brasil4j/brasil4j-core)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue)](LICENSE)
+
+Repositório oficial: [github.com/brasil4j/brasil4j](https://github.com/brasil4j/brasil4j).
+
 Biblioteca de domínio brasileiro para Java e Kotlin, com Java 8 como versão mínima.
 
 | Artefato | Coordenadas | API |
@@ -8,7 +14,7 @@ Biblioteca de domínio brasileiro para Java e Kotlin, com Java 8 como versão m�
 | Kotlin | `io.github.brasil4j:brasil4j-kotlin` | Value classes, operadores e extensões sobre o núcleo |
 | Exemplos *(somente repositório, sem deploy)* | [brasil4j-exemplos](brasil4j-exemplos/README.md) | Suítes de teste comentadas em Java e Kotlin demonstrando o uso prático da biblioteca |
 
-Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O build verifica testes, cobertura e JavaDoc. Em JDK 21, o verify verifica KDoc com Dokka e gera a referência Kotlin em target/dokka. As versões lançadas têm tag e artefatos no [GitHub Releases](https://github.com/KrystianYCSilva/brasil4j/releases). O [CHANGELOG](CHANGELOG.md) detalha as mudanças. A versão mais recente é a v0.3.2. O mantenedor confirmou o namespace `io.github.brasil4j` e fará a publicação manual no Maven Central. [Guia do bundle local e do namespace](specs/004-publicacao-central/quickstart.md) e [publicação das versões lançadas](docs/publicacao-central.md).
+Execute `sh ./mvnw clean verify` ou `.\mvnw.cmd clean verify` no Windows. O build verifica testes, cobertura e JavaDoc. Em JDK 21, o verify verifica KDoc com Dokka e gera a referência Kotlin em target/dokka. As versões lançadas têm tag e artefatos no [GitHub Releases](https://github.com/brasil4j/brasil4j/releases). O [CHANGELOG](CHANGELOG.md) detalha as mudanças. A versão mais recente é a v0.3.2. O mantenedor confirmou o namespace `io.github.brasil4j` e fará a publicação manual no Maven Central. [Guia do bundle local e do namespace](specs/004-publicacao-central/quickstart.md) e [publicação das versões lançadas](docs/publicacao-central.md).
 
 ## Especificações
 

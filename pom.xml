@@ -8,7 +8,7 @@
     <packaging>pom</packaging>
     <name>brasil4j</name>
     <description>Biblioteca de domínio brasileiro para Java e Kotlin.</description>
-    <url>https://github.com/KrystianYCSilva/brasil4j</url>
+    <url>https://github.com/brasil4j/brasil4j</url>
     <developers>
         <developer>
             <id>KrystianYCSilva</id>
@@ -22,9 +22,9 @@
     <scm child.scm.connection.inherit.append.path="false"
          child.scm.developerConnection.inherit.append.path="false"
          child.scm.url.inherit.append.path="false">
-        <connection>scm:git:https://github.com/KrystianYCSilva/brasil4j.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/KrystianYCSilva/brasil4j.git</developerConnection>
-        <url>https://github.com/KrystianYCSilva/brasil4j</url>
+        <connection>scm:git:https://github.com/brasil4j/brasil4j.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/brasil4j/brasil4j.git</developerConnection>
+        <url>https://github.com/brasil4j/brasil4j</url>
         <tag>HEAD</tag>
     </scm>
     <licenses>

@@ -13,7 +13,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Repo = 'KrystianYCSilva/brasil4j',
+    [string]$Repo = 'brasil4j/brasil4j',
     [string]$DefaultBranch = 'develop',
     [switch]$Apply
 )
