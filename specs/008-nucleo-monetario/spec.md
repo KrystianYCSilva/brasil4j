@@ -2,7 +2,7 @@
 
 - **Feature Branch**: `008-nucleo-monetario`
 - **Created**: 2026-11-27
-- **Status**: Ready for implementation (revisada com parecer independente)
+- **Status**: Entregue na v0.3.0 (tag `v0.3.0`, `ce84367`)
 - **Base**: [Recorte de descoberta F0](../../docs/planejamento/v0.3.0/descoberta/financeiro/recorte.md)
 
 ## User Scenarios & Testing *(mandatory)*

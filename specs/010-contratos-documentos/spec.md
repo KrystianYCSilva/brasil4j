@@ -2,7 +2,7 @@
 
 - **Identificador da spec** `010-contratos-documentos`
 - **Criada em** 2026-11-27
-- **Status** Especificada e clarificada, pronta para planejamento
+- **Status** Entregue na v0.3.0 (tag `v0.3.0`, `ce84367`)
 - **Base** [Recorte](../../docs/planejamento/v0.3.0/descoberta/010-contratos-documentos/recorte.md) e [pareceres consolidados](../../docs/planejamento/v0.3.0/descoberta/010-contratos-documentos/revisao.md). [Constituição v0.5.0](../../.specify/memory/constitution.md).
 - **Numeração** A 010 segue a 008 (núcleo monetário) e a 009 (exemplos de utilização), em andamento em paralelo.
 

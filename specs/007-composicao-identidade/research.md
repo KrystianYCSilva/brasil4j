@@ -2,7 +2,7 @@
 
 **Data** 2026-11-27 · **Base** `5fd9dae6f4059b5e25528c5717d10c7c2f0aa922`.
 
-> **Superada em parte (2026-11-27).** As alternativas rejeitadas em D1 (contratos próprios) e D3 (superinterface nos valores) passam a ser o desenho adotado pela Spec 010 (`specs/010-contratos-documentos`). Essa mudança decorre da [constituição v0.5.0](../../.specify/memory/constitution.md#engenharia-jvm). D2 e D4 seguem válidas como contexto histórico.
+> **Superada em parte (2026-11-27).** As alternativas rejeitadas em D1 (contratos próprios) e D3 (superinterface nos valores) passam a ser o desenho adotado pela Spec 010 (`specs/010-contratos-documentos`). Essa mudança decorre da [constituição v0.5.0](../../.specify/memory/constitution.md#vi-design-and-test-quality) (hoje VI.3). D2 e D4 seguem válidas como contexto histórico.
 
 ## D1 · Contratos funcionais para consumidores
 

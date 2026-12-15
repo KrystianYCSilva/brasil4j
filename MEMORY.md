@@ -2,18 +2,24 @@
 
 Cross-session operational memory for any agent. Read it after `AGENTS.md` and the constitution (`.specify/memory/constitution.md`), which both take precedence. Update it when a spec, release or decision changes the state below. Keep it factual and short: history lives in git, `CHANGELOG.md` and `specs/`; open PRs live on GitHub.
 
-## Current state (2026-12-03)
+## Current state (2026-12-15)
 
-- Released: **0.3.0** (2026-11-30), tag on `main`. `develop` is at `0.4.0-SNAPSHOT`.
-- Specs 001–015 are merged into `develop`. Unreleased on `develop`: Maven Central bundles for the released tags (`scripts/central-bundle.py`, `docs/publicacao-central.md`).
+- Released: **0.3.2** (2026-12-14, d2fa039), tag on `main`. `develop` is at `0.4.0-SNAPSHOT`.
+- Specs 001–015 are delivered (007 superseded by 010 before release); each `spec.md` status names its tag. Audit: `docs/auditoria/2026-12-14-alinhamento.md`.
+- Integrated on `develop`, unreleased: Spec 018 (#28) and the Maven Central bundles of the released tags (`scripts/central-bundle.py`, `docs/publicacao-central.md`).
+- Specs 016, 017 and 019–030 are planned for v0.4.0 (`docs/planejamento/v0.4.0/`); implementation is owned by Codex on `feature/NNN-*`.
+- Architecture decisions are recorded retrospectively in `docs/adr/`.
 
 ## Known loose ends
 
-- None.
+- Maven Central namespace `io.github.brasil4j` is verified; nothing is published yet. The maintainer publishes v0.1.0 → v0.3.2 manually (`docs/publicacao-central.md`).
+- The official repository moves to `github.com/brasil4j/brasil4j` (public); `KrystianYCSilva/brasil4j` stays public and will be archived after migration. The maintainer runs the migration.
+- Spec 018 status line and the v0.4.0 integration map still say "validated locally" although #28 merged it (audit D11, Codex area).
 
 ## Next
 
-- Next spec number: **016**, on a `feature/016-*` branch cut from `develop`, starting with the Spec Kit specify step.
+- Resume Spec 017 at T001 after migration, using v0.3.2 as baseline. Spec 031 shipped in v0.3.1.
+- Next spec number: **032**, on a `feature/032-*` branch cut from `develop`, starting with the Spec Kit specify step.
 
 ## Durable decisions
 

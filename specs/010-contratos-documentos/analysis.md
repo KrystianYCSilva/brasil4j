@@ -150,7 +150,7 @@ O checkpoint `6db94c3` do Claude foi reaplicado em uma worktree própria sobre a
 
 Em ambos os JDKs, foram zero falhas, erros ou pulos. A comparação por japicmp dos dois JARs reconstruídos com os da `v0.2.0`, da Spec 006 (`5fd9dae`) e da Spec 007 (`18bfe9c`) passou com os critérios binário e de fonte.
 
-Os ensaios de consumo executaram interpretador e formatador injetáveis, documento sintético do consumidor em uma lista heterogênea, regras com rejeição por motivo e preservação do NIS estrutural. A revisão também alinhou o contrato de `Modulus11` ao comportamento e ao JavaDoc existentes para argumentos nulos. Os relatórios locais desta rodada ficam em `.tmp/review010/`.
+Os ensaios de consumo executaram interpretador e formatador injetáveis, documento sintético do consumidor em uma lista heterogênea, regras com rejeição por motivo e preservação do NIS estrutural. A revisão também alinhou o contrato de `Modulus11` ao comportamento e ao JavaDoc existentes para argumentos nulos. Os relatórios desta rodada ficaram na área local de evidências, arquivada fora do repositório.
 
 ## Fechamento dos contratos para a v0.3.0 · 2026-11-28
 
@@ -165,7 +165,7 @@ Os quatro cenários novos falharam pelas razões acima. Após a correção, os 2
 
 O Claude Sonnet aprovou com ajustes. Foram acrescentados o registro de RED/GREEN, as tarefas da rodada, a distinção entre erro de configuração e rejeição de entrada no modelo e o custo da compatibilidade no plano. Uma `IllegalArgumentException` que sinalize um defeito do algoritmo também vira `INVALID_FORMAT`. O contrato recomenda `IllegalStateException` para distinguir esse caso. A distinção segue a convenção Java: `IllegalArgumentException` para argumento inadequado e `IllegalStateException` para objeto em estado inadequado. A API não foi publicada antes (o pacote `verificacao` não existe na `v0.2.0`), então não há compatibilidade a preservar.
 
-Na base `73af5d0`, o `clean verify` passou em Corretto 8u512 e 21.0.13. Em cada JDK foram 20.992 testes, com 20.776 no core, 165 no Kotlin e 51 nos exemplos, sem falhas, erros ou pulos. Os dois JARs de cada JDK passaram na checagem de bytecode Java 8 e no japicmp contra a `v0.2.0` e a base `d0164a3`, com critérios de fonte e binário. O PIT matou 1.143 de 1.243 mutantes (92%). Os relatórios locais ficam em `.tmp/spec010-release/`.
+Na base `73af5d0`, o `clean verify` passou em Corretto 8u512 e 21.0.13. Em cada JDK foram 20.992 testes, com 20.776 no core, 165 no Kotlin e 51 nos exemplos, sem falhas, erros ou pulos. Os dois JARs de cada JDK passaram na checagem de bytecode Java 8 e no japicmp contra a `v0.2.0` e a base `d0164a3`, com critérios de fonte e binário. O PIT matou 1.143 de 1.243 mutantes (92%). Os relatórios ficaram na área local de evidências, arquivada fora do repositório.
 
 ### Avisos incluídos no PR
 
@@ -208,3 +208,10 @@ Resultados do `clean verify`: em Corretto 8u512 e 21.0.13, 20.671 testes no core
 - PIT no núcleo: 1128 de 1264 mutantes mortos (89%), dentro do gate de 89%.
 - japicmp contra a `v0.2.0` (núcleo e Kotlin): sem incompatibilidade binária ou de código-fonte. As únicas remoções são `equals` e `hashCode` herdados de `AbstractDocument`.
 - `git grep "DocumentCheck\|identidade.composicao"`: restam apenas menções históricas nas specs 007 e 010, na descoberta e neste registro.
+
+## Verificação final · 2026-12-14
+
+- **Status** Entregue na 0.3.0: a tag `v0.3.0` (`ce84367`) contém os contratos de `identidade`, `verificacao.Modulus11` e `mascara.DocumentMask`.
+- **Tarefas** 58 de 58 marcadas em `tasks.md`.
+- **CHANGELOG** Seção `0.3.0` de `CHANGELOG.md`.
+- **Reexecução da tag** Em 2026-12-14, numa worktree destacada da `v0.3.0`, `clean verify` passou em Corretto 8u512 e 21.0.13 sem falhas, e `check-bytecode.py` confirmou bytecode 52 nos JARs do núcleo e do Kotlin.

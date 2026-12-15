@@ -4,7 +4,7 @@
 
 ## Motivação
 
-A Spec 007 pretendia oferecer contratos e composição para CPF, CNPJ e NIS. A [pesquisa da 007](../../../../../specs/007-composicao-identidade/research.md) rejeitou a superinterface nos valores (D3) e os contratos próprios (D1), e a entrega ficou em um item `DocumentCheck<T>` sobre `Predicate` e `Function` do JDK. O objetivo do projeto é outro: a biblioteca deve oferecer contratos públicos, reuso por composição e polimorfismo, com SOLID e padrões GoF. O consumidor deve conseguir criar seus próprios documentos e regras no mesmo padrão. A [constituição v0.5.0](../../../../../.specify/memory/constitution.md#engenharia-jvm) registra esse objetivo.
+A Spec 007 pretendia oferecer contratos e composição para CPF, CNPJ e NIS. A [pesquisa da 007](../../../../../specs/007-composicao-identidade/research.md) rejeitou a superinterface nos valores (D3) e os contratos próprios (D1), e a entrega ficou em um item `DocumentCheck<T>` sobre `Predicate` e `Function` do JDK. O objetivo do projeto é outro: a biblioteca deve oferecer contratos públicos, reuso por composição e polimorfismo, com SOLID e padrões GoF. O consumidor deve conseguir criar seus próprios documentos e regras no mesmo padrão. A [constituição v0.5.0](../../../../../.specify/memory/constitution.md#vi-design-and-test-quality) (hoje VI.3) registra esse objetivo.
 
 ## Diagnóstico do núcleo em `18bfe9c`
 

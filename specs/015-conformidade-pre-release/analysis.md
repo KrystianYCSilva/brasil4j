@@ -116,3 +116,10 @@ Todos os requisitos FR-001 a FR-026 têm ao menos uma tarefa, e todos os critér
   Os quatro foram corrigidos com TDD em `c37f2b7`. Dos 2 SHOULD FIX, o instantâneo da moeda de destino na conversão foi aplicado e a F-13 separada das invariantes (`40adff4`). A edição ISO 4217:2015 citada pelo revisor não foi registrada como fato, por não ter sido confirmada em fonte lida (V.5). Nenhum ponto foi rejeitado.
 
 **Seguimento entre specs (T080):** a Spec 013 deve renumerar as fontes para F-25/F-26 e implementar sobre `RegraDominio` e `LimitesMonetarios`, já publicados pela 015.
+
+## Verificação final · 2026-12-14
+
+- **Status** Entregue na 0.3.0: a tag `v0.3.0` (`ce84367`) contém as mudanças de conformidade de `financas` (`RegraDominio`, nomes `deX`, diagnósticos sem eco).
+- **Tarefas** 80 de 80 marcadas em `tasks.md`.
+- **CHANGELOG** Seção `0.3.0` de `CHANGELOG.md`.
+- **Reexecução da tag** Em 2026-12-14, numa worktree destacada da `v0.3.0`, `clean verify` passou em Corretto 8u512 e 21.0.13 sem falhas, e `check-bytecode.py` confirmou bytecode 52 nos JARs do núcleo e do Kotlin.

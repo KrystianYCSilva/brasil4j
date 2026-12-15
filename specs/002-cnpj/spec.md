@@ -2,7 +2,7 @@
 
 **Feature Branch**: `002-cnpj` (identificador lógico)  
 **Created**: 2026-11-25  
-**Status**: Approved  
+**Status**: Approved · entregue na v0.1.0 (tag `v0.1.0`, `8a6780d`)
 **Input**: Validar CNPJ numérico e alfanumérico com estratégias selecionáveis, formatar e expor um objeto de valor Java e Kotlin.
 
 ## User Scenarios & Testing *(mandatory)*

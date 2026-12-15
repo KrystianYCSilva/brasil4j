@@ -2,7 +2,7 @@
 
 - **Identificador da spec** `015-conformidade-pre-release`
 - **Criada em** 2026-11-28
-- **Status** Especificada, com decisões do mantenedor aplicadas (2026-11-29); aguardando análise e implementação
+- **Status** Entregue na v0.3.0 (tag `v0.3.0`, `ce84367`). Decisões do mantenedor aplicadas em 2026-11-29
 - **Base** [Spec 008](../008-nucleo-monetario/spec.md), [Spec 011](../011-calculadora-percentual-faixas/spec.md), [Spec 012](../012-formatacao-extenso-monetario/spec.md), [Spec 014](../014-ctps-historica/spec.md), [Constituição v0.6.0](../../.specify/memory/constitution.md) e a auditoria de arquitetura e design anterior à tag `v0.3.0`.
 
 ## Contexto e decisões vinculantes do mantenedor

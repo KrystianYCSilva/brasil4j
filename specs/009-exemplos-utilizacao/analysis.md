@@ -47,3 +47,9 @@
   7. Padronização ortográfica em PT-BR (`Agregacao`, `centavos`).
   8. Demonstração explícita de `compararMesmaMoeda`, `getMoeda`, `getArredondamento`, `Dinheiro.exato`, `Dinheiro.deUnidadesMinimas`, `TaxaCambio.converter`, involução `inverter().inverter()`, operadores polimórficos em `Dinheiro`, `alocarPorPesos` em todas as moedas e `Nis(null)`.
 
+## Verificação final · 2026-12-14
+
+- **Status** Entregue na 0.3.0: a tag `v0.3.0` (`ce84367`) contém o módulo `brasil4j-exemplos`, fora da publicação.
+- **Tarefas** 5 de 5 marcadas em `tasks.md`.
+- **CHANGELOG** Seção `0.3.0` de `CHANGELOG.md`.
+- **Reexecução da tag** Em 2026-12-14, numa worktree destacada da `v0.3.0`, `clean verify` passou em Corretto 8u512 e 21.0.13 sem falhas, e `check-bytecode.py` confirmou bytecode 52 nos JARs do núcleo e do Kotlin.

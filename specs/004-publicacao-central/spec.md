@@ -2,7 +2,7 @@
 
 **Feature Branch**: `004-publicacao-central` (identificador lógico)
 **Created**: 2026-11-26
-**Status**: Approved
+**Status**: Approved · perfil `central` entregue na v0.2.0 (tag `v0.2.0`, `8e94704`); envio ao Central pendente, feito pelo mantenedor ([guia](../../docs/publicacao-central.md))
 **Input**: Preparar e validar localmente a v0.1.0 sob `io.github.brasil4j`.
 
 ## User Scenarios & Testing *(mandatory)*

@@ -23,3 +23,10 @@ O [fechamento do C1](../../docs/planejamento/v0.2.0/descoberta/c1/fechamento-exp
 - O Claude aprovou a implementação em `3158043`. O commit posterior `5454290` está sincronizado com `origin/main` e passou em JDK 8 e 21 antes do envio. A observação sobre o atraso do remoto descrevia a base disponível durante a revisão.
 - T010 conecta a comparação ao job JDK 21 do CI. A referência é reconstruída a partir do commit `8a6780d` apontado pela tag v0.1.0. A execução local passou nos dois JARs produzidos por cada JDK. O ensaio rejeitou uma remoção pública no núcleo e outra no Kotlin. Uma mudança sintética de exceção verificada confirmou a falha apenas na comparação de fonte.
 - T011 documenta as marcas combinantes removidas e as apresentações que ficam fora da normalização. O `clean verify` passou com 345 testes por JDK e bytecode 52. O Claude aprovou T010 e T011 após revalidação independente. O parecer final do Antigravity aprovou os oito arquivos desta revisão para commit e push. A confirmação da release depende do workflow hospedado.
+
+## Verificação final · 2026-12-14
+
+- **Status** Entregue na 0.2.0: a tag `v0.2.0` (`8e94704`) contém o pacote `geografia` (código municipal e as 27 UFs).
+- **Tarefas** 11 de 11 marcadas em `tasks.md`.
+- **CHANGELOG** Seção `0.2.0` de `CHANGELOG.md`.
+- **Reexecução da tag** Em 2026-12-14, numa worktree destacada da `v0.2.0`, `clean verify` passou em Corretto 8u512 e 21.0.13 sem falhas, e `check-bytecode.py` confirmou bytecode 52 nos JARs do núcleo e do Kotlin.

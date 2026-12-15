@@ -3,7 +3,7 @@
 - **Identificador da spec** `014-ctps-historica`
 - **Branch** `feature/014-ctps-historica`
 - **Criada em** 2026-11-28
-- **Status** Implementada, em verificação para integração
+- **Status** Entregue na v0.3.0 (tag `v0.3.0`, `ce84367`)
 - **Base** [Descoberta de CTPS](../../docs/planejamento/v0.3.0/descoberta/ctps/recorte.md) e [pareceres de Claude e Agy](../../docs/planejamento/v0.3.0/descoberta/ctps/revisao.md).
 
 ## User Scenarios & Testing *(mandatory)*

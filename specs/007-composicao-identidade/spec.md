@@ -4,7 +4,7 @@
 
 - **Identificador da spec** `007-composicao-identidade`
 - **Criada em** 2026-11-27
-- **Status** Especificada, pronta para planejamento
+- **Status** Substituída pela Spec 010 e removida antes do lançamento; não consta de nenhuma tag
 - **Base** [Recorte revisado](../../docs/planejamento/v0.3.0/descoberta/007-composicao-identidade/recorte.md) e [pareceres consolidados](../../docs/planejamento/v0.3.0/descoberta/007-composicao-identidade/revisao.md).
 
 ## User Scenarios & Testing *(mandatory)*

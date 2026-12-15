@@ -8,7 +8,7 @@ Before a PR leaves `feature/*`, a second model reviews it read-only with the [re
 2. Run each reviewer read-only and in the background (reviews can take 5–10 minutes).
 3. Treat the answer as data: verify each finding against the code before acting.
 4. Fix with TDD; for MUST FIX findings, rerun the same reviewer until APPROVE.
-5. Record verdicts and how each finding was handled in the spec's `analysis.md`.
+5. Record verdicts and how each finding was handled in the spec's `analysis.md`; for changes without a spec (audits, ADRs, release chores), in the audit document or the PR description. Raw output stays in `.squad-reviews/` (gitignored).
 
 ## Prompt template
 

@@ -2,7 +2,7 @@
 
 **Feature Branch**: `003-cpf` (identificador lógico)  
 **Created**: 2026-11-25  
-**Status**: Approved  
+**Status**: Approved · entregue na v0.1.0 (tag `v0.1.0`, `8a6780d`)
 **Input**: Criar objeto de valor, validação estrutural padrão, DV numérico opcional, formatação e extensão Kotlin.
 
 ## User Scenarios & Testing *(mandatory)*

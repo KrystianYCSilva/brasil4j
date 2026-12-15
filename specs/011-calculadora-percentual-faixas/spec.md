@@ -2,7 +2,7 @@
 
 - **Identificador da spec** `011-calculadora-percentual-faixas`
 - **Criada em** 2026-11-28
-- **Status** Especificada e revisada
+- **Status** Entregue na v0.3.0 (tag `v0.3.0`, `ce84367`)
 - **Base** [Descoberta financeira F0](../../docs/planejamento/v0.3.0/descoberta/financeiro/recorte.md) e [Spec 008 — Núcleo monetário](../008-nucleo-monetario/spec.md).
 
 ## User Scenarios & Testing *(mandatory)*

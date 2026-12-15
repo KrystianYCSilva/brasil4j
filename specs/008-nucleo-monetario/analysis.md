@@ -73,3 +73,10 @@ Após a implementação inicial, a revisão estática completa de 26 arquivos pe
 O teste de regressão do Agy demonstrou que `1,00 ÷ 2⁴⁰` podia produzir `BRL 0.01` quando a política esperava o quociente decimal exato e devolveria `BRL 0.00`. O commit `c0a91af` passou a entregar o quociente exato quando a divisão termina, inclusive na divisão cambial inversa. A regressão cobre os dois sinais e uma cotação que produz um quociente terminante com 126 casas.
 
 Em 2026-11-28, a verificação independente de `c0a91af` em Corretto 8u512 e 21.0.13 registrou 521 testes por JDK, sem falhas, erros ou pulos. Os dois JARs passaram na checagem de bytecode Java 8 e na comparação binária e de fonte com os artefatos da Spec 007. [Auditoria e sondagem do limite em divisões não terminantes](../../docs/planejamento/v0.3.0/descoberta/auditoria-008-nucleo-monetario.md)
+
+## Verificação final · 2026-12-14
+
+- **Status** Entregue na 0.3.0: a tag `v0.3.0` (`ce84367`) contém o pacote `financas` (`Dinheiro`, `Moeda`, rateio, alocação e câmbio).
+- **Tarefas** 20 de 20 marcadas em `tasks.md`.
+- **CHANGELOG** Seção `0.3.0` de `CHANGELOG.md`.
+- **Reexecução da tag** Em 2026-12-14, numa worktree destacada da `v0.3.0`, `clean verify` passou em Corretto 8u512 e 21.0.13 sem falhas, e `check-bytecode.py` confirmou bytecode 52 nos JARs do núcleo e do Kotlin.
