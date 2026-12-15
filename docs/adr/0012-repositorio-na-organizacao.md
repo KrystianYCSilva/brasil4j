@@ -9,7 +9,7 @@ O `groupId` é `io.github.brasil4j`, que corresponde à organização `github.co
 
 ## Decisão
 
-O repositório oficial passa a ser `github.com/brasil4j/brasil4j`, público. O repositório pessoal permanece público e será arquivado após a migração e a validação da v0.3.2 no Central. `pom.xml`, README, badges e scripts de configuração apontam para a organização. A migração (criação do repositório, histórico e tags, secrets, rulesets e arquivamento) é executada pelo mantenedor, seguindo o checklist do repositório.
+O repositório oficial passa a ser `github.com/brasil4j/brasil4j`, público. O repositório pessoal permanece público e será arquivado após a migração e a validação das cinco versões no Central. `pom.xml`, README, badges e scripts de configuração apontam para a organização. A migração (criação do repositório, histórico e tags, secrets, rulesets e arquivamento) é executada pelo mantenedor, seguindo o checklist do repositório.
 
 ## Alternativas
 
@@ -25,6 +25,6 @@ O repositório oficial passa a ser `github.com/brasil4j/brasil4j`, público. O r
 ## Fontes
 
 - **Registro da decisão:** este ADR, a partir da decisão comunicada pelo mantenedor em 2026-12-14 e atualizada em 2026-12-15 para manter a origem pública e arquivada; não há registro versionado anterior.
-- **Implementação:** `pom.xml`, README e `scripts/github/apply-repo-settings.ps1` na branch `feature/migracao-org-brasil4j`; roteiro em `docs/migracao-organizacao.md`.
+- **Implementação:** `pom.xml`, README e `scripts/github/apply-repo-settings.ps1` no PR #51 (`feature/migracao-org-brasil4j`); roteiro em `docs/migracao-organizacao.md`.
 - **Estado operacional em 2026-12-14:** migração não iniciada.
 - `pom.xml` (`groupId`, `url`, `scm`); [publicação no Central](../publicacao-central.md).

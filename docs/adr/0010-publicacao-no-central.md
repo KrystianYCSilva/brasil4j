@@ -5,7 +5,7 @@
 
 ## Contexto
 
-O Central exige fontes, JavaDoc, assinaturas e metadados (`url`, `scm`, `developers`, licença) e não aceita republicar uma versão. As versões 0.1.0 a 0.3.0 foram lançadas como tags e GitHub Releases antes de o namespace `io.github.brasil4j` ser verificado; nada foi publicado. A `v0.1.0` não tem o perfil `central` nem os metadados. As versões de `v0.2.0` a `v0.3.2` apontam `url` e `scm` para o repositório pessoal, que será arquivado publicamente (ADR-0012).
+O Central exige fontes, JavaDoc, assinaturas e metadados (`url`, `scm`, `developers`, licença) e não aceita republicar uma versão. As versões 0.1.0 a 0.3.2 foram lançadas como tags e GitHub Releases. O mantenedor confirmou a verificação do namespace `io.github.brasil4j`. A publicação no Central segue pendente. A `v0.1.0` não tem o perfil `central` nem os metadados. As versões de `v0.2.0` a `v0.3.2` apontam `url` e `scm` para o repositório pessoal, que será arquivado publicamente (ADR-0012).
 
 ## Decisão
 
@@ -34,5 +34,5 @@ O Central exige fontes, JavaDoc, assinaturas e metadados (`url`, `scm`, `develop
 - [Spec 004](../../specs/004-publicacao-central/spec.md); [arquitetura da v0.2.0](../planejamento/v0.2.0/arquitetura.md), AD-6.
 - [Publicação no Central](../publicacao-central.md); `scripts/central-bundle.py`.
 - **Registro da decisão:** este ADR. O perfil `central` e o bundle das tags têm registro anterior (Spec 004, AD-6 da v0.2.0, `publicacao-central.md`). A verificação do namespace e a escolha do overlay de metadados entre as alternativas acima foram comunicadas pelo mantenedor em 2026-12-14 e não têm registro versionado anterior a este.
-- **Implementação:** `apply_metadata_overlay` em `scripts/central-bundle.py`, na branch `feature/central-overlay-metadados`.
+- **Implementação:** `apply_metadata_overlay` em `scripts/central-bundle.py`, no PR #50 (`feature/central-overlay-metadados`).
 - **Estado operacional em 2026-12-14:** nenhuma versão publicada.

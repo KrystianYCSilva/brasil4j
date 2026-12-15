@@ -20,7 +20,7 @@ Comparar os JARs com os da última tag de release ancestral de `HEAD`, por módu
 
 - Remoção ou mudança de assinatura pública só com depreciação em etapas (VI.5).
 - O gate depende das tags `v*` estarem no repositório; a migração de repositório precisa levá-las (ADR-0012).
-- Na v0.4.0, a referência é a `v0.3.0` (`ce84367`).
+- Na preparação da v0.4.0, a última tag ancestral em 15/12/2026 é `v0.3.2` (`d2fa039`). Recalcular se houver outra release intermediária.
 
 ## Fontes
 
