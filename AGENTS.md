@@ -42,7 +42,9 @@ git diff --exit-code skills-lock.json                   # same commit and hashes
 #   bmad-brainstorming bmad-customize bmad-shard-pro bmad-ingest bmad-deep-recon
 # each destination keeps 12: bmad bmad-advanced-elicitation bmad-agent-analyst bmad-agent-architect bmad-agent-pm
 #   bmad-agent-po bmad-facilitate bmad-forge-idea bmad-retrospective bmad-review bmod-core-tools bmod-method
-uv run .agents/skills/bmad/scripts/setup.py --status   # expect "problems": []
+# Expect "problems": [] for each integration.
+uv run .agents/skills/bmad/scripts/setup.py --project-root . --skill .agents/skills/bmad --root .agents/skills --status
+uv run .claude/skills/bmad/scripts/setup.py --project-root . --skill .claude/skills/bmad --root .claude/skills --status
 ```
 
 To update, never run a bare `bmad update`: repeat the install with the new version pinned in all three places (npm package and both modules), review `git diff skills-lock.json` in a PR, prune again and check the status.
